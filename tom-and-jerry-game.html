@@ -192,7 +192,7 @@
   .hole-banner {
     position: absolute;
     left: 96px;
-    top: 44px;
+    top: 62px;
     transform: translateX(-50%) scale(0.75);
     background: linear-gradient(180deg, #ffe066 0%, #f5b324 100%);
     color: #2c1206;
@@ -1292,6 +1292,12 @@
     .action-wrap { width: 98px; height: 98px; }
     .action-ring-svg { width: 98px; height: 98px; }
     .mobile-action-btn { width: 78px; height: 78px; font-size: 19px; }
+  }
+  @media (max-width: 520px) {
+    /* Pause & Switch live in the ergonomic bottom mobile deck, keeping top marquee spacious! */
+    #btnPause, #btnSide, #btnDeck { display: none; }
+    .quick-bar { gap: 5px; }
+    .qbtn { padding: 5px 9px; font-size: 0.78rem; }
   }
 </style>
 </head>
