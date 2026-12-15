@@ -1,0 +1,3704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Tom &amp; Jerry — Classic Chase Cartoon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 46 L34 12 L58 24 L58 48 L6 56 Z' fill='%23f2b222' stroke='%232c1706' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M6 46 L34 12 L58 24 L32 36 Z' fill='%23ffe15c' stroke='%232c1706' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='46' r='4.5' fill='%23c77b0a'/%3E%3Ccircle cx='44' cy='42' r='3.5' fill='%23c77b0a'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #111214;
+    --gold: #ffd447;
+    --gold-deep: #d4941a;
+    --crimson: #b8293d;
+    --crimson-dark: #741524;
+    --cream: #fdf6e3;
+    --cream-muted: #e6d5b8;
+    --tom-blue: #687d94;
+    --jerry-amber: #cc8214;
+    --sky: #79d2ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -12%, rgba(184, 41, 61, 0.34) 0%, transparent 65%),
+      radial-gradient(900px 600px at 50% 108%, rgba(212, 148, 26, 0.16) 0%, transparent 65%),
+      linear-gradient(180deg, #211018 0%, #140a10 55%, #0c0609 100%);
+    font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+    color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100%;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+
+  /* ---------- Top Marquee Header ---------- */
+  .marquee {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand h1 {
+    font-family: 'Bangers', 'Impact', cursive;
+    letter-spacing: 2.5px;
+    font-size: clamp(1.3rem, 3.6vw, 2.05rem);
+    color: var(--gold);
+    -webkit-text-stroke: 1px #2b1015;
+    text-shadow: 2px 2px 0 var(--crimson), 4px 4px 0 rgba(0, 0, 0, 0.45);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .brand h1 span { color: var(--cream); }
+  .brand .tagline {
+    color: #d9c2a3;
+    font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+    font-weight: 600;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .qbtn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--cream);
+    background: linear-gradient(180deg, #3c1f29 0%, #27121a 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.35);
+    border-radius: 999px;
+    padding: 5px 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s, border-color 0.12s, background 0.12s;
+  }
+  .qbtn:hover {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #522937 0%, #341823 100%);
+    transform: translateY(-1px);
+  }
+  .qbtn:active { transform: translateY(1px); }
+  .qbtn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* ---------- Cinema Stage Frame ---------- */
+  .stage-shell {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .game-wrap {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid #d49c3d;
+    box-shadow:
+      0 0 0 2px #2c131a,
+      0 0 0 5px rgba(212, 156, 61, 0.35),
+      0 22px 54px rgba(0, 0, 0, 0.7);
+    background: #140a10;
+    flex-shrink: 0;
+  }
+  .stage {
+    position: relative;
+    width: 880px;
+    height: 495px;
+    transform-origin: top left;
+    overflow: hidden;
+    background: #e6d9bd;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 880px;
+    height: 495px;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* ---------- Mousehole Exit Sign & Glow ---------- */
+  .hole-glow {
+    position: absolute;
+    left: 40px;
+    top: 62px;
+    width: 112px;
+    height: 106px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 92, 0.72) 0%, rgba(255, 196, 40, 0.25) 45%, rgba(255, 210, 63, 0) 74%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 4;
+  }
+  .hole-glow.on {
+    opacity: 1;
+    animation: holePulse 0.95s ease-in-out infinite;
+  }
+  @keyframes holePulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.65; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+  .hole-banner {
+    position: absolute;
+    left: 96px;
+    top: 44px;
+    transform: translateX(-50%) scale(0.75);
+    background: linear-gradient(180deg, #ffe066 0%, #f5b324 100%);
+    color: #2c1206;
+    border: 2.5px solid #2c1206;
+    border-radius: 999px;
+    padding: 2px 11px;
+    font-family: 'Bangers', cursive;
+    font-size: 16px;
+    letter-spacing: 1.4px;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 #8a4b0b, 0 6px 12px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s;
+    z-index: 420;
+  }
+  .hole-banner::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    transform: translateX(-50%);
+    border-width: 7px 6px 0 6px;
+    border-style: solid;
+    border-color: #2c1206 transparent transparent transparent;
+  }
+  .hole-banner.on {
+    opacity: 1;
+    animation: bannerBob 0.7s ease-in-out infinite;
+  }
+  .hole-banner.tom-alert {
+    background: linear-gradient(180deg, #ff7070 0%, #d92638 100%);
+    color: #fff8e7;
+    box-shadow: 0 4px 0 #6b101b, 0 6px 12px rgba(0, 0, 0, 0.35);
+  }
+  @keyframes bannerBob {
+    0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+    50% { transform: translateX(-50%) translateY(-5px) scale(1.06); }
+  }
+
+  /* ---------- Floor Props ---------- */
+  .props-layer { position: absolute; inset: 0; pointer-events: none; }
+  .cheese {
+    position: absolute;
+    width: 46px;
+    height: 36px;
+    transform: translate(-50%, -68%);
+    filter: drop-shadow(0 4px 3px rgba(45, 22, 5, 0.34));
+    transition: opacity 0.14s, transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+    will-change: transform, opacity;
+  }
+  .cheese svg { display: block; width: 100%; height: 100%; animation: cheeseBob 1.7s ease-in-out infinite; }
+  .cheese.golden {
+    width: 52px;
+    height: 40px;
+    filter: drop-shadow(0 0 8px rgba(255, 218, 70, 0.85)) drop-shadow(0 4px 3px rgba(45, 22, 5, 0.35));
+  }
+  .cheese.golden svg { animation: goldenBob 1.15s ease-in-out infinite; }
+  .cheese.collected { opacity: 0; transform: translate(-50%, -115%) scale(0.15) rotate(20deg); }
+  @keyframes cheeseBob {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50% { transform: translateY(-3.5px) rotate(2.5deg); }
+  }
+  @keyframes goldenBob {
+    0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); }
+    50% { transform: translateY(-5px) scale(1.08) rotate(4deg); }
+  }
+
+  .peel {
+    position: absolute;
+    width: 44px;
+    height: 32px;
+    transform: translate(-50%, -65%);
+    filter: drop-shadow(0 3px 2px rgba(45, 22, 5, 0.32));
+    transition: opacity 0.2s, transform 0.22s;
+    will-change: transform, opacity;
+  }
+  .peel svg { display: block; width: 100%; height: 100%; }
+  .peel.spent { opacity: 0; transform: translate(-50%, -130%) scale(0.4) rotate(160deg); }
+
+  /* Tom telegraph lunge guide */
+  .telegraph-svg {
+    position: absolute;
+    inset: 0;
+    width: 880px;
+    height: 495px;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .telegraph-svg.on { opacity: 1; }
+  .telegraph-line {
+    stroke: #ff3a44;
+    stroke-width: 5;
+    stroke-dasharray: 12 8;
+    stroke-linecap: round;
+    opacity: 0.78;
+    animation: dashMarch 0.28s linear infinite;
+  }
+  @keyframes dashMarch {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* ---------- Characters ---------- */
+  .char {
+    position: absolute;
+    left: 0; top: 0;
+    transform-origin: center bottom;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .char.jerry { width: 72px; height: 78px; }
+  .char.tom   { width: 104px; height: 128px; }
+
+  .char-inner {
+    width: 100%;
+    height: 100%;
+    transform-origin: center bottom;
+    will-change: transform;
+  }
+  .char svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .char .bob { transform-origin: 50% 88%; }
+  .char[data-moving="1"] .bob { animation: runBob 0.22s ease-in-out infinite; }
+  @keyframes runBob {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-3.2px) rotate(1.5deg); }
+  }
+
+  .char .leg-l, .char .leg-r, .char .arm-front, .char .arm-back, .char .tail-g { transform-box: fill-box; }
+  .char .leg-l { transform-origin: 50% 10%; }
+  .char .leg-r { transform-origin: 50% 10%; }
+  .char .arm-front { transform-origin: 35% 15%; }
+  .char .arm-back  { transform-origin: 30% 18%; }
+  .char .tail-g    { transform-origin: 90% 85%; }
+
+  .char[data-moving="1"] .leg-l { animation: strideL 0.22s ease-in-out infinite; }
+  .char[data-moving="1"] .leg-r { animation: strideR 0.22s ease-in-out infinite; }
+  .char[data-moving="1"] .arm-front { animation: armSwingF 0.22s ease-in-out infinite; }
+  .char[data-moving="1"] .arm-back  { animation: armSwingB 0.22s ease-in-out infinite; }
+  .char .tail-g { animation: tailWag 1.3s ease-in-out infinite; }
+  .char[data-moving="1"] .tail-g { animation: tailWagFast 0.34s ease-in-out infinite; }
+
+  @keyframes strideL {
+    0%, 100% { transform: rotate(-16deg) translateY(0); }
+    50% { transform: rotate(22deg) translateY(-4px); }
+  }
+  @keyframes strideR {
+    0%, 100% { transform: rotate(22deg) translateY(-4px); }
+    50% { transform: rotate(-16deg) translateY(0); }
+  }
+  @keyframes armSwingF {
+    0%, 100% { transform: rotate(16deg); }
+    50% { transform: rotate(-18deg); }
+  }
+  @keyframes armSwingB {
+    0%, 100% { transform: rotate(-16deg); }
+    50% { transform: rotate(18deg); }
+  }
+  @keyframes tailWag {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(6deg); }
+  }
+  @keyframes tailWagFast {
+    0%, 100% { transform: rotate(-11deg); }
+    50% { transform: rotate(12deg); }
+  }
+
+  /* Cartoon spinning figure-8 wheel feet during dash/pounce (hidden everywhere by default including portraits!) */
+  .wheel-feet { display: none; }
+  .char[data-fast="1"] .normal-legs { display: none; }
+  .char[data-fast="1"] .wheel-feet { display: inline; }
+  .char .wheel-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wheelSpin 0.14s linear infinite;
+  }
+  @keyframes wheelSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Dynamic Facial Expressions (inside stage AND default on title cards!) */
+  .expr-group { display: none; }
+  .char[data-expr="default"] .expr-default,
+  .portrait-wrap .expr-default { display: inline; }
+  .char[data-expr="fierce"]  .expr-fierce  { display: inline; }
+  .char[data-expr="dizzy"]   .expr-dizzy   { display: inline; }
+  .char[data-expr="scared"]  .expr-scared  { display: inline; }
+  .char[data-expr="yum"]     .expr-yum     { display: inline; }
+
+  .dizzy-stars { display: none; transform-box: fill-box; transform-origin: center; }
+  .char[data-expr="dizzy"] .dizzy-stars {
+    display: inline;
+    animation: dizzyOrbit 0.55s linear infinite;
+  }
+  @keyframes dizzyOrbit {
+    0% { transform: translateY(0px) scaleX(1); }
+    25% { transform: translateY(-3px) scaleX(0.7); }
+    50% { transform: translateY(0px) scaleX(-1); }
+    75% { transform: translateY(2px) scaleX(-0.7); }
+    100% { transform: translateY(0px) scaleX(1); }
+  }
+
+  .tom[data-mode="telegraph"] { filter: drop-shadow(0 0 8px rgba(255, 58, 68, 0.9)); }
+  .tom[data-mode="pounce"]    { filter: drop-shadow(0 0 8px rgba(255, 165, 50, 0.88)); }
+  .tom[data-mode="stunned"]   { filter: drop-shadow(0 0 7px rgba(255, 224, 92, 0.85)); }
+  .tom .warn {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    color: #ffe055;
+    -webkit-text-stroke: 1.5px #1a1518;
+    text-shadow: 0 0 10px rgba(255, 45, 55, 0.95), 2px 2px 0 #b81d2c;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tom[data-mode="telegraph"] .warn {
+    opacity: 1;
+    animation: warnPop 0.22s ease-in-out infinite alternate;
+  }
+  @keyframes warnPop {
+    from { transform: translateX(-50%) scale(0.95) rotate(-6deg); }
+    to   { transform: translateX(-50%) scale(1.28) rotate(6deg); }
+  }
+
+  .jerry[data-invuln="1"] { animation: invulnBlink 0.22s steps(1) infinite; }
+  @keyframes invulnBlink { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
+
+  .jerry .target-ring {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 66px;
+    height: 30px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 3px dashed #6bff74;
+    box-shadow: 0 0 12px rgba(107, 255, 116, 0.7);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .jerry[data-target="1"] .target-ring {
+    opacity: 0.95;
+    animation: ringPulse 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes ringPulse {
+    from { transform: translateX(-50%) scale(0.92); }
+    to   { transform: translateX(-50%) scale(1.14); }
+  }
+
+  /* ---------- Particles & Floating Slapstick Popups ---------- */
+  .particles { position: absolute; inset: 0; pointer-events: none; z-index: 450; }
+  .particle {
+    position: absolute;
+    left: 0; top: 0;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .particle.star {
+    border-radius: 0;
+    clip-path: polygon(50% 0%, 63% 35%, 100% 38%, 72% 60%, 82% 96%, 50% 75%, 18% 96%, 28% 60%, 0% 38%, 37% 35%);
+  }
+
+  .popups { position: absolute; inset: 0; pointer-events: none; z-index: 460; }
+  .popup {
+    position: absolute;
+    left: 0; top: 0;
+    font-family: 'Bangers', 'Impact', cursive;
+    letter-spacing: 1.5px;
+    font-size: 22px;
+    color: var(--gold);
+    -webkit-text-stroke: 1.2px #1a1210;
+    text-shadow: 2px 2px 0 #1a1210;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .pointer-target {
+    position: absolute;
+    left: 0; top: 0;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 212, 71, 0.92);
+    box-shadow: 0 0 10px rgba(255, 212, 71, 0.55), inset 0 0 6px rgba(255, 212, 71, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s;
+    z-index: 440;
+    will-change: transform;
+  }
+  .pointer-target::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%, -50%);
+  }
+
+  .danger {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 58%, transparent 46%, rgba(196, 20, 36, 0.58) 100%);
+    transition: opacity 0.08s;
+    z-index: 470;
+  }
+  .speedlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: repeating-conic-gradient(
+      from 0deg at 50% 55%,
+      rgba(255, 255, 255, 0.12) 0deg 2deg,
+      transparent 2deg 14deg
+    );
+    mask-image: radial-gradient(circle at 50% 55%, transparent 42%, black 85%);
+    -webkit-mask-image: radial-gradient(circle at 50% 55%, transparent 42%, black 85%);
+    transition: opacity 0.12s;
+    z-index: 465;
+  }
+  .speedlines.on { opacity: 1; }
+
+  /* ---------- Top Wall HUD ---------- */
+  .hud {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 480;
+  }
+  .hud-pill {
+    background: linear-gradient(180deg, rgba(36, 17, 25, 0.9) 0%, rgba(20, 10, 15, 0.92) 100%);
+    border: 2px solid rgba(255, 212, 71, 0.58);
+    border-radius: 12px;
+    padding: 5px 12px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .hud-metric { display: flex; flex-direction: column; line-height: 1.05; }
+  .hud-metric.center { align-items: center; }
+  .hud-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: #dfc9a6;
+    text-transform: uppercase;
+  }
+  .hud-val {
+    font-family: 'Bangers', 'Impact', cursive;
+    font-size: 22px;
+    letter-spacing: 1.2px;
+    color: var(--cream);
+  }
+  .hud-val.gold { color: var(--gold); }
+  .hud-val.sky  { color: var(--sky); }
+  .hud-val.hearts { color: #ff5568; letter-spacing: 2px; font-size: 20px; }
+  .hud-val.warn { color: #ff4f5e; animation: invulnBlink 0.38s steps(1) infinite; }
+
+  .streak-badge {
+    background: linear-gradient(180deg, #ff9f38 0%, #e04d24 100%);
+    color: #fff9e6;
+    border: 1.5px solid #2a1208;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-family: 'Bangers', cursive;
+    font-size: 15px;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    display: none;
+  }
+  .streak-badge.show { display: inline-block; animation: popIn 0.22s ease-out; }
+  @keyframes popIn {
+    0% { transform: scale(0.5); }
+    70% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .cheese-slots { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
+  .cheese-pip { width: 15px; height: 12px; transition: transform 0.2s, opacity 0.2s, filter 0.2s; }
+  .cheese-pip.eaten { opacity: 0.24; filter: grayscale(1); transform: scale(0.82); }
+  .cheese-pip.golden { filter: drop-shadow(0 0 4px #ffd447); }
+
+  @keyframes chipPulse {
+    from { transform: scale(0.97) rotate(-1.5deg); }
+    to   { transform: scale(1.06) rotate(1.5deg); }
+  }
+  .objective-chip {
+    background: linear-gradient(180deg, #ffe270 0%, #f2a91d 100%);
+    color: #291105;
+    border: 2px solid #291105;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-family: 'Bangers', cursive;
+    font-size: 15px;
+    letter-spacing: 1px;
+    animation: chipPulse 0.45s ease-in-out infinite alternate;
+  }
+  .objective-chip.urgent {
+    background: linear-gradient(180deg, #ff7070 0%, #cf2336 100%);
+    color: #fff6e6;
+  }
+
+  /* Desktop Bottom-Right Ability Gauge */
+  .ability-hud {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    background: linear-gradient(180deg, rgba(36, 17, 25, 0.88) 0%, rgba(20, 10, 15, 0.92) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 6px 11px 7px;
+    min-width: 124px;
+    pointer-events: none;
+    z-index: 480;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .ability-hud.ready[data-mode="jerry"] {
+    border-color: var(--sky);
+    box-shadow: 0 0 14px rgba(121, 210, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+  .ability-hud.ready[data-mode="tom"] {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 212, 71, 0.48), 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+  .ability-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ability-name { font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 1.2px; color: #d9c9b2; }
+  .ability-hud.ready[data-mode="jerry"] .ability-name { color: var(--sky); }
+  .ability-hud.ready[data-mode="tom"]   .ability-name { color: var(--gold); }
+  .ability-key { font-size: 10px; font-weight: 700; color: #baa895; }
+  .ability-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 4px; }
+  .ability-fill {
+    height: 100%; width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #439aff, #95e1ff);
+    transition: width 0.05s linear;
+  }
+  .ability-hud[data-mode="tom"] .ability-fill { background: linear-gradient(90deg, #ff7940, #ffe066); }
+
+  /* ---------- Level-Up Cartoon Banner ---------- */
+  .levelup {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 495;
+    opacity: 0;
+  }
+  .levelup.show { animation: lvPop 1.05s cubic-bezier(0.2, 1.35, 0.4, 1); }
+  .levelup .lv-main {
+    font-family: 'Bangers', cursive;
+    font-size: 74px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    -webkit-text-stroke: 2.5px #220e12;
+    text-shadow: 5px 5px 0 var(--crimson), 10px 10px 0 rgba(0, 0, 0, 0.4);
+    line-height: 1;
+  }
+  .levelup .lv-sub {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--cream);
+    background: rgba(31, 13, 20, 0.88);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 4px 16px;
+    margin-top: 6px;
+  }
+  @keyframes lvPop {
+    0%   { opacity: 0; transform: scale(0.35) rotate(-5deg); }
+    24%  { opacity: 1; transform: scale(1.08) rotate(1.5deg); }
+    72%  { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: scale(1.12) translateY(-10px); }
+  }
+
+  /* ---------- Classic MGM Cartoon Iris Wipe ---------- */
+  .iris-wipe {
+    position: absolute;
+    inset: 0;
+    background: #10070c;
+    pointer-events: none;
+    z-index: 520;
+    clip-path: circle(120% at 50% 50%);
+    opacity: 0;
+  }
+  .iris-wipe.closing { opacity: 1; animation: irisClose 0.34s ease-in forwards; }
+  .iris-wipe.opening { opacity: 1; animation: irisOpen 0.44s ease-out forwards; }
+  @keyframes irisClose {
+    0%   { clip-path: circle(110% at 50% 50%); }
+    100% { clip-path: circle(0% at 50% 50%); }
+  }
+  @keyframes irisOpen {
+    0%   { clip-path: circle(0% at 50% 50%); opacity: 1; }
+    92%  { clip-path: circle(115% at 50% 50%); opacity: 1; }
+    100% { clip-path: circle(120% at 50% 50%); opacity: 0; }
+  }
+
+  /* =========================================================================
+     ERGONOMIC MOBILE NAVIGATION DECK (Zero-Obstruction Thumbstick + Radial Button)
+     ========================================================================= */
+  .mobile-deck {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    background: linear-gradient(180deg, rgba(48, 22, 33, 0.94) 0%, rgba(24, 11, 17, 0.98) 100%);
+    border: 2px solid rgba(255, 212, 71, 0.42);
+    border-radius: 24px;
+    padding: 12px 18px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 200, 0.14);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    touch-action: none;
+    z-index: 30;
+  }
+  body.deck-on .mobile-deck { display: flex; }
+
+  /* Show deck automatically on phones/touchscreens unless explicitly hidden */
+  @media (max-width: 820px), (hover: none) and (pointer: coarse) {
+    body:not(.deck-off) .mobile-deck { display: flex; }
+    body:not(.deck-off) .footer-hint { display: none; }
+    body:not(.deck-off) .ability-hud { display: none; }
+  }
+
+  /* Smooth 360° Virtual Analog Joystick */
+  .joy-zone {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 212, 71, 0.12) 0%, rgba(16, 7, 12, 0.72) 72%),
+      rgba(20, 10, 15, 0.85);
+    border: 2.5px solid rgba(255, 212, 71, 0.52);
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
+    touch-action: none;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .joy-zone::before {
+    content: "";
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255, 212, 71, 0.25);
+    pointer-events: none;
+  }
+  .joy-arrow {
+    position: absolute;
+    font-size: 11px;
+    color: rgba(255, 212, 71, 0.45);
+    pointer-events: none;
+    transition: color 0.08s, transform 0.08s;
+  }
+  .joy-arrow.u { top: 7px; left: 50%; transform: translateX(-50%); }
+  .joy-arrow.d { bottom: 7px; left: 50%; transform: translateX(-50%); }
+  .joy-arrow.l { left: 9px; top: 50%; transform: translateY(-50%); }
+  .joy-arrow.r { right: 9px; top: 50%; transform: translateY(-50%); }
+  .joy-arrow.lit { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
+
+  .joy-knob {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #f5b92a 55%, #b87110 100%);
+    border: 3px solid #241008;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.08s ease-out;
+  }
+  .joy-zone.active .joy-knob {
+    transition: none;
+    box-shadow: 0 0 16px rgba(255, 212, 71, 0.7), 0 5px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Center Mobile Deck Controls (Control Mode Pill + Quick Actions) */
+  .deck-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .nav-mode-pill {
+    display: flex;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1.5px solid rgba(255, 212, 71, 0.3);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .nav-mode-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: #d9c2a3;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-mode-btn.active {
+    background: var(--gold);
+    color: #241006;
+  }
+  .deck-quick-row {
+    display: flex;
+    gap: 8px;
+  }
+  .deck-mini-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--cream);
+    background: rgba(255, 246, 224, 0.1);
+    border: 1.5px solid rgba(255, 212, 71, 0.32);
+    border-radius: 10px;
+    padding: 6px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .deck-mini-btn:active { background: rgba(255, 212, 71, 0.25); transform: scale(0.96); }
+  .deck-tip {
+    font-size: 11px;
+    font-weight: 600;
+    color: #cfb798;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* Right Side: Big Tactile Radial Cooldown Action Button */
+  .action-wrap {
+    position: relative;
+    width: 106px;
+    height: 106px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .action-ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 106px;
+    height: 106px;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .action-ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 7;
+  }
+  .action-ring-fg {
+    fill: none;
+    stroke: var(--sky);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 295.3;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.05s linear;
+  }
+  .action-wrap[data-mode="tom"] .action-ring-fg { stroke: var(--gold); }
+
+  .mobile-action-btn {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 3px solid #220e12;
+    font-family: 'Bangers', cursive;
+    font-size: 21px;
+    letter-spacing: 1.4px;
+    color: #161014;
+    background: radial-gradient(circle at 32% 28%, #dff6ff 0%, #55aaff 65%, #236ed6 100%);
+    box-shadow: 0 5px 0 #18448a, 0 8px 18px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    touch-action: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: transform 0.07s, filter 0.12s;
+  }
+  .mobile-action-btn small {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .action-wrap[data-mode="tom"] .mobile-action-btn {
+    background: radial-gradient(circle at 32% 28%, #fff6c2 0%, #ff9b3d 65%, #d64e18 100%);
+    box-shadow: 0 5px 0 #8a2c0c, 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+  .action-wrap.ready .mobile-action-btn {
+    box-shadow: 0 0 18px rgba(121, 210, 255, 0.65), 0 5px 0 #18448a;
+  }
+  .action-wrap.ready[data-mode="tom"] .mobile-action-btn {
+    box-shadow: 0 0 18px rgba(255, 212, 71, 0.7), 0 5px 0 #8a2c0c;
+  }
+  .action-wrap:not(.ready) .mobile-action-btn { filter: saturate(0.45) brightness(0.78); }
+  .mobile-action-btn:active { transform: translateY(3px) scale(0.95); }
+
+  /* Optional 4-Way D-Pad alternate mode inside Joy Zone */
+  .dpad-alt {
+    display: none;
+    width: 132px;
+    height: 132px;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mobile-deck[data-nav="dpad"] .joy-zone { display: none; }
+  .mobile-deck[data-nav="dpad"] .dpad-alt { display: grid; }
+  .dpad-alt button {
+    background: linear-gradient(180deg, #4b2330 0%, #2a111a 100%);
+    border: 2px solid rgba(255, 212, 71, 0.45);
+    border-radius: 12px;
+    color: var(--gold);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    box-shadow: 0 3px 0 #14070b;
+  }
+  .dpad-alt button:active { background: var(--gold); color: #241008; transform: translateY(2px); }
+  .dpad-alt .up    { grid-column: 2; grid-row: 1; }
+  .dpad-alt .left  { grid-column: 1; grid-row: 2; }
+  .dpad-alt .right { grid-column: 3; grid-row: 2; }
+  .dpad-alt .down  { grid-column: 2; grid-row: 3; }
+
+  /* Landscape phone optimization: compact horizontal deck */
+  @media (max-height: 500px) and (orientation: landscape) {
+    body { padding: 4px 8px; gap: 4px; }
+    .marquee { padding: 0 2px; }
+    .brand h1 { font-size: 1.2rem; }
+    body:not(.deck-off) .mobile-deck {
+      position: fixed;
+      inset: auto 10px 8px 10px;
+      max-width: none;
+      width: auto;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      pointer-events: none;
+    }
+    .mobile-deck .joy-zone, .mobile-deck .dpad-alt, .mobile-deck .action-wrap {
+      pointer-events: auto;
+      opacity: 0.88;
+    }
+    .mobile-deck .deck-mid { display: none; }
+    .joy-zone, .dpad-alt { width: 112px; height: 112px; }
+    .action-wrap { width: 92px; height: 92px; }
+    .action-ring-svg { width: 92px; height: 92px; }
+    .mobile-action-btn { width: 72px; height: 72px; font-size: 18px; }
+  }
+
+  /* =========================================================================
+     VIEWPORT-RESPONSIVE MGM OVERLAYS (Huge & Tappable on Phones AND Desktop!)
+     ========================================================================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 40%, rgba(56, 18, 30, 0.84) 0%, rgba(14, 6, 10, 0.94) 100%);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s;
+    z-index: 900;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .mgm-card {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 212, 71, 0.16) 0%, transparent 62%),
+      linear-gradient(180deg, #4b1523 0%, #2d0d16 55%, #1f0910 100%);
+    border: 3px solid var(--gold);
+    border-radius: 22px;
+    padding: clamp(14px, 3vw, 22px) clamp(14px, 3.5vw, 26px);
+    box-shadow:
+      inset 0 0 0 5px #2d0d16,
+      inset 0 0 0 7px rgba(255, 212, 71, 0.45),
+      0 22px 48px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(8px, 1.8vw, 12px);
+  }
+  .mgm-card.compact { max-width: 460px; padding: 24px 22px; gap: 14px; }
+
+  .mgm-ribbon {
+    font-size: clamp(10px, 2.3vw, 12px);
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 212, 71, 0.4);
+    border-radius: 999px;
+    padding: 3px 14px;
+  }
+  .mgm-title {
+    font-family: 'Bangers', 'Impact', cursive;
+    font-size: clamp(2.4rem, 8.5vw, 3.6rem);
+    letter-spacing: 4px;
+    line-height: 0.94;
+    color: var(--gold);
+    -webkit-text-stroke: 1.8px #1c0a0e;
+    text-shadow: 4px 4px 0 #a31c30, 7px 7px 0 rgba(0, 0, 0, 0.42);
+  }
+  .mgm-title span { color: var(--cream); }
+  .mgm-title.over {
+    color: #ff6b6b;
+    text-shadow: 4px 4px 0 #3f0e18, 7px 7px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .diff-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 212, 71, 0.28);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .diff-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: clamp(12px, 2.8vw, 13.5px);
+    color: #e2cfb3;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .diff-btn:hover { color: #fff; }
+  .diff-btn.active {
+    background: linear-gradient(180deg, #ffe066 0%, #e5a31c 100%);
+    color: #240e06;
+    box-shadow: 0 2px 0 #8a4b0b;
+  }
+
+  .char-select {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 2.6vw, 16px);
+    width: 100%;
+    max-width: 580px;
+    margin-top: 2px;
+  }
+  .char-card {
+    background: linear-gradient(180deg, rgba(255, 248, 228, 0.11) 0%, rgba(255, 248, 228, 0.04) 100%);
+    border: 2.5px solid rgba(255, 212, 71, 0.35);
+    border-radius: 16px;
+    padding: clamp(10px, 2.4vw, 14px) clamp(8px, 2vw, 14px);
+    color: var(--cream);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.14s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.14s, background 0.14s, box-shadow 0.14s;
+  }
+  .char-card:hover { transform: translateY(-4px) scale(1.02); }
+  .char-card:active { transform: scale(0.98); }
+  .char-card.jerry:hover {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(255, 212, 71, 0.2) 0%, rgba(204, 130, 20, 0.16) 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(255, 212, 71, 0.25);
+  }
+  .char-card.tom:hover {
+    border-color: var(--sky);
+    background: linear-gradient(180deg, rgba(121, 210, 255, 0.2) 0%, rgba(104, 125, 148, 0.18) 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(121, 210, 255, 0.28);
+  }
+  .char-card .pic {
+    width: clamp(92px, 24vw, 126px);
+    height: clamp(98px, 25vw, 130px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .char-card:hover .pic { transform: scale(1.08) rotate(-2.5deg); }
+  .char-card.tom:hover .pic { transform: scale(1.08) rotate(2.5deg); }
+  .char-card .pic svg { width: 100%; height: 100%; overflow: visible; }
+  .char-card .cname {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+    letter-spacing: 1.8px;
+    line-height: 1;
+  }
+  .char-card.jerry .cname { color: var(--gold); }
+  .char-card.tom   .cname { color: var(--sky); }
+  .char-card .crole {
+    font-size: clamp(11px, 2.7vw, 12.5px);
+    font-weight: 600;
+    color: #efe1cb;
+    line-height: 1.3;
+  }
+  .char-card .cbest {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(0, 0, 0, 0.34);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  .keys-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    font-size: clamp(11px, 2.5vw, 12px);
+    font-weight: 600;
+    color: #e0ccb0;
+  }
+  .keys-strip .kitem { display: inline-flex; align-items: center; gap: 5px; }
+  .kbd {
+    display: inline-block;
+    background: #fdf6e3;
+    color: #241016;
+    border: 1.5px solid #241016;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 0 #a3865f;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .play-btn {
+    font-family: 'Bangers', cursive;
+    letter-spacing: 2px;
+    font-size: clamp(1.25rem, 4.5vw, 1.5rem);
+    color: #230f07;
+    background: linear-gradient(180deg, #ffe270 0%, #f2ac1d 100%);
+    border: 2.5px solid #230f07;
+    border-radius: 999px;
+    padding: 8px 26px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #94520c, 0 10px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .play-btn:hover { transform: translateY(-2px); }
+  .play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #94520c; }
+  .play-btn.secondary {
+    background: linear-gradient(180deg, #4b2330 0%, #2f141d 100%);
+    color: var(--cream);
+    border-color: rgba(255, 212, 71, 0.55);
+    box-shadow: 0 5px 0 #16080c, 0 10px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin: 4px 0;
+  }
+  .stat-tile {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1.5px solid rgba(255, 212, 71, 0.3);
+    border-radius: 12px;
+    padding: 8px 4px;
+  }
+  .stat-tile .slbl { font-size: 10px; font-weight: 700; color: #d8c0a0; letter-spacing: 0.7px; }
+  .stat-tile .sval { font-family: 'Bangers', cursive; font-size: clamp(22px, 6vw, 28px); color: var(--gold); letter-spacing: 1px; }
+  .record-badge {
+    display: none;
+    background: linear-gradient(180deg, #ffe066 0%, #f09c14 100%);
+    color: #240f05;
+    border: 2px solid #240f05;
+    border-radius: 999px;
+    padding: 3px 16px;
+    font-family: 'Bangers', cursive;
+    font-size: 18px;
+    letter-spacing: 1.6px;
+    animation: chipPulse 0.5s ease-in-out infinite alternate;
+  }
+  .record-badge.show { display: inline-block; }
+
+  /* ---------- Sound Studio Modal ---------- */
+  .sound-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+    text-align: left;
+  }
+  .sound-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1.5px solid rgba(255, 212, 71, 0.26);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+  .sound-meta { min-width: 0; flex: 1 1 auto; }
+  .sound-name { font-size: 13px; font-weight: 700; color: var(--cream); }
+  .sound-src  { font-size: 11px; color: #ccb697; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sound-src.custom { color: #7ef29d; }
+  .sound-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .smini {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: var(--cream);
+    background: rgba(255, 246, 224, 0.12);
+    border: 1.5px solid rgba(255, 212, 71, 0.38);
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .smini:hover { border-color: var(--gold); background: rgba(255, 212, 71, 0.2); }
+  .smini.del { border-color: rgba(255, 107, 107, 0.45); color: #ff9c9c; }
+
+  .footer-hint {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+    color: #cbb497;
+    opacity: 0.9;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .brand .tagline { display: none; }
+    .qbtn .qtxt { display: none; }
+    .qbtn { padding: 6px 10px; }
+    .mobile-deck { padding: 10px 14px; border-radius: 20px; }
+    .joy-zone, .dpad-alt { width: 122px; height: 122px; }
+    .joy-knob { width: 52px; height: 52px; }
+    .action-wrap { width: 98px; height: 98px; }
+    .action-ring-svg { width: 98px; height: 98px; }
+    .mobile-action-btn { width: 78px; height: 78px; font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+  <header class="marquee">
+    <div class="brand">
+      <h1>TOM <span>&amp;</span> JERRY</h1>
+      <span class="tagline">Classic Hanna-Barbera Parlor Chase</span>
+    </div>
+    <div class="quick-bar">
+      <button class="qbtn" id="btnPause" title="Pause (P)"><span>❚❚</span><span class="qtxt">Pause</span></button>
+      <button class="qbtn" id="btnSide" title="Switch Side"><span>↺</span><span class="qtxt">Switch</span></button>
+      <button class="qbtn active" id="btnSfx" title="Toggle Sound Effects (M)"><span>🔊</span><span class="qtxt">SFX</span></button>
+      <button class="qbtn active" id="btnMusic" title="Toggle Chase Music"><span>🎵</span><span class="qtxt">Music</span></button>
+      <button class="qbtn" id="btnSounds" title="Cartoon Sound Studio &amp; Custom MP3 Clips"><span>🎙️</span><span class="qtxt">Sounds</span></button>
+      <button class="qbtn" id="btnDeck" title="Toggle Mobile Control Deck"><span>🕹️</span><span class="qtxt">Pad</span></button>
+    </div>
+  </header>
+
+  <main class="stage-shell" id="stageShell">
+    <div class="game-wrap" id="gameWrap">
+      <div class="stage" id="stage">
+        <div class="scene" id="scene">
+          <!-- ===== Hand-Illustrated 1950s Hanna-Barbera Parlor Stage (880x495) ===== -->
+          <svg class="bg-svg" viewBox="0 0 880 495" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <pattern id="wallPat" width="44" height="44" patternUnits="userSpaceOnUse">
+                <rect width="44" height="44" fill="#dfd7ba" />
+                <rect x="0" y="0" width="22" height="44" fill="#d6cca9" opacity="0.55" />
+                <path d="M11 16 L15 22 L11 28 L7 22 Z" fill="#c7bc96" opacity="0.55" />
+                <path d="M33 4 L37 10 L33 16 L29 10 Z" fill="#c7bc96" opacity="0.45" />
+                <path d="M33 32 L37 38 L33 44 L29 38 Z" fill="#c7bc96" opacity="0.45" />
+              </pattern>
+              <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c99557" />
+                <stop offset="45%" stop-color="#bb8446" />
+                <stop offset="100%" stop-color="#9e6b34" />
+              </linearGradient>
+              <linearGradient id="sunBeam" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#fff7cc" stop-opacity="0.34" />
+                <stop offset="65%" stop-color="#ffe799" stop-opacity="0.11" />
+                <stop offset="100%" stop-color="#ffe799" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#87d0f5" />
+                <stop offset="100%" stop-color="#dff4ff" />
+              </linearGradient>
+              <linearGradient id="drapeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#942436" />
+                <stop offset="50%" stop-color="#c2364a" />
+                <stop offset="100%" stop-color="#7c1c2b" />
+              </linearGradient>
+              <linearGradient id="wallShadow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2c1708" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#2c1708" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="880" height="136" fill="url(#wallPat)" />
+            <rect x="0" y="0" width="880" height="10" fill="#b48a57" />
+            <line x1="0" y1="10" x2="880" y2="10" stroke="#5c3b1c" stroke-width="2" />
+            <rect x="0" y="84" width="880" height="44" fill="#d6be96" />
+            <rect x="0" y="82" width="880" height="6" fill="#c29860" stroke="#5c3b1c" stroke-width="1.5" />
+            <g stroke="#b89b6e" stroke-width="1.5" fill="#dec9a3">
+              <rect x="155" y="93" width="150" height="27" rx="3" />
+              <rect x="330" y="93" width="220" height="27" rx="3" />
+              <rect x="575" y="93" width="140" height="27" rx="3" />
+              <rect x="735" y="93" width="125" height="27" rx="3" />
+            </g>
+
+            <!-- Framed Parlor Landscape -->
+            <g transform="translate(200, 16)">
+              <rect x="2" y="4" width="76" height="58" rx="4" fill="rgba(40,20,5,0.22)" />
+              <rect x="0" y="0" width="76" height="58" rx="4" fill="#8b5526" stroke="#3b200d" stroke-width="2.2" />
+              <rect x="7" y="7" width="62" height="44" fill="#f7edd4" stroke="#d4a03a" stroke-width="2" />
+              <rect x="8" y="8" width="60" height="26" fill="#9cd3eb" />
+              <rect x="8" y="34" width="60" height="16" fill="#87b865" />
+              <circle cx="52" cy="19" r="7" fill="#ffe066" />
+              <path d="M12 36 Q28 24 44 36 Q56 26 67 36 L67 48 L12 48 Z" fill="#639649" />
+            </g>
+
+            <!-- Sunlit Mullioned Window + Pleated Vintage Curtains -->
+            <g transform="translate(362, 10)">
+              <rect x="4" y="5" width="156" height="96" rx="6" fill="rgba(40,20,5,0.2)" />
+              <rect x="6" y="6" width="144" height="86" fill="url(#skyGrad)" />
+              <path d="M22 44 Q32 32 46 36 Q54 27 68 35 Q76 35 76 44 Z" fill="#ffffff" opacity="0.92" />
+              <path d="M92 60 Q102 50 116 54 Q124 46 136 53 Q142 54 142 60 Z" fill="#ffffff" opacity="0.86" />
+              <rect x="6" y="6" width="144" height="86" fill="none" stroke="#6c4120" stroke-width="7" rx="3" />
+              <line x1="78" y1="6" x2="78" y2="92" stroke="#6c4120" stroke-width="5" />
+              <line x1="6" y1="50" x2="150" y2="50" stroke="#6c4120" stroke-width="5" />
+              <rect x="-2" y="89" width="160" height="10" rx="3" fill="#8a562c" stroke="#3e210e" stroke-width="2" />
+              <rect x="-18" y="0" width="192" height="6" rx="3" fill="#d9a13b" stroke="#47270d" stroke-width="1.8" />
+              <circle cx="-18" cy="3" r="5" fill="#f0bf54" stroke="#47270d" stroke-width="1.8" />
+              <circle cx="174" cy="3" r="5" fill="#f0bf54" stroke="#47270d" stroke-width="1.8" />
+              <path d="M-12 6 L34 6 Q24 46 10 66 Q22 86 16 108 L-12 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
+              <path d="M-10 64 Q5 68 12 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
+              <path d="M168 6 L122 6 Q132 46 146 66 Q134 86 140 108 L168 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
+              <path d="M166 64 Q151 68 144 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
+            </g>
+
+            <!-- Framed Spike Bone Easter-Egg Portrait -->
+            <g transform="translate(612, 16)">
+              <rect x="2" y="4" width="68" height="58" rx="4" fill="rgba(40,20,5,0.22)" />
+              <rect x="0" y="0" width="68" height="58" rx="4" fill="#d6a03b" stroke="#47280d" stroke-width="2.2" />
+              <rect x="6" y="6" width="56" height="46" fill="#2e4a59" stroke="#6c4120" stroke-width="1.5" />
+              <ellipse cx="34" cy="30" rx="20" ry="16" fill="#3e6275" />
+              <path d="M22 28 L46 28" stroke="#fdf5df" stroke-width="7" stroke-linecap="round" />
+              <circle cx="20" cy="25" r="4.5" fill="#fdf5df" />
+              <circle cx="20" cy="31" r="4.5" fill="#fdf5df" />
+              <circle cx="48" cy="25" r="4.5" fill="#fdf5df" />
+              <circle cx="48" cy="31" r="4.5" fill="#fdf5df" />
+            </g>
+
+            <!-- Vintage Parlor Clock -->
+            <g transform="translate(768, 46)">
+              <circle cx="0" cy="0" r="24" fill="#9c5c2d" stroke="#3b1f0d" stroke-width="2.5" />
+              <circle cx="0" cy="0" r="18" fill="#fdf5df" stroke="#d4a03a" stroke-width="2" />
+              <line x1="0" y1="-14" x2="0" y2="-11" stroke="#3b1f0d" stroke-width="2" />
+              <line x1="0" y1="11" x2="0" y2="14" stroke="#3b1f0d" stroke-width="2" />
+              <line x1="-14" y1="0" x2="-11" y2="0" stroke="#3b1f0d" stroke-width="2" />
+              <line x1="11" y1="0" x2="14" y2="0" stroke="#3b1f0d" stroke-width="2" />
+              <line x1="0" y1="0" x2="0" y2="-10" stroke="#241208" stroke-width="2.4" stroke-linecap="round" />
+              <line x1="0" y1="0" x2="8" y2="4" stroke="#b8293d" stroke-width="2" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="2.5" fill="#241208" />
+            </g>
+
+            <!-- Wooden Baseboard -->
+            <rect x="0" y="124" width="880" height="16" fill="#9c6936" stroke="#45260e" stroke-width="2" />
+            <line x1="0" y1="129" x2="880" y2="129" stroke="#c7955a" stroke-width="2" />
+
+            <!-- Walkable Hardwood Floor -->
+            <rect x="0" y="138" width="880" height="357" fill="url(#floorGrad)" />
+            <g stroke="#6b411b" stroke-width="1.4" opacity="0.28">
+              <line x1="0" y1="176" x2="880" y2="176" />
+              <line x1="0" y1="218" x2="880" y2="218" />
+              <line x1="0" y1="264" x2="880" y2="264" />
+              <line x1="0" y1="314" x2="880" y2="314" />
+              <line x1="0" y1="368" x2="880" y2="368" />
+              <line x1="0" y1="426" x2="880" y2="426" />
+              <line x1="0" y1="484" x2="880" y2="484" />
+            </g>
+            <g stroke="#593312" stroke-width="1.3" opacity="0.22">
+              <line x1="150" y1="138" x2="150" y2="176" />
+              <line x1="430" y1="138" x2="430" y2="176" />
+              <line x1="710" y1="138" x2="710" y2="176" />
+              <line x1="270" y1="176" x2="270" y2="218" />
+              <line x1="590" y1="176" x2="590" y2="218" />
+              <line x1="110" y1="218" x2="110" y2="264" />
+              <line x1="760" y1="218" x2="760" y2="264" />
+              <line x1="190" y1="368" x2="190" y2="426" />
+              <line x1="650" y1="368" x2="650" y2="426" />
+              <line x1="340" y1="426" x2="340" y2="484" />
+              <line x1="780" y1="426" x2="780" y2="484" />
+            </g>
+
+            <rect x="0" y="138" width="880" height="22" fill="url(#wallShadow)" />
+
+            <!-- Classic Braided Parlor Rug -->
+            <g transform="translate(462, 326)">
+              <ellipse cx="0" cy="6" rx="242" ry="104" fill="rgba(45, 22, 6, 0.25)" />
+              <ellipse cx="0" cy="0" rx="240" ry="100" fill="#9c2c34" stroke="#471319" stroke-width="3" />
+              <ellipse cx="0" cy="0" rx="220" ry="88" fill="none" stroke="#e8bf5a" stroke-width="8" stroke-dasharray="14 6" />
+              <ellipse cx="0" cy="0" rx="200" ry="78" fill="#b83b42" stroke="#6c1c23" stroke-width="2.5" />
+              <ellipse cx="0" cy="0" rx="162" ry="60" fill="#2f6b6c" stroke="#e8bf5a" stroke-width="4" />
+              <ellipse cx="0" cy="0" rx="124" ry="44" fill="#d9534f" stroke="#f5deb3" stroke-width="3" />
+              <ellipse cx="0" cy="0" rx="76" ry="26" fill="#e8bf5a" opacity="0.88" />
+              <ellipse cx="0" cy="0" rx="46" ry="15" fill="#9c2c34" />
+            </g>
+
+            <polygon points="368,100 512,100 632,495 316,495" fill="url(#sunBeam)" />
+
+            <!-- Cozy Milk Saucer -->
+            <g transform="translate(812, 146)">
+              <ellipse cx="0" cy="4" rx="24" ry="8" fill="rgba(45,22,6,0.22)" />
+              <ellipse cx="0" cy="2" rx="22" ry="7.5" fill="#e6edf5" stroke="#362216" stroke-width="2" />
+              <ellipse cx="0" cy="0" rx="16" ry="5" fill="#fffdf8" />
+              <ellipse cx="-4" cy="-1" rx="6" ry="1.8" fill="#d9ecf7" opacity="0.65" />
+            </g>
+
+            <!-- Jerry's Iconic Arched Mousehole -->
+            <g transform="translate(96, 139)">
+              <path d="M-36 1 L-36 -30 C-36 -60 36 -60 36 -30 L36 1 Z" fill="#7c4e24" stroke="#361c0a" stroke-width="2.6" />
+              <path d="M-28 1 L-28 -27 C-28 -50 28 -50 28 -27 L28 1 Z" fill="#12090a" />
+              <path d="M-24 1 L-24 -8 C-10 -12 10 -12 24 -8 L24 1 Z" fill="#2c1712" />
+              <path d="M-24 2 L24 2 L30 13 L-30 13 Z" fill="#c75038" stroke="#3b1b0c" stroke-width="1.8" />
+              <path d="M-19 5 L19 5 L23 10 L-23 10 Z" fill="none" stroke="#f0c869" stroke-width="1.4" />
+            </g>
+          </svg>
+
+          <div class="hole-glow" id="holeGlow"></div>
+          <div class="hole-banner" id="holeBanner">RUN HOME!</div>
+
+          <svg class="telegraph-svg" id="telegraphSvg" viewBox="0 0 880 495">
+            <line class="telegraph-line" id="telegraphLine" x1="0" y1="0" x2="0" y2="0" />
+            <circle id="telegraphDot" cx="0" cy="0" r="11" fill="rgba(255, 58, 68, 0.25)" stroke="#ff3a44" stroke-width="3" />
+          </svg>
+
+          <div class="props-layer" id="propsLayer"></div>
+
+          <!-- Reference-Accurate JERRY -->
+          <div class="char jerry" id="jerryEl" data-moving="0" data-invuln="0" data-target="0" data-fast="0" data-expr="default">
+            <div class="target-ring"></div>
+            <div class="char-inner" id="jerryInner"></div>
+          </div>
+
+          <!-- Reference-Accurate TOM -->
+          <div class="char tom" id="tomEl" data-moving="0" data-mode="chase" data-fast="0" data-expr="default">
+            <div class="warn">!</div>
+            <div class="char-inner" id="tomInner"></div>
+          </div>
+
+          <div class="particles" id="particlesLayer"></div>
+          <div class="popups" id="popupsLayer"></div>
+          <div class="pointer-target" id="pointerTarget"></div>
+          <div class="speedlines" id="speedlines"></div>
+          <div class="danger" id="danger"></div>
+
+          <!-- Top-Wall HUD -->
+          <div class="hud">
+            <div class="hud-pill">
+              <div class="hud-metric">
+                <span class="hud-lbl">Score</span>
+                <span class="hud-val gold" id="hudScore">0</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-lbl">Best</span>
+                <span class="hud-val" id="hudBest">0</span>
+              </div>
+              <span class="streak-badge" id="hudStreak">x2</span>
+            </div>
+
+            <div class="hud-pill">
+              <div class="hud-metric center">
+                <span class="hud-lbl" id="hudLevelLbl">Level 1</span>
+                <div class="cheese-slots" id="hudCheeseSlots"></div>
+              </div>
+              <div class="hud-metric center" id="hudTimerWrap" style="display:none;">
+                <span class="hud-lbl">Time</span>
+                <span class="hud-val sky" id="hudTimer">45s</span>
+              </div>
+            </div>
+
+            <div class="hud-pill">
+              <div class="hud-metric center">
+                <span class="hud-lbl">Lives</span>
+                <span class="hud-val hearts" id="hudLives">♥♥♥</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Bottom-Right Ability Gauge -->
+          <div class="ability-hud ready" id="abilityHud" data-mode="jerry">
+            <div class="ability-top">
+              <span class="ability-name" id="abilityName">DASH</span>
+              <span class="ability-key">SPACE / R-CLICK</span>
+            </div>
+            <div class="ability-bar"><div class="ability-fill" id="abilityFill"></div></div>
+          </div>
+
+          <!-- Level-Up Banner -->
+          <div class="levelup" id="levelupEl">
+            <div class="lv-main" id="lvMain">LEVEL 2</div>
+            <div class="lv-sub" id="lvSub">Tom is getting faster!</div>
+          </div>
+
+          <!-- Classic MGM Iris Wipe -->
+          <div class="iris-wipe" id="irisWipe"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== ERGONOMIC MOBILE NAVIGATION DECK (360° Thumbstick / D-Pad + Radial Action Button) ===== -->
+  <section class="mobile-deck" id="mobileDeck" data-nav="stick" aria-label="Mobile Game Controls">
+    <!-- Left Thumb: Smooth 360° Virtual Analog Joystick -->
+    <div class="joy-zone" id="joyZone" aria-label="Move Joystick">
+      <span class="joy-arrow u" id="jaU">▲</span>
+      <span class="joy-arrow d" id="jaD">▼</span>
+      <span class="joy-arrow l" id="jaL">◀</span>
+      <span class="joy-arrow r" id="jaR">▶</span>
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+
+    <!-- Alternate 4-Way D-Pad (when switched via Stick/Pad toggle) -->
+    <div class="dpad-alt" id="dpadAlt" aria-label="Directional Pad">
+      <button class="up" data-dir="up" aria-label="Up">▲</button>
+      <button class="left" data-dir="left" aria-label="Left">◀</button>
+      <button class="right" data-dir="right" aria-label="Right">▶</button>
+      <button class="down" data-dir="down" aria-label="Down">▼</button>
+    </div>
+
+    <!-- Center: Navigation Mode Switcher & Quick Thumb Actions -->
+    <div class="deck-mid">
+      <div class="nav-mode-pill" role="group" aria-label="Control Style">
+        <button class="nav-mode-btn active" data-nav-pick="stick">🕹️ Stick</button>
+        <button class="nav-mode-btn" data-nav-pick="dpad">✚ D-Pad</button>
+      </div>
+      <div class="deck-quick-row">
+        <button class="deck-mini-btn" id="deckPause">❚❚ Pause</button>
+        <button class="deck-mini-btn" id="deckSwitch">↺ Side</button>
+      </div>
+      <div class="deck-tip">Slide thumb or drag on stage</div>
+    </div>
+
+    <!-- Right Thumb: Big Tactile Action Button with Live SVG Radial Cooldown Ring -->
+    <div class="action-wrap ready" id="actionWrap" data-mode="jerry">
+      <svg class="action-ring-svg" viewBox="0 0 106 106" aria-hidden="true">
+        <circle class="action-ring-bg" cx="53" cy="53" r="47" />
+        <circle class="action-ring-fg" id="actionRingFg" cx="53" cy="53" r="47" />
+      </svg>
+      <button class="mobile-action-btn" id="mobileActionBtn">
+        <span id="mobileActionLbl">DASH</span>
+        <small id="mobileActionSub">READY</small>
+      </button>
+    </div>
+  </section>
+
+  <footer class="footer-hint">
+    <span><strong>Tip:</strong> Bait Tom into walls or banana peels for <strong>+25 SLAPSTICK</strong> &amp; dizzy stars!</span>
+    <span>·</span>
+    <span><strong>Golden Cheese</strong> = +30 pts + instant Dash/Pounce refill</span>
+  </footer>
+
+  <!-- ===== MGM Title Card / Side Selection Overlay (Full-Viewport Responsive) ===== -->
+  <div class="overlay show" id="ovReady">
+    <div class="mgm-card">
+      <div class="mgm-ribbon">★ Classic Parlor Chase Cartoon ★</div>
+      <div class="mgm-title">TOM <span>&amp;</span> JERRY</div>
+
+      <div class="diff-row" role="group" aria-label="Difficulty">
+        <button class="diff-btn" data-diff="chill">Chill</button>
+        <button class="diff-btn active" data-diff="classic">Classic</button>
+        <button class="diff-btn" data-diff="chaos">Chaos (1.5×)</button>
+      </div>
+
+      <div class="char-select">
+        <button class="char-card jerry" id="pickJerry">
+          <div class="pic portrait-wrap" id="cardJerryPic"></div>
+          <div class="cname">PLAY AS JERRY</div>
+          <div class="crole">Snatch all cheese, trip Tom on peels &amp; dash home!</div>
+          <div class="cbest" id="bestJerryTag">BEST: 0</div>
+        </button>
+        <button class="char-card tom" id="pickTom">
+          <div class="pic portrait-wrap" id="cardTomPic"></div>
+          <div class="cname">PLAY AS TOM</div>
+          <div class="crole">Time your pounce, dodge peels &amp; catch Jerry!</div>
+          <div class="cbest" id="bestTomTag">BEST: 0</div>
+        </button>
+      </div>
+
+      <div class="keys-strip">
+        <span class="kitem"><span class="kbd">WASD</span> / <span class="kbd">Arrows</span> / Thumbstick / Drag</span>
+        <span class="kitem"><span class="kbd">Space</span> / <span class="kbd">R-Click</span> / Action Btn = Burst</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Pause Overlay ===== -->
+  <div class="overlay" id="ovPaused">
+    <div class="mgm-card compact">
+      <div class="mgm-ribbon">Intermission</div>
+      <div class="mgm-title">PAUSED</div>
+      <div class="keys-strip">
+        <span class="kitem"><span class="kbd">WASD</span> / Thumbstick / Drag = Move</span>
+        <span class="kitem"><span class="kbd">Space</span> / <span class="kbd">R-Click</span> = Dash or Pounce</span>
+      </div>
+      <div class="btn-row">
+        <button class="play-btn" id="btnResume">▶ RESUME</button>
+        <button class="play-btn secondary" id="btnRestartPause">↻ RESTART</button>
+        <button class="play-btn secondary" id="btnMenuPause">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Game Over Overlay ===== -->
+  <div class="overlay" id="ovOver">
+    <div class="mgm-card compact">
+      <div class="mgm-ribbon">That's All, Folks!</div>
+      <div class="mgm-title over">GAME OVER</div>
+      <p id="overMsg" style="font-size:15px; font-weight:600; color:#f2e2c8;">Tom caught you too many times!</p>
+      <span class="record-badge" id="recordBadge">★ NEW HIGH SCORE! ★</span>
+      <div class="stats-grid">
+        <div class="stat-tile"><div class="slbl">SCORE</div><div class="sval" id="stScore">0</div></div>
+        <div class="stat-tile"><div class="slbl">BEST</div><div class="sval" id="stBest">0</div></div>
+        <div class="stat-tile"><div class="slbl">LEVEL</div><div class="sval" id="stLevel">1</div></div>
+        <div class="stat-tile"><div class="slbl" id="stExtraLbl">STREAK</div><div class="sval" id="stExtra">0</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="play-btn" id="btnAgain">↻ PLAY AGAIN</button>
+        <button class="play-btn secondary" id="btnSwitchOver">SWITCH SIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Cartoon Sound Studio & Custom Audio Loader Overlay ===== -->
+  <div class="overlay" id="ovSounds">
+    <div class="mgm-card compact" style="max-width:520px;">
+      <div class="mgm-ribbon">★ Hanna-Barbera Foley &amp; Custom Clips ★</div>
+      <div class="mgm-title" style="font-size:clamp(1.9rem,6vw,2.6rem);">SOUND STUDIO</div>
+      <p style="font-size:12.5px; color:#e6d3b6; line-height:1.35;">
+        Built-in vintage cartoon foley (Tom Yowl, Bongo Zip, Mouse Squeak, Slip &amp; Pizzicato Score). Want your own real <code>.mp3</code>/<code>.wav</code> clips? Upload them to any slot below!
+      </p>
+      <div class="sound-list" id="soundList"></div>
+      <input type="file" id="soundFileInput" accept="audio/*" style="display:none;" />
+      <div class="btn-row">
+        <button class="play-btn" id="btnSoundsClose">✓ DONE</button>
+        <button class="play-btn secondary" id="btnSoundsReset" style="font-size:18px; padding:8px 18px;">↺ RESET ALL</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     1. REFERENCE-MATCHED CLASSIC HANNA-BARBERA TOM & JERRY SVGS
+     ========================================================================= */
+
+  /**
+   * Classic Jerry Mouse SVG — closely matching the user's exact reference design:
+   * - Vibrant golden-amber fur (#cc8214), warm apricot-peach belly (#fad196) with iconic M-dip neckline
+   * - Massive rounded pink inner ear (#f6b0a6) with curved front fur hook + smaller front ear
+   * - Tall white vertical oval eyes, low black pupils, 2 delicate curved outer eyelashes, thin arched brows
+   * - Warm cream muzzle (#fde7c6) + glossy black bean nose + big joyful open mouth with coral-red tongue
+   * - 2 crisp whiskers per side, 4-fingered golden-brown hands, 3-toed feet, slim tapering tail
+   * Drawn facing RIGHT by default (flipping scaleX(-1) reproduces the exact left-facing pose).
+   */
+  function createJerrySVG(idPrefix) {
+    return `
+    <svg viewBox="0 0 180 205" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <!-- Ground contact shadow -->
+      <ellipse cx="92" cy="197" rx="40" ry="6.5" fill="rgba(35,16,4,0.26)"/>
+      <g class="bob">
+        <!-- Slim tapering golden-brown tail extending gracefully behind -->
+        <g class="tail-g">
+          <path d="M58 158 C36 164 21 146 6 150 C20 138 38 152 61 151 Z"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Far arm (right side) reaching playfully outward -->
+        <g class="arm-back">
+          <path d="M108 112 C123 122 132 135 142 142 C148 140 154 142 152 146 C157 147 156 152 150 152 C152 156 146 158 141 154 C138 159 131 162 128 157 C126 154 128 150 125 148 C117 143 108 134 103 127 Z"
+                fill="#c27810" stroke="#11100e" stroke-width="2.7" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Golden-brown 3-toed mouse feet -->
+        <g class="normal-legs">
+          <g class="leg-r">
+            <path d="M106 164 L112 180 C123 181 135 186 135 191 C135 196 123 197 109 195 C101 195 96 192 98 184 L95 166 Z"
+                  fill="#c27810" stroke="#11100e" stroke-width="2.7" stroke-linejoin="round"/>
+            <path d="M123 189 Q128 190 132 192" stroke="#11100e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="leg-l">
+            <path d="M68 164 L62 182 C70 183 84 186 87 192 C89 197 75 198 60 197 C51 196 47 193 49 187 L56 164 Z"
+                  fill="#cc8214" stroke="#11100e" stroke-width="2.7" stroke-linejoin="round"/>
+            <path d="M72 190 Q78 191 83 193" stroke="#11100e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Spinning cartoon wheel-feet blur during Dash -->
+        <g class="wheel-feet">
+          <g class="wheel-spin">
+            <ellipse cx="90" cy="184" rx="34" ry="15" fill="rgba(204,130,20,0.46)" stroke="#11100e" stroke-width="2.5" stroke-dasharray="14 7"/>
+            <ellipse cx="90" cy="184" rx="22" ry="9" fill="none" stroke="#fad196" stroke-width="3.2" stroke-dasharray="9 9"/>
+          </g>
+        </g>
+
+        <!-- Upright agile golden-amber body -->
+        <path d="M72 103 C63 116 58 144 63 166 C66 177 82 179 93 176 C106 177 115 171 114 155 C113 136 113 117 104 103 Z"
+              fill="#cc8214" stroke="#11100e" stroke-width="2.8" stroke-linejoin="round"/>
+
+        <!-- ICONIC WARM APRICOT-PEACH BELLY WITH CLASSIC M-DIP NECKLINE (exact match to reference!) -->
+        <path d="M78 117 C83 108 91 112 96 122 C100 113 108 110 112 120 C118 139 116 169 101 171 C86 173 72 162 72 140 C72 128 74 121 78 117 Z"
+              fill="#fad196" stroke="#11100e" stroke-width="2.4" stroke-linejoin="round"/>
+
+        <!-- Near arm (left side) open & expressive -->
+        <g class="arm-front">
+          <path d="M74 109 C62 120 53 134 45 142 C39 140 34 143 37 148 C33 151 35 156 41 155 C41 160 47 161 52 157 C55 162 63 161 63 154 C63 150 61 148 64 145 C70 139 76 131 80 124 Z"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.7" stroke-linejoin="round"/>
+        </g>
+
+        <!-- ===== REFERENCE-ACCURATE JERRY HEAD (3/4 Profile facing Right) ===== -->
+        <g class="jerry-head">
+          <!-- Far smaller top-front mouse ear -->
+          <path d="M98 30 C102 10 114 4 122 10 C129 15 129 30 124 38 Z"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.8" stroke-linejoin="round"/>
+
+          <!-- Signature 2 fine spiky crown hairs sweeping between the ears -->
+          <path d="M87 28 C94 21 101 16 105 14 C101 20 97 24 94 28 C102 24 111 23 118 25"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- MASSIVE ROUNDED NEAR MOUSE EAR (back-left) with warm coral-pink interior & curved fur hook -->
+          <path d="M68 33 C51 12 29 14 23 36 C17 61 32 88 53 94 C63 97 72 91 74 82 Z"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.9" stroke-linejoin="round"/>
+          <!-- Huge coral-peach inner ear -->
+          <path d="M62 39 C49 23 33 24 29 41 C24 61 36 83 52 89 C60 91 66 86 68 79 C63 72 62 60 66 53 C61 55 56 54 54 49 C58 49 62 46 62 39 Z"
+                fill="#f6b0a6" stroke="#11100e" stroke-width="2.2" stroke-linejoin="round"/>
+
+          <!-- Main Golden-Brown Cranium + Plump Rounded Cheek Contour (exact reference silhouette!) -->
+          <path d="M64 38 C76 25 104 24 123 35 C135 42 140 56 135 70 C142 75 143 85 135 93 C128 100 115 104 103 106 C90 107 76 104 66 94 C57 84 55 70 59 58 C53 60 49 58 48 54 C53 54 57 52 60 46 Z"
+                fill="#cc8214" stroke="#11100e" stroke-width="2.8" stroke-linejoin="round"/>
+
+          <!-- Warm Cream Lower Jaw & Chin Patch -->
+          <path d="M84 85 C83 98 92 108 103 108 C113 108 122 100 125 90 C118 83 94 81 84 85 Z"
+                fill="#fde7c6" stroke="#11100e" stroke-width="2.3" stroke-linejoin="round"/>
+
+          <!-- Expressions: Mouth (Default = joyful open grin from reference!) -->
+          <g class="expr-group expr-default">
+            <path d="M93 84 C96 98 104 104 114 98 C120 94 123 87 123 83 Z"
+                  fill="#661b12" stroke="#11100e" stroke-width="2.3" stroke-linejoin="round"/>
+            <!-- Coral-red tongue -->
+            <path d="M99 95 C103 90 110 90 114 94 C111 101 103 102 99 95 Z"
+                  fill="#eb3d44" stroke="#11100e" stroke-width="1.6" stroke-linejoin="round"/>
+          </g>
+          <!-- Expression: SCARED -->
+          <g class="expr-group expr-scared">
+            <ellipse cx="109" cy="92" rx="8" ry="7.5" fill="#661b12" stroke="#11100e" stroke-width="2.2"/>
+            <ellipse cx="109" cy="96" rx="4.5" ry="2.5" fill="#eb3d44"/>
+            <path d="M72 48 C67 56 72 61 76 58 C79 55 76 50 72 48 Z" fill="#79d2ff" stroke="#1b3a54" stroke-width="1.6"/>
+          </g>
+          <!-- Expression: YUM -->
+          <g class="expr-group expr-yum">
+            <path d="M90 83 C95 101 112 104 124 84 Z"
+                  fill="#661b12" stroke="#11100e" stroke-width="2.3" stroke-linejoin="round"/>
+            <ellipse cx="108" cy="95" rx="7" ry="3.4" fill="#eb3d44"/>
+          </g>
+
+          <!-- Tall White Vertical Oval Eyes (matching reference tilt & proportions!) -->
+          <!-- Near eye (left) -->
+          <path d="M93 74 C88 55 96 38 107 40 C115 41 116 58 110 73 Z"
+                fill="#ffffff" stroke="#11100e" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Far eye (right) -->
+          <path d="M119 73 C117 55 123 40 131 42 C137 44 137 60 132 73 Z"
+                fill="#ffffff" stroke="#11100e" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- Dynamic Tall Glossy Black Pupils resting low inside eyes -->
+          <g class="pupils" id="${idPrefix}Pupils">
+            <ellipse cx="106.5" cy="64.5" rx="4.2" ry="8.5" fill="#0f0e0d"/>
+            <circle cx="105.2" cy="60.5" r="1.5" fill="#ffffff"/>
+            <ellipse cx="127.5" cy="64.5" rx="3.7" ry="8" fill="#0f0e0d"/>
+            <circle cx="126.4" cy="60.5" r="1.4" fill="#ffffff"/>
+          </g>
+
+          <!-- Happy closed-eye curve only in YUM state -->
+          <g class="expr-group expr-yum">
+            <path d="M93 64 Q103 54 112 64" stroke="#11100e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M119 64 Q127 55 134 64" stroke="#11100e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- ICONIC 2 CURVED EYELASHES ON TOP-OUTER RIM OF EACH EYE -->
+          <path d="M98 43 Q94 35 95 28 M102 41 Q100 33 102 27"
+                stroke="#11100e" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          <path d="M126 42 Q128 34 132 29 M131 44 Q134 37 138 33"
+                stroke="#11100e" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+
+          <!-- Fine Curved Arched Eyebrows -->
+          <path d="M89 45 C87 34 95 28 103 33" stroke="#11100e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M118 35 C124 29 134 32 135 41" stroke="#11100e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+          <!-- Compact Rounded Warm-Cream Muzzle sitting cleanly below eyes -->
+          <path d="M101 76 C103 70 116 69 124 71 C134 70 140 75 137 82 C134 88 124 88 118 85 C112 88 102 86 101 76 Z"
+                fill="#fde7c6" stroke="#11100e" stroke-width="2.3" stroke-linejoin="round"/>
+
+          <!-- Glossy Black Bean Nose with Crisp White Highlight -->
+          <path d="M118 75 C118 70.5 131 70.5 131 75 C131 79.5 127 81.5 124.5 81.5 C122 81.5 118 79.5 118 75 Z"
+                fill="#0e0c0a"/>
+          <ellipse cx="123.5" cy="73.8" rx="3.4" ry="1.3" fill="#ffffff" opacity="0.88"/>
+
+          <!-- 2 Crisp Sleek Black Whiskers per Side (4 total, exact match to reference!) -->
+          <path d="M106 77 Q88 73 71 74" stroke="#11100e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M107 82 Q90 82 76 85" stroke="#11100e" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+          <path d="M134 75 Q150 70 165 69" stroke="#11100e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M135 80 Q154 81 171 86" stroke="#11100e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  /**
+   * Classic Tom Cat SVG — closely matching the user's exact reference design:
+   * - Slate blue-grey fur (#687d94), soft silver-grey belly & eye-bridge (#b8b4b5), warm white muzzle/paws/tail-tip (#faf3f6)
+   * - Tall swept near ear with dusty-pink interior (#dc7c96) & curled inner-ear fur tufts + tall pointed far ear + forehead hair strands
+   * - Tall slanted lemon-yellow eyes (#f7f052) with lime-green irises (#7bd644) & tall black pupils, resting right on the smug raised blue-grey cheek ridge!
+   * - Sleek single back-cheek tuft, glossy black oval nose, smug curved cat grin, 2 crisp curved whiskers per side
+   * - Spiky zigzag white fur cuffs at wrists, ankles, and tail tip!
+   * Drawn facing RIGHT (exact orientation of the user's reference image!).
+   */
+  function createTomSVG(idPrefix) {
+    return `
+    <svg viewBox="0 0 180 238" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <!-- Ground contact shadow -->
+      <ellipse cx="94" cy="230" rx="52" ry="7.5" fill="rgba(35,16,4,0.28)"/>
+      <g class="bob">
+        <!-- Curved Slate-Grey Tail with Spiky White Tip (exact match to reference!) -->
+        <g class="tail-g">
+          <path d="M62 164 C41 152 38 118 12 106 C38 99 59 116 68 150 Z"
+                fill="#687d94" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+          <!-- White tail tip with jagged fur cuff -->
+          <path d="M12 106 C34 100 50 110 59 126 L52 124 L54 133 L45 125 C37 115 26 109 12 106 Z"
+                fill="#faf3f6" stroke="#111214" stroke-width="2.2" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Far arm (right) reaching forward in chase stride, with white fur-cuff paw -->
+        <g class="arm-back">
+          <path d="M108 92 C125 90 144 102 150 115 C154 123 145 130 135 126 C125 122 115 116 105 112 Z"
+                fill="#5d7288" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+          <!-- White gloved paw with spiky cuff -->
+          <path d="M135 112 L141 116 L137 120 L143 123 C149 127 157 123 155 116 C153 110 144 108 135 112 Z"
+                fill="#faf3f6" stroke="#111214" stroke-width="2.3" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Expressive Large White Cartoon Cat Feet with Spiky Fur Cuffs -->
+        <g class="normal-legs">
+          <g class="leg-r">
+            <!-- Leg + spiky white ankle + big 3-toed white foot -->
+            <path d="M98 188 L108 210 C123 211 142 206 155 210 C166 213 166 225 154 228 C142 231 119 226 102 225 C94 225 91 218 92 210 L88 188 Z"
+                  fill="#faf3f6" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+            <path d="M88 184 L106 184 L112 203 L105 198 L103 206 L97 197 L92 204 L88 194 Z"
+                  fill="#687d94" stroke="#111214" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M142 213 C152 213 158 218 156 225" stroke="#111214" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="leg-l">
+            <path d="M74 188 L79 211 C64 210 47 210 38 217 C31 223 36 232 52 233 C68 234 91 229 104 226 C110 224 109 216 102 213 L91 208 L88 188 Z"
+                  fill="#faf3f6" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+            <path d="M67 183 L92 185 L93 204 L86 196 L82 206 L76 197 L72 205 L67 192 Z"
+                  fill="#687d94" stroke="#111214" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M56 216 C45 217 41 223 45 230" stroke="#111214" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Spinning cartoon wheel-feet blur during Pounce -->
+        <g class="wheel-feet">
+          <g class="wheel-spin">
+            <ellipse cx="96" cy="214" rx="44" ry="18" fill="rgba(250,243,246,0.62)" stroke="#111214" stroke-width="2.7" stroke-dasharray="18 8"/>
+            <ellipse cx="96" cy="214" rx="28" ry="11" fill="none" stroke="#687d94" stroke-width="3.8" stroke-dasharray="11 11"/>
+          </g>
+        </g>
+
+        <!-- Tall Graceful Pear-Curved Slate Blue-Grey Torso (exact match to reference!) -->
+        <path d="M74 86 C76 112 71 132 62 154 C54 174 63 196 84 198 C104 200 124 191 128 166 C133 138 128 104 116 84 Z"
+              fill="#687d94" stroke="#111214" stroke-width="2.8" stroke-linejoin="round"/>
+
+        <!-- SOFT SILVER-GREY BELLY PATCH (#b8b4b5, exact match to reference!) -->
+        <path d="M88 94 C94 114 82 140 84 162 C86 181 102 186 116 180 C129 174 132 146 125 112 C121 97 104 88 88 94 Z"
+              fill="#b8b4b5" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <!-- Near arm (left) classic athletic pose with spiky white glove -->
+        <g class="arm-front">
+          <path d="M74 90 C57 86 50 98 56 114 C60 126 67 132 76 128 C87 123 102 111 114 104 C118 98 112 88 101 90 C90 93 80 100 72 106 C69 101 70 95 74 90 Z"
+                fill="#687d94" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+          <!-- White cartoon paw with jagged fur cuff -->
+          <path d="M104 90 L111 94 L106 98 L113 102 L106 105 C115 106 124 102 122 94 C120 88 111 87 104 90 Z"
+                fill="#faf3f6" stroke="#111214" stroke-width="2.3" stroke-linejoin="round"/>
+        </g>
+
+        <!-- ===== REFERENCE-ACCURATE TOM HEAD (Exact 3/4 Smug Feline Geometry!) ===== -->
+        <g class="tom-head">
+          <!-- Tall Pointed Far Ear rising high at top-center -->
+          <path d="M68 32 C74 18 82 8 88 4 C88 14 87 24 85 32 Z"
+                fill="#687d94" stroke="#111214" stroke-width="2.7" stroke-linejoin="round"/>
+
+          <!-- Sleek Crown Hair Strands curving forward over brow (exact detail from reference!) -->
+          <path d="M62 32 C69 20 80 14 91 13 C82 18 76 23 72 28 C84 21 99 20 112 22 C100 24 88 26 78 30"
+                fill="#687d94" stroke="#111214" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Main Head Silhouette + Large Swept Near Ear + Sleek Back Cheek Tuft -->
+          <path d="M62 32 C50 20 35 12 24 11 C29 22 25 41 32 54 C37 61 44 65 49 65 C46 69 40 71 34 72 C40 76 46 77 50 77 C45 79 42 80 41 81 C51 86 64 89 77 90 C92 92 108 86 118 76 C127 72 135 66 136 59 C136 53 130 49 122 50 C120 39 114 29 102 25 C90 21 75 24 62 32 Z"
+                fill="#687d94" stroke="#111214" stroke-width="2.8" stroke-linejoin="round"/>
+
+          <!-- Dusty Rose-Pink Inner Near Ear + Curled Inner-Ear Fur Hooks (signature detail!) -->
+          <path d="M31 19 C43 24 53 35 55 47 C56 54 49 57 45 53 C42 49 44 42 46 39 C41 44 40 52 44 56 C40 57 38 61 42 63 C44 64 47 61 49 61 C50 64 46 68 41 67 C33 64 29 53 29 41 C29 31 32 24 31 19 Z"
+                fill="#dc7c96" stroke="#111214" stroke-width="2.3" stroke-linejoin="round"/>
+
+          <!-- Soft Silver-Grey Vertical Bridge Patch Between the Two Eyes (exact match!) -->
+          <path d="M97 31 C102 28 108 32 110 42 L114 55 L100 58 L95 40 C94 35 95 32 97 31 Z"
+                fill="#b8b4b5"/>
+
+          <!-- TALL SLANTED LEMON-YELLOW EYES (#f7f052) WITH LIME-GREEN IRISES (#7bd644) -->
+          <!-- Near eye (left) -->
+          <path d="M88 60 C84 44 86 28 93 29 C100 30 106 46 107 60 Z"
+                fill="#f7f052" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Far eye (right) -->
+          <path d="M111 58 C108 43 108 30 113 31 C118 32 123 45 123 57 Z"
+                fill="#f7f052" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/>
+
+          <!-- Dynamic Lime-Green Irises + Tall Black Pupils (tracked by JS!) -->
+          <g class="pupils" id="${idPrefix}Pupils">
+            <!-- Near iris & pupil -->
+            <ellipse cx="97.5" cy="51.5" rx="5.2" ry="9.4" fill="#7bd644" stroke="#111214" stroke-width="1.3"/>
+            <ellipse cx="98.2" cy="53" rx="3.1" ry="6.8" fill="#0d0d0f"/>
+            <circle cx="96.5" cy="48.5" r="1.6" fill="#ffffff"/>
+            <!-- Far iris & pupil -->
+            <ellipse cx="116.5" cy="51" rx="4.2" ry="8.5" fill="#7bd644" stroke="#111214" stroke-width="1.3"/>
+            <ellipse cx="117.2" cy="52.5" rx="2.5" ry="6.2" fill="#0d0d0f"/>
+            <circle cx="115.8" cy="48.2" r="1.4" fill="#ffffff"/>
+          </g>
+
+          <!-- Clean Bright Soft-White Lower Face, Chin & Protruding Cat Muzzle (#faf3f6) -->
+          <path d="M77 61 C88 62 96 63 103 58 C110 54 118 53 125 55 C132 58 133 65 127 71 C124 75 119 77 115 79 C108 87 99 92 91 91 C82 89 78 76 77 61 Z"
+                fill="#faf3f6" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/>
+
+          <!-- SMUG RAISED BLUE-GREY UPPER CHEEK RIDGE overlapping lower-left eye (THE exact reference look!) -->
+          <path d="M68 57 C79 56 91 58 98 63 C95 67 86 67 76 62 Z"
+                fill="#687d94" stroke="#111214" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Subtle upper-cheek crease line sweeping smoothly from below left eye -->
+          <path d="M76 47 C86 49 95 54 99 61" stroke="#111214" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+          <!-- Expression: DEFAULT (exact smug closed-mouth cat grin from reference!) -->
+          <g class="expr-group expr-default">
+            <path d="M93 66 C100 75 110 79 118 71 C122 73 126 72 129 68"
+                  stroke="#111214" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Subtle chin smile line -->
+            <path d="M111 80 Q118 81 124 76" stroke="#111214" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Expression: FIERCE (telegraphing / pouncing — wide predator toothy grin!) -->
+          <g class="expr-group expr-fierce">
+            <path d="M89 65 C101 69 118 69 129 63 C127 81 112 89 96 85 C90 83 87 74 89 65 Z"
+                  fill="#66192a" stroke="#111214" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M94 67 L98 75 L103 69 L111 69 L118 74 L123 66" fill="#ffffff" stroke="#111214" stroke-width="1.5" stroke-linejoin="round"/>
+            <ellipse cx="109" cy="81" rx="8" ry="3.5" fill="#eb7c90"/>
+          </g>
+
+          <!-- Expression: DIZZY (wall bonk / banana peel slip!) -->
+          <g class="expr-group expr-dizzy">
+            <ellipse cx="96" cy="46" rx="8" ry="12" fill="#f7f052" stroke="#111214" stroke-width="2"/>
+            <path d="M96 46 m-4 0 a4 4 0 1 1 8 0 a2.2 2.2 0 1 1 -4.4 0" stroke="#111214" stroke-width="1.8" fill="none"/>
+            <ellipse cx="116" cy="45" rx="6.5" ry="11" fill="#f7f052" stroke="#111214" stroke-width="2"/>
+            <path d="M116 45 m-3.5 0 a3.5 3.5 0 1 1 7 0 a1.8 1.8 0 1 1 -3.6 0" stroke="#111214" stroke-width="1.8" fill="none"/>
+            <path d="M92 73 Q100 68 108 73 Q116 78 124 72" stroke="#111214" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M109 74 Q113 84 119 75" fill="#eb7c90" stroke="#111214" stroke-width="1.8"/>
+          </g>
+
+          <!-- Thin, Sharp Arched Black Eyebrows (exact match to reference!) -->
+          <path d="M81 40 C81 24 89 19 98 28 C91 25 85 27 81 40 Z" fill="#111214"/>
+          <path d="M109 32 C108 24 112 22 117 28 C113 26 110 27 109 32 Z" fill="#111214"/>
+
+          <!-- Glossy Pitch-Black Oval Cat Nose with Crisp White Highlight -->
+          <path d="M111 56 C111 51.5 126 51.5 126 56.5 C126 60.5 122 63 119 63 C115.5 63 111 60 111 56 Z"
+                fill="#0c0c0d"/>
+          <ellipse cx="117.5" cy="54.8" rx="3.4" ry="1.3" fill="#ffffff" opacity="0.88"/>
+
+          <!-- 2 Long Crisp Slightly Curved Whiskers Per Side (4 total, exact match to reference!) -->
+          <path d="M107 62 Q84 57 59 58" stroke="#111214" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+          <path d="M107 67 Q84 67 64 73" stroke="#111214" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+          <path d="M128 58 Q145 52 162 47" stroke="#111214" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+          <path d="M129 64 Q148 65 166 69" stroke="#111214" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+
+          <!-- Orbiting Cartoon Stars when Dizzy -->
+          <g class="dizzy-stars">
+            <ellipse cx="96" cy="14" rx="34" ry="8" fill="none" stroke="#ffd447" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.82"/>
+            <polygon points="62,14 65,7 68,14 75,15 69,19 71,26 65,22 59,26 61,19 55,15" fill="#ffe055" stroke="#111214" stroke-width="1.4"/>
+            <polygon points="124,10 127,4 130,10 136,11 131,15 133,21 127,17 121,21 123,15 118,11" fill="#fff099" stroke="#111214" stroke-width="1.4"/>
+            <polygon points="94,4 96,-1 98,4 103,5 99,8 100,13 96,10 92,13 93,8 89,5" fill="#ff9f40" stroke="#111214" stroke-width="1.2"/>
+          </g>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  function cheeseSVGMarkup(golden) {
+    if (golden) {
+      return `<svg viewBox="0 0 84 64" aria-hidden="true">
+        <path d="M8 44 L44 12 L78 24 L78 48 L8 56 Z" fill="#ffb81c" stroke="#3b1f06" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M8 44 L44 12 L78 24 L42 36 Z" fill="#fff08a" stroke="#3b1f06" stroke-width="2.6" stroke-linejoin="round"/>
+        <ellipse cx="32" cy="46" rx="5.5" ry="4" fill="#d97c00" stroke="#3b1f06" stroke-width="1.6"/>
+        <ellipse cx="56" cy="43" rx="4.2" ry="3.2" fill="#d97c00" stroke="#3b1f06" stroke-width="1.6"/>
+        <ellipse cx="66" cy="34" rx="3.2" ry="2.5" fill="#d97c00" stroke="#3b1f06" stroke-width="1.5"/>
+        <ellipse cx="44" cy="24" rx="4.5" ry="2.4" fill="#e69a00"/>
+        <path d="M16 14 L18 8 L20 14 L26 16 L20 18 L18 24 L16 18 L10 16 Z" fill="#ffffff" stroke="#b86b00" stroke-width="1"/>
+        <path d="M68 8 L70 3 L72 8 L77 10 L72 12 L70 17 L68 12 L63 10 Z" fill="#fff7b8" stroke="#b86b00" stroke-width="1"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 84 64" aria-hidden="true">
+      <path d="M8 44 L44 14 L78 26 L78 50 L8 56 Z" fill="#f2b222" stroke="#3d2106" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8 44 L44 14 L78 26 L42 38 Z" fill="#ffe15c" stroke="#3d2106" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="47" rx="5.5" ry="4" fill="#c77b0a" stroke="#3d2106" stroke-width="1.6"/>
+      <ellipse cx="55" cy="44" rx="4.2" ry="3.2" fill="#c77b0a" stroke="#3d2106" stroke-width="1.6"/>
+      <ellipse cx="66" cy="35" rx="3.2" ry="2.5" fill="#c77b0a" stroke="#3d2106" stroke-width="1.5"/>
+      <ellipse cx="45" cy="25" rx="4.2" ry="2.2" fill="#e09a12"/>
+    </svg>`;
+  }
+
+  function bananaPeelSVGMarkup() {
+    return `<svg viewBox="0 0 84 60" aria-hidden="true">
+      <ellipse cx="42" cy="50" rx="28" ry="6" fill="rgba(40,20,5,0.22)"/>
+      <path d="M40 16 Q46 32 72 40 Q62 50 44 42 Z" fill="#e6b21a" stroke="#2c1706" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M39 16 Q28 32 10 42 Q18 52 38 42 Z" fill="#ffe04d" stroke="#2c1706" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M42 15 Q38 35 46 50 Q58 49 54 34 Q49 22 45 15 Z" fill="#fff085" stroke="#2c1706" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M38 15 L40 7 L47 8 L46 16 Z" fill="#6b421a" stroke="#2c1706" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  /* =========================================================================
+     2. AUTHENTIC HANNA-BARBERA FOLEY SYNTHESIZER + CUSTOM AUDIO CLIP LOADER
+     ========================================================================= */
+  function haptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+  }
+
+  const SOUND_SLOTS = [
+    { key: 'catch',   label: 'Tom Scream / Catch',  desc: 'Vocal-formant cat yowl + slapstick crash' },
+    { key: 'chomp',   label: 'Jerry Cheese Squeak', desc: 'Cheeky mouse squeak + xylophone chime' },
+    { key: 'dash',    label: 'Jerry Dash / Zip',    desc: 'Hanna-Barbera bongo-feet + slide whistle' },
+    { key: 'pounce',  label: 'Tom Pounce Spring',   desc: 'Cartoon spring boing + swoosh' },
+    { key: 'slip',    label: 'Banana Peel Slip',    desc: 'Slide whistle slip + crash + mini yowl' },
+    { key: 'bonk',    label: 'Wall Bonk & Stars',   desc: 'Anvil/woodblock bonk + dizzy birdie tweets' },
+    { key: 'music',   label: 'Parlor Chase Music',  desc: 'Scott Bradley pizzicato & xylophone score' }
+  ];
+
+  const audio = {
+    ctx: null,
+    sfxOn: true,
+    musicOn: true,
+    musicTimer: null,
+    musicStep: 0,
+    customClips: {}, // key -> { url, name, isObjectUrl }
+    customMusicEl: null,
+
+    ensure() {
+      try {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) { this.ctx = null; }
+    },
+
+    loadSavedClips() {
+      for (const slot of SOUND_SLOTS) {
+        try {
+          const raw = localStorage.getItem('tjClip_' + slot.key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.url) this.customClips[slot.key] = { url: parsed.url, name: parsed.name || 'Custom audio', isObjectUrl: false };
+          }
+        } catch (_) {}
+      }
+    },
+
+    setCustomClip(key, file) {
+      if (!file) return;
+      if (this.customClips[key] && this.customClips[key].isObjectUrl) {
+        try { URL.revokeObjectURL(this.customClips[key].url); } catch (_) {}
+      }
+      // Small audio clips (<350KB) persist in localStorage as data URLs; larger files run via ObjectURL
+      if (file.size <= 360000) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          this.customClips[key] = { url: dataUrl, name: file.name, isObjectUrl: false };
+          try { localStorage.setItem('tjClip_' + key, JSON.stringify({ url: dataUrl, name: file.name })); } catch (_) {}
+          if (key === 'music' && game.state === 'playing' && this.musicOn) {
+            this.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+          }
+          renderSoundStudio();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const objUrl = URL.createObjectURL(file);
+        this.customClips[key] = { url: objUrl, name: file.name + ' (session)', isObjectUrl: true };
+        try { localStorage.removeItem('tjClip_' + key); } catch (_) {}
+        if (key === 'music' && game.state === 'playing' && this.musicOn) {
+          this.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+        }
+        renderSoundStudio();
+      }
+    },
+
+    clearCustomClip(key) {
+      if (this.customClips[key] && this.customClips[key].isObjectUrl) {
+        try { URL.revokeObjectURL(this.customClips[key].url); } catch (_) {}
+      }
+      delete this.customClips[key];
+      try { localStorage.removeItem('tjClip_' + key); } catch (_) {}
+      if (key === 'music') {
+        this.stopMusic();
+        if (game.state === 'playing' && this.musicOn) {
+          this.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+        }
+      }
+      renderSoundStudio();
+    },
+
+    clearAllCustomClips() {
+      SOUND_SLOTS.forEach(s => this.clearCustomClip(s.key));
+    },
+
+    playCustom(key) {
+      const clip = this.customClips[key];
+      if (!clip || !clip.url) return false;
+      try {
+        const el = new Audio(clip.url);
+        el.volume = 0.85;
+        el.play().catch(() => {});
+        return true;
+      } catch (_) { return false; }
+    },
+
+    tone(freq, dur, type, vol, slideTo, delay = 0) {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.025);
+    },
+
+    noise(dur, vol, freq = 1000, delay = 0, q = 1.4) {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.7);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = freq;
+      flt.Q.value = q;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+      src.connect(flt).connect(g).connect(this.ctx.destination);
+      src.start(t0);
+    },
+
+    // Iconic Tom Cat vocal-formant cartoon yowl ("YAAAA-OOOOWWW!")
+    synthTomYowl(dur = 0.52, startPitch = 520, endPitch = 215, vol = 0.24, delay = 0) {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(startPitch * 0.72, t0);
+      osc.frequency.exponentialRampToValueAtTime(startPitch, t0 + dur * 0.16);
+      osc.frequency.exponentialRampToValueAtTime(startPitch * 0.92, t0 + dur * 0.42);
+      osc.frequency.exponentialRampToValueAtTime(endPitch, t0 + dur);
+
+      // Fast cartoon shriek vibrato
+      const lfo = this.ctx.createOscillator();
+      const lfoG = this.ctx.createGain();
+      lfo.frequency.value = 16;
+      lfoG.gain.value = 26;
+      lfo.connect(lfoG).connect(osc.frequency);
+
+      // Dual vocal-tract formants (A -> O -> W vowel sweep!)
+      const f1 = this.ctx.createBiquadFilter();
+      f1.type = 'bandpass'; f1.Q.value = 4.2;
+      f1.frequency.setValueAtTime(920, t0);
+      f1.frequency.exponentialRampToValueAtTime(440, t0 + dur);
+
+      const f2 = this.ctx.createBiquadFilter();
+      f2.type = 'bandpass'; f2.Q.value = 5.0;
+      f2.frequency.setValueAtTime(1900, t0);
+      f2.frequency.exponentialRampToValueAtTime(860, t0 + dur);
+
+      const env = this.ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(vol, t0 + 0.035);
+      env.gain.setValueAtTime(vol * 0.9, t0 + dur * 0.58);
+      env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+      osc.connect(f1).connect(env);
+      osc.connect(f2).connect(env);
+      env.connect(this.ctx.destination);
+
+      osc.start(t0); lfo.start(t0);
+      osc.stop(t0 + dur + 0.03); lfo.stop(t0 + dur + 0.03);
+    },
+
+    // Iconic Hanna-Barbera bongo-feet running scurry + slide whistle zip!
+    synthBongoZip() {
+      const bongos = [210, 290, 240, 360];
+      bongos.forEach((f, i) => {
+        this.tone(f * 1.15, 0.048, 'triangle', 0.14, f * 0.72, i * 0.034);
+      });
+      // Sweeping cartoon slide whistle zip right after the bongo feet!
+      this.tone(480, 0.20, 'sine', 0.16, 1680, 0.11);
+      this.noise(0.14, 0.08, 2500, 0.12);
+    },
+
+    // Cheeky Jerry mouse double-squeak ("ee-eek!")
+    synthMouseSqueak(pitchMul = 1, delay = 0) {
+      this.tone(1420 * pitchMul, 0.055, 'sine', 0.11, 2280 * pitchMul, delay);
+      this.tone(1760 * pitchMul, 0.075, 'sine', 0.10, 2560 * pitchMul, delay + 0.055);
+    },
+
+    // Springy cartoon jaw-harp BOING!
+    synthBoing(base = 180, dur = 0.34, delay = 0) {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base, t0);
+      o.frequency.exponentialRampToValueAtTime(base * 2.5, t0 + dur * 0.35);
+      o.frequency.exponentialRampToValueAtTime(base * 1.65, t0 + dur);
+
+      const lfo = this.ctx.createOscillator();
+      const lfoG = this.ctx.createGain();
+      lfo.frequency.value = 26;
+      lfoG.gain.value = 38;
+      lfo.connect(lfoG).connect(o.frequency);
+
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'bandpass'; flt.Q.value = 3.2;
+      flt.frequency.setValueAtTime(520, t0);
+      flt.frequency.exponentialRampToValueAtTime(1450, t0 + dur * 0.45);
+      flt.frequency.exponentialRampToValueAtTime(680, t0 + dur);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.18, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+      o.connect(flt).connect(g).connect(this.ctx.destination);
+      o.start(t0); lfo.start(t0);
+      o.stop(t0 + dur + 0.02); lfo.stop(t0 + dur + 0.02);
+    },
+
+    // Plucked upright bass pizzicato note for Scott Bradley score
+    synthPizzicato(freq, vol = 0.085) {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq * 1.03, t0);
+      o.frequency.exponentialRampToValueAtTime(freq, t0 + 0.028);
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(freq * 4.5, t0);
+      flt.frequency.exponentialRampToValueAtTime(freq * 1.4, t0 + 0.14);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.15);
+      o.connect(flt).connect(g).connect(this.ctx.destination);
+      o.start(t0);
+      o.stop(t0 + 0.17);
+    },
+
+    // Wooden xylophone tiptoe tap
+    synthXylophone(freq, vol = 0.055) {
+      this.tone(freq, 0.085, 'sine', vol, freq * 0.995);
+      this.tone(freq * 3, 0.025, 'sine', vol * 0.35);
+    },
+
+    play(name, extra, forcePreview = false) {
+      if (!this.sfxOn && !forcePreview) return;
+      this.ensure();
+
+      // If user loaded a custom MP3/WAV clip for this slot, play it!
+      if (this.customClips[name]) {
+        if (this.playCustom(name)) return;
+      }
+      if (!this.ctx) return;
+
+      if (name === 'chomp') {
+        const scale = [587, 659, 740, 880, 988, 1175];
+        const base = scale[Math.min(scale.length - 1, (extra || 1) - 1)];
+        this.synthXylophone(base, 0.15);
+        this.synthMouseSqueak(0.92 + Math.min(5, (extra || 1)) * 0.04, 0.015);
+      } else if (name === 'golden') {
+        this.synthMouseSqueak(1.12, 0);
+        [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.13, f * 1.02, i * 0.045));
+      } else if (name === 'dash') {
+        this.synthBongoZip();
+      } else if (name === 'telegraph') {
+        // Classic cartoon tiptoe creeping pizzicato + eyebrows-up slide
+        this.synthPizzicato(294, 0.15);
+        this.tone(660, 0.09, 'triangle', 0.11, 988, 0.07);
+        this.tone(988, 0.09, 'triangle', 0.12, 1320, 0.15);
+      } else if (name === 'pounce') {
+        this.synthBoing(195, 0.26, 0);
+        this.tone(720, 0.18, 'sine', 0.14, 260, 0.04);
+      } else if (name === 'slip') {
+        // Classic cartoon banana peel slip: rapid up-down slide whistle + boing + crash + startled cat yowl!
+        this.tone(420, 0.11, 'sine', 0.17, 1620, 0);
+        this.tone(1620, 0.13, 'sine', 0.16, 260, 0.10);
+        this.synthBoing(165, 0.24, 0.21);
+        this.noise(0.22, 0.22, 1400, 0.22, 0.8);
+        this.synthTomYowl(0.32, 620, 310, 0.16, 0.24);
+      } else if (name === 'bonk') {
+        // Hollow anvil/woodblock CLANK-BONK + twinkling dizzy birdies ("tweet-tweet-tweet!")
+        this.tone(240, 0.14, 'triangle', 0.26, 85, 0);
+        this.tone(587, 0.16, 'square', 0.10, 560, 0);
+        this.tone(830, 0.18, 'triangle', 0.11, 795, 0);
+        this.noise(0.14, 0.20, 900, 0, 1.0);
+        // Dizzy birdie tweets
+        [0.14, 0.26, 0.38].forEach((d, i) => {
+          this.tone(1750 + i * 160, 0.07, 'sine', 0.09, 2550 + i * 140, d);
+        });
+      } else if (name === 'catch') {
+        // Slapstick crash + unmistakable Tom vocal-formant cat yowl!
+        this.noise(0.36, 0.30, 1100, 0, 0.7);
+        this.tone(165, 0.24, 'triangle', 0.24, 58, 0);
+        this.synthTomYowl(0.56, 560, 210, 0.24, 0.04);
+      } else if (name === 'escape') {
+        // Cheeky Jerry mouse giggle + descending slide
+        this.synthMouseSqueak(1.08, 0);
+        this.tone(920, 0.28, 'sine', 0.14, 280, 0.12);
+      } else if (name === 'levelup') {
+        // Classic MGM theatrical horn/xylophone fanfare cadence
+        const fanfare = [523, 659, 784, 1046, 784, 1046];
+        const times   = [0, 0.08, 0.16, 0.24, 0.35, 0.43];
+        fanfare.forEach((f, i) => {
+          this.tone(f, i === 5 ? 0.34 : 0.10, 'triangle', 0.16, null, times[i]);
+          this.tone(f * 0.5, i === 5 ? 0.34 : 0.10, 'sawtooth', 0.05, null, times[i]);
+        });
+      } else if (name === 'over') {
+        // Classic cartoon muted-trombone "Wah-Wah-Wah-Waaaaah!"
+        const notes = [392, 370, 349, 311];
+        notes.forEach((f, i) => {
+          const t0 = this.ctx.currentTime + i * 0.22;
+          const dur = i === 3 ? 0.65 : 0.19;
+          const o = this.ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, t0);
+          if (i === 3) o.frequency.exponentialRampToValueAtTime(f * 0.86, t0 + dur);
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'bandpass'; flt.Q.value = 3.8;
+          flt.frequency.setValueAtTime(520, t0);
+          flt.frequency.exponentialRampToValueAtTime(1250, t0 + dur * 0.35);
+          flt.frequency.exponentialRampToValueAtTime(420, t0 + dur);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.18, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          o.connect(flt).connect(g).connect(this.ctx.destination);
+          o.start(t0); o.stop(t0 + dur + 0.03);
+        });
+      } else if (name === 'start') {
+        this.synthXylophone(523, 0.13);
+        setTimeout(() => this.synthXylophone(659, 0.13), 75);
+        setTimeout(() => this.synthXylophone(784, 0.15), 150);
+      }
+    },
+
+    startMusic(isUrgentFn) {
+      this.stopMusic();
+      if (!this.musicOn) return;
+      this.ensure();
+
+      // If user uploaded a custom chase theme MP3/WAV, loop that smoothly!
+      if (this.customClips.music && this.customClips.music.url) {
+        try {
+          this.customMusicEl = new Audio(this.customClips.music.url);
+          this.customMusicEl.loop = true;
+          this.customMusicEl.volume = 0.42;
+          this.customMusicEl.play().catch(() => {});
+          return;
+        } catch (_) {}
+      }
+
+      // Built-in Scott Bradley–inspired MGM parlor pizzicato & xylophone chase score!
+      this.musicStep = 0;
+      const bass  = [147, 175, 196, 220, 233, 220, 196, 175, 147, 175, 196, 220, 262, 247, 220, 165];
+      const xylo  = [587, 0, 698, 740, 784, 0, 659, 587, 0, 880, 784, 698, 659, 587, 523, 0];
+      const brass = [0, 0, 0, 349, 0, 0, 0, 330, 0, 0, 0, 392, 0, 0, 330, 0];
+      const tick = () => {
+        if (!this.musicOn || !this.ctx || game.state !== 'playing') return;
+        const urgent = isUrgentFn();
+        const mul = urgent ? 1.122 : 1.0; // Jumps up a full tone in frantic finale!
+        const i = this.musicStep % bass.length;
+        this.synthPizzicato(bass[i] * mul, 0.075);
+        if (xylo[i]) this.synthXylophone(xylo[i] * mul, 0.048);
+        if (brass[i]) this.tone(brass[i] * mul, 0.11, 'sawtooth', 0.022, brass[i] * mul * 0.97);
+        // Classic cartoon woodblock & brush snare shuffle
+        if (i % 2 === 1) this.noise(0.032, 0.022, 3000, 0, 2.2);
+        if (i % 4 === 2) this.tone(920, 0.025, 'triangle', 0.032, 620);
+        this.musicStep++;
+        this.musicTimer = setTimeout(tick, urgent ? 138 : 188);
+      };
+      this.musicTimer = setTimeout(tick, 140);
+    },
+
+    stopMusic() {
+      if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+      if (this.customMusicEl) {
+        try { this.customMusicEl.pause(); this.customMusicEl.currentTime = 0; } catch (_) {}
+        this.customMusicEl = null;
+      }
+    }
+  };
+  audio.loadSavedClips();
+
+  /* =========================================================================
+     3. GAME CONSTANTS & CONFIGURATION
+     ========================================================================= */
+  const STAGE_W = 880, STAGE_H = 495;
+  const PLAY = { x0: 44, x1: 836, y0: 150, y1: 472 };
+  const HOLE = { x: 96, y: 150 };
+
+  const JERRY_W = 72, JERRY_H = 78;
+  const TOM_W = 104, TOM_H = 128;
+
+  const JERRY_SPEED = 240, JERRY_DASH = 468, DASH_DUR = 0.27, DASH_CD = 1.05;
+  const TOM_WALK = 244, TOM_POUNCE_SPD = 490, TOM_POUNCE_DUR = 0.48, TOM_POUNCE_CD = 1.25;
+
+  const CATCH_R = 32, CHEESE_R = 30, PEEL_R = 26, HOLE_R = 46;
+  const PARTICLE_POOL = 48, POPUP_POOL = 14;
+  const RING_CIRC = 2 * Math.PI * 47; // ~295.31
+
+  const DIFFS = {
+    chill:   { label: 'Chill',   aiMul: 0.84, pounceMul: 1.22, timeBonus: 8,  scoreMul: 1.0 },
+    classic: { label: 'Classic', aiMul: 1.00, pounceMul: 1.00, timeBonus: 0,  scoreMul: 1.0 },
+    chaos:   { label: 'Chaos',   aiMul: 1.17, pounceMul: 0.80, timeBonus: -4, scoreMul: 1.5 }
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+
+  function getHigh(mode) { return Number(localStorage.getItem('tjHigh_' + mode) || 0); }
+  function setHigh(mode, val) {
+    if (val > getHigh(mode)) { localStorage.setItem('tjHigh_' + mode, String(val)); return true; }
+    return false;
+  }
+
+  function levelConfig(level, mode, diffKey) {
+    const d = DIFFS[diffKey] || DIFFS.classic;
+    if (mode === 'tom') {
+      return {
+        cheeses: Math.min(10, 3 + level),
+        peels: Math.min(3, level),
+        aiCollect: (184 + (level - 1) * 9) * d.aiMul,
+        aiFlee: (256 + (level - 1) * 9) * d.aiMul,
+        roundTime: Math.max(24, 46 - (level - 1) * 3 + d.timeBonus)
+      };
+    }
+    return {
+      cheeses: Math.min(11, 4 + level),
+      peels: Math.min(3, level),
+      tomSpeed: Math.min(285, (172 + (level - 1) * 14) * d.aiMul),
+      tomPounceSpd: Math.min(440, (375 + (level - 1) * 12) * d.aiMul),
+      pounceInt: Math.max(1.8, (4.3 - (level - 1) * 0.3) * d.pounceMul)
+    };
+  }
+
+  /* =========================================================================
+     4. DOM REFERENCES & SVG INJECTION
+     ========================================================================= */
+  const $ = (id) => document.getElementById(id);
+  const stageShell = $('stageShell'), gameWrap = $('gameWrap'), stageEl = $('stage'), sceneEl = $('scene');
+  const propsLayer = $('propsLayer'), particlesLayer = $('particlesLayer'), popupsLayer = $('popupsLayer');
+  const jerryEl = $('jerryEl'), jerryInner = $('jerryInner');
+  const tomEl = $('tomEl'), tomInner = $('tomInner');
+  const holeGlow = $('holeGlow'), holeBanner = $('holeBanner');
+  const telegraphSvg = $('telegraphSvg'), telegraphLine = $('telegraphLine'), telegraphDot = $('telegraphDot');
+  const pointerTarget = $('pointerTarget'), speedlines = $('speedlines'), dangerEl = $('danger');
+  const hudScore = $('hudScore'), hudBest = $('hudBest'), hudStreak = $('hudStreak');
+  const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
+  const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives');
+  const abilityHud = $('abilityHud'), abilityName = $('abilityName'), abilityFill = $('abilityFill');
+  const mobileDeck = $('mobileDeck'), joyZone = $('joyZone'), joyKnob = $('joyKnob');
+  const jaU = $('jaU'), jaD = $('jaD'), jaL = $('jaL'), jaR = $('jaR');
+  const actionWrap = $('actionWrap'), actionRingFg = $('actionRingFg');
+  const mobileActionBtn = $('mobileActionBtn'), mobileActionLbl = $('mobileActionLbl'), mobileActionSub = $('mobileActionSub');
+  const levelupEl = $('levelupEl'), lvMain = $('lvMain'), lvSub = $('lvSub');
+  const ovReady = $('ovReady'), ovPaused = $('ovPaused'), ovOver = $('ovOver'), ovSounds = $('ovSounds');
+  const soundListEl = $('soundList'), soundFileInput = $('soundFileInput');
+  let pendingSoundKey = null;
+  let resumeAfterSounds = false;
+
+  function renderSoundStudio() {
+    if (!soundListEl) return;
+    soundListEl.innerHTML = SOUND_SLOTS.map(slot => {
+      const custom = audio.customClips[slot.key];
+      return `
+        <div class="sound-row">
+          <div class="sound-meta">
+            <div class="sound-name">${slot.label}</div>
+            <div class="sound-src${custom ? ' custom' : ''}">${custom ? 'Custom: ' + custom.name : 'Built-in: ' + slot.desc}</div>
+          </div>
+          <div class="sound-acts">
+            <button class="smini" data-preview="${slot.key}" title="Preview sound">▶ Test</button>
+            <button class="smini" data-upload="${slot.key}" title="Upload local MP3/WAV">📁 Upload</button>
+            ${custom ? `<button class="smini del" data-clear="${slot.key}" title="Reset to built-in">✕</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    soundListEl.querySelectorAll('[data-preview]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.preview;
+        audio.ensure();
+        if (k === 'music') {
+          if (audio.customClips.music) { audio.playCustom('music'); }
+          else {
+            [147, 196, 220, 262].forEach((f, i) => setTimeout(() => { audio.synthPizzicato(f, 0.12); audio.synthXylophone(f * 3, 0.08); }, i * 140));
+          }
+        } else {
+          audio.play(k, 2, true);
+        }
+      });
+    });
+    soundListEl.querySelectorAll('[data-upload]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pendingSoundKey = btn.dataset.upload;
+        soundFileInput.value = '';
+        soundFileInput.click();
+      });
+    });
+    soundListEl.querySelectorAll('[data-clear]').forEach(btn => {
+      btn.addEventListener('click', () => audio.clearCustomClip(btn.dataset.clear));
+    });
+  }
+
+  soundFileInput.addEventListener('change', () => {
+    const f = soundFileInput.files && soundFileInput.files[0];
+    if (f && pendingSoundKey) audio.setCustomClip(pendingSoundKey, f);
+    pendingSoundKey = null;
+  });
+
+  function openSoundStudio() {
+    resumeAfterSounds = (game.state === 'playing');
+    if (resumeAfterSounds) {
+      game.state = 'paused';
+      audio.stopMusic();
+    }
+    renderSoundStudio();
+    ovSounds.classList.add('show');
+  }
+  function closeSoundStudio() {
+    ovSounds.classList.remove('show');
+    if (resumeAfterSounds) {
+      resumeAfterSounds = false;
+      game.state = 'playing';
+      audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+    }
+  }
+  const irisWipe = $('irisWipe');
+
+  jerryInner.innerHTML = createJerrySVG('stageJerry');
+  tomInner.innerHTML = createTomSVG('stageTom');
+  $('cardJerryPic').innerHTML = createJerrySVG('cardJerry');
+  $('cardTomPic').innerHTML = createTomSVG('cardTom');
+
+  const jerryPupils = $('stageJerryPupils');
+  const tomPupils = $('stageTomPupils');
+
+  const particleEls = [];
+  for (let i = 0; i < PARTICLE_POOL; i++) {
+    const d = document.createElement('div');
+    d.className = 'particle';
+    particlesLayer.appendChild(d);
+    particleEls.push(d);
+  }
+  const popupEls = [];
+  for (let i = 0; i < POPUP_POOL; i++) {
+    const d = document.createElement('div');
+    d.className = 'popup';
+    popupsLayer.appendChild(d);
+    popupEls.push(d);
+  }
+
+  /* =========================================================================
+     5. GAME STATE & HELPERS
+     ========================================================================= */
+  const game = {
+    state: 'ready',
+    mode: 'jerry',
+    diff: 'classic',
+    level: 1,
+    score: 0,
+    lives: 3,
+    streak: 0,
+    streakT: 0,
+    bestStreak: 0,
+    catches: 0,
+    cheeseTotal: 0,
+    cheeseLeft: 0,
+    timer: 46,
+    hitstop: 0,
+    shakeT: 0,
+    shakeMag: 0,
+    tomSpeed: 172,
+    tomPounceSpd: 375,
+    pounceInt: 4.3,
+    aiCollect: 184,
+    aiFlee: 256,
+    cheeses: [],
+    peels: [],
+    particles: [],
+    popups: [],
+    jerry: {
+      x: HOLE.x + 26, y: HOLE.y + 42, vx: 0, vy: 0, facing: 1,
+      invuln: 0, dashCd: 0, dashing: 0, moving: false, yumT: 0, sx: 1, sy: 1
+    },
+    tom: {
+      x: 745, y: 392, vx: 0, vy: 0, facing: -1,
+      mode: 'chase', modeT: 0, nextPounce: 2.8,
+      pounceDirX: -1, pounceDirY: 0,
+      pouncing: 0, pounceCd: 0, stunned: 0, moving: false, sx: 1, sy: 1
+    }
+  };
+
+  const keys = { up: false, down: false, left: false, right: false };
+  const joy = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0 };
+  const ptr = { active: false, x: 0, y: 0, lastTap: 0 };
+
+  function spawnParticles(x, y, count, colors, speed, starMode = false) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = (speed || 130) * (0.45 + Math.random() * 0.75);
+      game.particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 45,
+        life: 0.42 + Math.random() * 0.34,
+        max: 0.76,
+        col: colors[i % colors.length],
+        size: (starMode ? 11 : 6) + Math.random() * 5,
+        star: starMode
+      });
+    }
+    if (game.particles.length > PARTICLE_POOL) game.particles = game.particles.slice(-PARTICLE_POOL);
+  }
+
+  function spawnPopup(x, y, text, color = '#ffd447', size = 23) {
+    game.popups.push({
+      x: clamp(x, 70, STAGE_W - 70),
+      y: clamp(y, 70, STAGE_H - 40),
+      text, color, size, life: 0.92, max: 0.92
+    });
+    if (game.popups.length > POPUP_POOL) game.popups = game.popups.slice(-POPUP_POOL);
+  }
+
+  function triggerShake(dur = 0.32, mag = 6) {
+    game.shakeT = Math.max(game.shakeT, dur);
+    game.shakeMag = Math.max(game.shakeMag, mag);
+  }
+
+  function triggerIris(onMid) {
+    irisWipe.classList.remove('closing', 'opening');
+    void irisWipe.offsetWidth;
+    irisWipe.classList.add('closing');
+    setTimeout(() => {
+      if (onMid) onMid();
+      irisWipe.classList.remove('closing');
+      void irisWipe.offsetWidth;
+      irisWipe.classList.add('opening');
+    }, 320);
+  }
+
+  function showLevelBanner(lv, subtitle) {
+    lvMain.textContent = 'LEVEL ' + lv;
+    lvSub.textContent = subtitle;
+    levelupEl.classList.remove('show');
+    void levelupEl.offsetWidth;
+    levelupEl.classList.add('show');
+  }
+
+  function rebuildPropsDOM() {
+    propsLayer.innerHTML = '';
+    for (const c of game.cheeses) {
+      const el = document.createElement('div');
+      el.className = 'cheese' + (c.golden ? ' golden' : '') + (c.collected ? ' collected' : '');
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+      el.style.zIndex = Math.round(c.y) - 6;
+      el.innerHTML = cheeseSVGMarkup(c.golden);
+      propsLayer.appendChild(el);
+      c.el = el;
+    }
+    for (const p of game.peels) {
+      const el = document.createElement('div');
+      el.className = 'peel' + (p.spent ? ' spent' : '');
+      el.style.left = p.x + 'px';
+      el.style.top = p.y + 'px';
+      el.style.zIndex = Math.round(p.y) - 8;
+      el.innerHTML = bananaPeelSVGMarkup();
+      propsLayer.appendChild(el);
+      p.el = el;
+    }
+  }
+
+  function syncHud() {
+    hudScore.textContent = game.score;
+    hudBest.textContent = Math.max(game.score, getHigh(game.mode));
+    hudLevelLbl.textContent = 'Level ' + game.level + (game.diff !== 'classic' ? ' · ' + DIFFS[game.diff].label : '');
+    hudLives.textContent = '♥'.repeat(Math.max(0, game.lives)) + '♡'.repeat(Math.max(0, 3 - game.lives));
+
+    if (game.streak >= 2 && game.mode === 'jerry') {
+      hudStreak.textContent = 'x' + Math.min(4, game.streak) + ' STREAK!';
+      hudStreak.classList.add('show');
+    } else {
+      hudStreak.classList.remove('show');
+    }
+
+    if (game.cheeseLeft === 0 && game.state === 'playing') {
+      hudCheeseSlots.innerHTML = game.mode === 'jerry'
+        ? '<span class="objective-chip">RUN TO HOLE!</span>'
+        : '<span class="objective-chip urgent">BLOCK HOLE!</span>';
+    } else {
+      let html = '';
+      for (const c of game.cheeses) {
+        html += `<span class="cheese-pip${c.collected ? ' eaten' : ''}${c.golden ? ' golden' : ''}">${cheeseSVGMarkup(c.golden)}</span>`;
+      }
+      hudCheeseSlots.innerHTML = html;
+    }
+
+    hudTimerWrap.style.display = game.mode === 'tom' ? 'flex' : 'none';
+    if (game.mode === 'tom') {
+      const s = Math.max(0, Math.ceil(game.timer));
+      hudTimer.textContent = s + 's';
+      hudTimer.classList.toggle('warn', s <= 10);
+    }
+
+    const burstWord = game.mode === 'tom' ? 'POUNCE' : 'DASH';
+    abilityName.textContent = burstWord;
+    abilityHud.dataset.mode = game.mode;
+    actionWrap.dataset.mode = game.mode;
+    mobileActionLbl.textContent = burstWord;
+  }
+
+  function refreshTitleBests() {
+    $('bestJerryTag').textContent = 'BEST: ' + getHigh('jerry');
+    $('bestTomTag').textContent = 'BEST: ' + getHigh('tom');
+  }
+
+  function initLevel(level, mode) {
+    const cfg = levelConfig(level, mode, game.diff);
+    game.level = level;
+    game.mode = mode;
+    if (mode === 'tom') {
+      game.aiCollect = cfg.aiCollect;
+      game.aiFlee = cfg.aiFlee;
+      game.timer = cfg.roundTime;
+    } else {
+      game.tomSpeed = cfg.tomSpeed;
+      game.tomPounceSpd = cfg.tomPounceSpd;
+      game.pounceInt = cfg.pounceInt;
+      game.timer = 0;
+    }
+
+    game.cheeses = [];
+    for (let i = 0; i < cfg.cheeses; i++) {
+      let x = 440, y = 310, tries = 0;
+      while (tries < 60) {
+        x = PLAY.x0 + 36 + Math.random() * (PLAY.x1 - PLAY.x0 - 72);
+        y = PLAY.y0 + 34 + Math.random() * (PLAY.y1 - PLAY.y0 - 64);
+        const okHole = dist(x, y, HOLE.x, HOLE.y) > 145;
+        const okOthers = game.cheeses.every(c => dist(x, y, c.x, c.y) > 84);
+        if (okHole && okOthers) break;
+        tries++;
+      }
+      game.cheeses.push({ x, y, golden: i === cfg.cheeses - 1, collected: false, el: null });
+    }
+
+    game.peels = [];
+    for (let i = 0; i < cfg.peels; i++) {
+      let x = 440, y = 320, tries = 0;
+      while (tries < 60) {
+        x = PLAY.x0 + 80 + Math.random() * (PLAY.x1 - PLAY.x0 - 160);
+        y = PLAY.y0 + 48 + Math.random() * (PLAY.y1 - PLAY.y0 - 96);
+        const okHole = dist(x, y, HOLE.x, HOLE.y) > 150;
+        const okTom = dist(x, y, 745, 390) > 130;
+        const okCheese = game.cheeses.every(c => dist(x, y, c.x, c.y) > 64);
+        const okPeel = game.peels.every(p => dist(x, y, p.x, p.y) > 120);
+        if (okHole && okTom && okCheese && okPeel) break;
+        tries++;
+      }
+      game.peels.push({ x, y, spent: false, respawnT: 0, el: null });
+    }
+
+    game.cheeseTotal = cfg.cheeses;
+    game.cheeseLeft = cfg.cheeses;
+    game.streak = 0;
+    game.streakT = 0;
+
+    Object.assign(game.jerry, {
+      x: HOLE.x + 26, y: HOLE.y + 42, vx: 0, vy: 0, facing: 1,
+      invuln: 1.35, dashCd: 0, dashing: 0, moving: false, yumT: 0, sx: 1, sy: 1
+    });
+    Object.assign(game.tom, {
+      x: 745, y: 392, vx: 0, vy: 0, facing: -1,
+      mode: 'chase', modeT: 0, nextPounce: Math.min(2.8, cfg.pounceInt || 2.8),
+      pounceDirX: -1, pounceDirY: 0,
+      pouncing: 0, pounceCd: 0, stunned: 0, moving: false, sx: 1, sy: 1
+    });
+
+    game.particles = [];
+    game.popups = [];
+    rebuildPropsDOM();
+    syncHud();
+  }
+
+  function showOverlay(which) {
+    ovReady.classList.toggle('show', which === 'ready');
+    ovPaused.classList.toggle('show', which === 'paused');
+    ovOver.classList.toggle('show', which === 'gameover');
+  }
+
+  function startGame(side, skipIris = false) {
+    audio.ensure();
+    const begin = () => {
+      game.mode = side;
+      game.score = 0;
+      game.lives = 3;
+      game.bestStreak = 0;
+      game.catches = 0;
+      initLevel(1, side);
+      game.state = 'playing';
+      showOverlay('none');
+      fitStage();
+      audio.play('start');
+      audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+      showLevelBanner(1, side === 'jerry' ? 'Snatch the cheese & dodge Tom!' : 'Catch Jerry before he escapes!');
+    };
+    if (skipIris) begin();
+    else {
+      showOverlay('none');
+      triggerIris(begin);
+    }
+  }
+
+  function togglePause() {
+    if (game.state === 'playing') {
+      game.state = 'paused';
+      audio.stopMusic();
+      showOverlay('paused');
+    } else if (game.state === 'paused') {
+      game.state = 'playing';
+      showOverlay('none');
+      audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+    }
+  }
+
+  function openMenu() {
+    game.state = 'ready';
+    audio.stopMusic();
+    refreshTitleBests();
+    showOverlay('ready');
+  }
+
+  function tryBurst() {
+    if (game.state !== 'playing') return;
+    if (game.mode === 'jerry') {
+      const j = game.jerry;
+      if (j.dashCd <= 0 && j.dashing <= 0) {
+        j.dashing = DASH_DUR;
+        j.dashCd = DASH_CD;
+        j.sx = 1.28; j.sy = 0.78;
+        haptic(14);
+        spawnParticles(j.x, j.y - 10, 9, ['#ffffff', '#9ae2ff', '#ffe270'], 140);
+        spawnPopup(j.x, j.y - 60, 'ZIP!', '#95e1ff', 20);
+        audio.play('dash');
+      }
+    } else {
+      const t = game.tom;
+      if (t.stunned > 0) return;
+      if (t.pounceCd <= 0 && t.pouncing <= 0) {
+        t.pouncing = TOM_POUNCE_DUR;
+        t.pounceCd = TOM_POUNCE_CD;
+        t.sx = 1.26; t.sy = 0.80;
+        haptic(18);
+        spawnParticles(t.x, t.y - 12, 10, ['#fff3b0', '#ff8c42', '#ffffff'], 150);
+        spawnPopup(t.x, t.y - 106, 'POUNCE!', '#ffd447', 24);
+        audio.play('pounce');
+      }
+    }
+  }
+
+  function loseLife(reason) {
+    game.lives--;
+    game.hitstop = 0.08;
+    haptic(35);
+    triggerShake(0.38, 8);
+    if (game.lives <= 0) {
+      const isNewRecord = setHigh(game.mode, game.score);
+      game.state = 'gameover';
+      audio.stopMusic();
+      audio.play('over');
+      syncHud();
+      refreshTitleBests();
+      $('overMsg').textContent = game.mode === 'tom'
+        ? (reason === 'timeout' ? 'Time ran out — Jerry outsmarted you!' : 'Jerry slipped into his hole too many times!')
+        : 'Tom finally caught up with you!';
+      $('stScore').textContent = game.score;
+      $('stBest').textContent = getHigh(game.mode);
+      $('stLevel').textContent = game.level;
+      $('stExtraLbl').textContent = game.mode === 'tom' ? 'CATCHES' : 'MAX STREAK';
+      $('stExtra').textContent = game.mode === 'tom' ? game.catches : (game.bestStreak > 1 ? 'x' + game.bestStreak : '1');
+      $('recordBadge').classList.toggle('show', isNewRecord && game.score > 0);
+      showOverlay('gameover');
+      return;
+    }
+
+    if (reason === 'catch' && game.mode === 'jerry') {
+      audio.play('catch');
+      spawnPopup(game.jerry.x, game.jerry.y - 60, 'OUCH!', '#ff5c6c', 28);
+      game.jerry.x = HOLE.x + 26;
+      game.jerry.y = HOLE.y + 42;
+      game.jerry.invuln = 2.0;
+      game.jerry.dashCd = 0;
+      game.jerry.dashing = 0;
+      game.tom.x = 745;
+      game.tom.y = 392;
+      game.tom.mode = 'chase';
+      game.tom.modeT = 0;
+      game.tom.stunned = 0;
+      game.tom.nextPounce = 2.4;
+      game.streak = 0;
+      syncHud();
+    } else {
+      audio.play(reason === 'escape' ? 'escape' : 'catch');
+      spawnPopup(HOLE.x + 24, HOLE.y - 20, reason === 'timeout' ? 'TIME UP!' : 'ESCAPED!', '#ff6b6b', 28);
+      initLevel(game.level, game.mode);
+    }
+  }
+
+  function nearestCheese(j) {
+    let best = null, bd = 1e9;
+    for (const c of game.cheeses) {
+      if (c.collected) continue;
+      const d = dist(c.x, c.y, j.x, j.y);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
+
+  function stunTom(duration, text, awardBonus) {
+    const t = game.tom;
+    t.stunned = duration;
+    t.mode = 'stunned';
+    t.pouncing = 0;
+    t.sx = 1.22; t.sy = 0.78;
+    game.hitstop = 0.055;
+    haptic(24);
+    triggerShake(0.28, 6);
+    spawnParticles(t.x, t.y - 78, 12, ['#ffe055', '#fff8c4', '#ff9b42'], 165, true);
+    if (awardBonus && game.mode === 'jerry') {
+      const pts = Math.round(25 * DIFFS[game.diff].scoreMul);
+      game.score += pts;
+      spawnPopup(t.x, t.y - 114, `${text} +${pts}`, '#ffe055', 26);
+      syncHud();
+    } else {
+      spawnPopup(t.x, t.y - 114, text, '#ff9f43', 26);
+    }
+  }
+
+  /* =========================================================================
+     6. SIMULATION STEP (60fps)
+     ========================================================================= */
+  function step(dt) {
+    for (const p of game.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 280 * dt;
+      p.life -= dt;
+    }
+    game.particles = game.particles.filter(p => p.life > 0);
+
+    for (const pop of game.popups) {
+      pop.y -= 42 * dt;
+      pop.life -= dt;
+    }
+    game.popups = game.popups.filter(p => p.life > 0);
+
+    if (game.shakeT > 0) game.shakeT = Math.max(0, game.shakeT - dt);
+    if (game.hitstop > 0) { game.hitstop = Math.max(0, game.hitstop - dt); return; }
+    if (game.state !== 'playing') return;
+
+    const isJerryMode = game.mode === 'jerry';
+    const j = game.jerry, t = game.tom;
+
+    j.sx += (1 - j.sx) * Math.min(1, dt * 13);
+    j.sy += (1 - j.sy) * Math.min(1, dt * 13);
+    t.sx += (1 - t.sx) * Math.min(1, dt * 12);
+    t.sy += (1 - t.sy) * Math.min(1, dt * 12);
+
+    if (j.invuln > 0) j.invuln = Math.max(0, j.invuln - dt);
+    if (j.yumT > 0) j.yumT = Math.max(0, j.yumT - dt);
+    if (game.streakT > 0) {
+      game.streakT -= dt;
+      if (game.streakT <= 0) { game.streak = 0; syncHud(); }
+    }
+
+    for (const p of game.peels) {
+      if (p.spent) {
+        p.respawnT -= dt;
+        if (p.respawnT <= 0) {
+          p.x = PLAY.x0 + 80 + Math.random() * (PLAY.x1 - PLAY.x0 - 160);
+          p.y = PLAY.y0 + 48 + Math.random() * (PLAY.y1 - PLAY.y0 - 96);
+          p.spent = false;
+          if (p.el) {
+            p.el.style.left = p.x + 'px';
+            p.el.style.top = p.y + 'px';
+            p.el.style.zIndex = Math.round(p.y) - 8;
+            p.el.classList.remove('spent');
+          }
+        }
+      }
+    }
+
+    if (!isJerryMode) {
+      const prevSec = Math.ceil(game.timer);
+      game.timer -= dt;
+      if (game.timer <= 0) { game.timer = 0; loseLife('timeout'); return; }
+      if (Math.ceil(game.timer) !== prevSec) {
+        const s = Math.max(0, Math.ceil(game.timer));
+        hudTimer.textContent = s + 's';
+        hudTimer.classList.toggle('warn', s <= 10);
+      }
+    }
+
+    // Unified Movement Vector: Keyboard / D-Pad OR Smooth 360° Virtual Joystick OR Direct Touch Drag!
+    let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    let dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    let mag = Math.hypot(dx, dy);
+    let speedFactor = 1;
+    if (mag > 0) {
+      dx /= mag; dy /= mag;
+    } else if (joy.active && joy.mag > 0.08) {
+      dx = joy.dx; dy = joy.dy; mag = 1;
+      // Gentle analog acceleration curve for crisp thumb precision
+      speedFactor = 0.45 + 0.55 * clamp(joy.mag, 0, 1);
+    }
+
+    if (isJerryMode) {
+      if (j.dashing > 0) j.dashing = Math.max(0, j.dashing - dt);
+      if (j.dashCd > 0) j.dashCd = Math.max(0, j.dashCd - dt);
+      if (mag === 0 && ptr.active) {
+        const pdx = ptr.x - j.x, pdy = ptr.y - j.y, pm = Math.hypot(pdx, pdy);
+        if (pm > 8) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
+      }
+      const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * (j.dashing > 0 ? 1 : speedFactor);
+      j.moving = mag > 0;
+      j.vx = dx * sp; j.vy = dy * sp;
+      j.x = clamp(j.x + j.vx * dt, PLAY.x0, PLAY.x1);
+      j.y = clamp(j.y + j.vy * dt, PLAY.y0, PLAY.y1);
+      if (Math.abs(dx) > 0.08) j.facing = dx < 0 ? -1 : 1;
+      if (j.dashing > 0 && Math.random() < 0.65) {
+        spawnParticles(j.x - j.facing * 12, j.y - 6, 1, ['#ffffff', '#a6e4ff'], 65);
+      }
+    } else {
+      if (t.pouncing > 0) t.pouncing = Math.max(0, t.pouncing - dt);
+      if (t.pounceCd > 0) t.pounceCd = Math.max(0, t.pounceCd - dt);
+      if (t.stunned > 0) {
+        t.stunned = Math.max(0, t.stunned - dt);
+        t.moving = false;
+        t.vx = 0; t.vy = 0;
+      } else {
+        if (mag === 0 && ptr.active) {
+          const pdx = ptr.x - t.x, pdy = ptr.y - t.y, pm = Math.hypot(pdx, pdy);
+          if (pm > 10) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
+        }
+        const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * (t.pouncing > 0 ? 1 : speedFactor);
+        t.moving = mag > 0;
+        t.vx = dx * sp; t.vy = dy * sp;
+        t.x = clamp(t.x + t.vx * dt, PLAY.x0, PLAY.x1);
+        t.y = clamp(t.y + t.vy * dt, PLAY.y0, PLAY.y1);
+        if (Math.abs(dx) > 0.08) t.facing = dx < 0 ? -1 : 1;
+        if (t.pouncing > 0 && Math.random() < 0.72) {
+          spawnParticles(t.x - t.facing * 18, t.y - 8, 1, ['#fff3b0', '#ff8c42'], 80);
+        }
+      }
+    }
+
+    // AI Controller
+    if (isJerryMode) {
+      const toJx = j.x - t.x, toJy = j.y - t.y, d = Math.hypot(toJx, toJy) || 1;
+      const nx = toJx / d, ny = toJy / d;
+
+      if (t.stunned > 0) {
+        t.stunned = Math.max(0, t.stunned - dt);
+        t.moving = false;
+        if (t.stunned <= 0) { t.mode = 'chase'; t.nextPounce = Math.max(1.5, game.pounceInt * 0.75); }
+      } else if (t.mode === 'chase') {
+        t.facing = toJx < 0 ? -1 : 1;
+        t.x = clamp(t.x + nx * game.tomSpeed * dt, PLAY.x0, PLAY.x1);
+        t.y = clamp(t.y + ny * game.tomSpeed * dt, PLAY.y0, PLAY.y1);
+        t.moving = true;
+        t.nextPounce -= dt;
+        if (t.nextPounce <= 0 && d > 85 && d < 420) {
+          t.mode = 'telegraph';
+          t.modeT = 0.68;
+          t.pounceDirX = nx;
+          t.pounceDirY = ny;
+          t.moving = false;
+          t.sx = 1.18; t.sy = 0.82;
+          audio.play('telegraph');
+        } else if (t.nextPounce <= 0) {
+          t.nextPounce = 1.1;
+        }
+      } else if (t.mode === 'telegraph') {
+        t.modeT -= dt;
+        t.moving = false;
+        if (t.modeT > 0.28) {
+          t.pounceDirX = nx;
+          t.pounceDirY = ny;
+          t.facing = nx < 0 ? -1 : 1;
+        }
+        if (t.modeT <= 0) {
+          t.mode = 'pounce';
+          t.modeT = 0.54;
+          t.sx = 1.28; t.sy = 0.79;
+          spawnParticles(t.x, t.y - 8, 8, ['#fff3b0', '#e6d5b8'], 110);
+          audio.play('pounce');
+        }
+      } else if (t.mode === 'pounce') {
+        const steerX = t.pounceDirX * 0.88 + nx * 0.12;
+        const steerY = t.pounceDirY * 0.88 + ny * 0.12;
+        const sm = Math.hypot(steerX, steerY) || 1;
+        const rawX = t.x + (steerX / sm) * game.tomPounceSpd * dt;
+        const rawY = t.y + (steerY / sm) * game.tomPounceSpd * dt;
+        t.facing = steerX < 0 ? -1 : 1;
+        t.moving = true;
+
+        if (rawX <= PLAY.x0 + 2 || rawX >= PLAY.x1 - 2 || rawY <= PLAY.y0 + 2 || rawY >= PLAY.y1 - 2) {
+          t.x = clamp(rawX, PLAY.x0, PLAY.x1);
+          t.y = clamp(rawY, PLAY.y0, PLAY.y1);
+          audio.play('bonk');
+          stunTom(0.75, 'BONK!', true);
+        } else {
+          t.x = rawX;
+          t.y = rawY;
+          if (Math.random() < 0.65) spawnParticles(t.x - t.facing * 16, t.y - 8, 1, ['#fff3b0', '#e8c488'], 70);
+          t.modeT -= dt;
+          if (t.modeT <= 0) { t.mode = 'chase'; t.nextPounce = game.pounceInt; }
+        }
+      }
+    } else {
+      const dPJ = dist(j.x, j.y, t.x, t.y);
+      let tx_, ty_, sp;
+      if (game.cheeseLeft === 0) {
+        tx_ = HOLE.x; ty_ = HOLE.y; sp = game.aiFlee;
+      } else if (dPJ < 128 || (t.pouncing > 0 && dPJ < 210)) {
+        const fx = j.x - t.x, fy = j.y - t.y;
+        const cx = 440 - j.x, cy = 310 - j.y;
+        tx_ = j.x + fx * 1.4 + cx * 0.35;
+        ty_ = j.y + fy * 1.4 + cy * 0.35;
+        sp = game.aiFlee;
+      } else {
+        const c = nearestCheese(j);
+        if (c) { tx_ = c.x; ty_ = c.y; } else { tx_ = HOLE.x; ty_ = HOLE.y; }
+        sp = game.aiCollect;
+      }
+      const ddx = tx_ - j.x, ddy = ty_ - j.y, dm = Math.hypot(ddx, ddy) || 1;
+      j.moving = true;
+      j.x = clamp(j.x + (ddx / dm) * sp * dt, PLAY.x0, PLAY.x1);
+      j.y = clamp(j.y + (ddy / dm) * sp * dt, PLAY.y0, PLAY.y1);
+      if (Math.abs(ddx) > 2) j.facing = ddx < 0 ? -1 : 1;
+    }
+
+    // Banana Peel Slapstick Collision
+    if (t.stunned <= 0) {
+      for (const p of game.peels) {
+        if (!p.spent && dist(t.x, t.y, p.x, p.y) < PEEL_R) {
+          p.spent = true;
+          p.respawnT = 6.5;
+          if (p.el) p.el.classList.add('spent');
+          audio.play('slip');
+          stunTom(isJerryMode ? 1.15 : 0.85, 'WHOA! SLIP!', isJerryMode);
+          break;
+        }
+      }
+    }
+
+    // Cheese Collection
+    for (const c of game.cheeses) {
+      if (!c.collected && dist(j.x, j.y, c.x, c.y) < CHEESE_R) {
+        c.collected = true;
+        game.cheeseLeft--;
+        j.yumT = 0.48;
+        j.sx = 1.18; j.sy = 0.86;
+        if (c.el) c.el.classList.add('collected');
+
+        if (isJerryMode) {
+          haptic(8);
+          game.streak = game.streakT > 0 ? game.streak + 1 : 1;
+          game.streakT = 3.2;
+          if (game.streak > game.bestStreak) game.bestStreak = game.streak;
+          const mult = Math.min(4, game.streak);
+          const basePts = c.golden ? 30 : 10;
+          const pts = Math.round(basePts * mult * DIFFS[game.diff].scoreMul);
+          game.score += pts;
+
+          if (c.golden) {
+            j.dashCd = 0;
+            spawnParticles(c.x, c.y - 8, 14, ['#fff7b0', '#ffd447', '#ff9f43', '#ffffff'], 165, true);
+            spawnPopup(c.x, c.y - 24, `GOLDEN! +${pts}`, '#fff08a', 26);
+            audio.play('golden');
+          } else {
+            spawnParticles(c.x, c.y - 6, 9, ['#ffd447', '#fff3b0', '#f0a518'], 135);
+            spawnPopup(c.x, c.y - 20, mult > 1 ? `+${pts} (x${mult})` : `+${pts}`, '#ffd447', mult > 1 ? 24 : 21);
+            audio.play('chomp', game.streak);
+          }
+        } else {
+          spawnParticles(c.x, c.y - 6, 8, ['#ffd447', '#fff3b0'], 125);
+          audio.play('chomp', 1);
+        }
+        syncHud();
+      }
+    }
+
+    // Mousehole Exit
+    if (game.cheeseLeft === 0 && dist(j.x, j.y, HOLE.x, HOLE.y) < HOLE_R) {
+      if (isJerryMode) {
+        const bonus = Math.round(50 * DIFFS[game.diff].scoreMul);
+        game.score += bonus;
+        haptic(20);
+        audio.play('levelup');
+        spawnParticles(HOLE.x, HOLE.y - 16, 18, ['#ffd447', '#79d2ff', '#ff7a59', '#ffffff'], 185, true);
+        spawnPopup(HOLE.x + 36, HOLE.y - 28, `HOME SAFE! +${bonus}`, '#79d2ff', 28);
+        const nextLv = game.level + 1;
+        initLevel(nextLv, game.mode);
+        showLevelBanner(nextLv, nextLv >= 4 ? 'Tom is in full cartoon fury!' : 'More cheese & faster Tom!');
+        return;
+      } else {
+        spawnParticles(HOLE.x, HOLE.y - 16, 16, ['#ffd447', '#ffffff', '#ff6b6b'], 175, true);
+        loseLife('escape');
+        return;
+      }
+    }
+
+    // Catch Check
+    if (j.invuln <= 0 && t.stunned <= 0 && dist(j.x, j.y, t.x, t.y) < CATCH_R) {
+      spawnParticles(j.x, j.y - 18, 18, ['#ffffff', '#ffd447', '#ff6b57', '#cc8214'], 185, true);
+      if (isJerryMode) {
+        loseLife('catch');
+        return;
+      } else {
+        game.catches++;
+        const timeBonus = Math.max(0, Math.ceil(game.timer)) * 5;
+        const pts = Math.round((100 + timeBonus) * DIFFS[game.diff].scoreMul);
+        game.score += pts;
+        game.hitstop = 0.08;
+        haptic(25);
+        triggerShake(0.32, 7);
+        audio.play('levelup');
+        spawnPopup(t.x, t.y - 110, `CAUGHT! +${pts}`, '#79d2ff', 30);
+        const nextLv = game.level + 1;
+        initLevel(nextLv, game.mode);
+        showLevelBanner(nextLv, 'Jerry is even slipperier now!');
+        return;
+      }
+    }
+  }
+
+  /* =========================================================================
+     7. RENDER LOOP
+     ========================================================================= */
+  function render() {
+    const j = game.jerry, t = game.tom;
+    const isJerryMode = game.mode === 'jerry';
+    const dTJ = dist(j.x, j.y, t.x, t.y);
+
+    if (game.shakeT > 0) {
+      const m = game.shakeMag * (game.shakeT / 0.35);
+      sceneEl.style.transform = `translate(${((Math.random() * 2 - 1) * m).toFixed(1)}px, ${((Math.random() * 2 - 1) * m).toFixed(1)}px)`;
+    } else {
+      sceneEl.style.transform = '';
+    }
+
+    // Jerry
+    jerryEl.style.transform = `translate(${(j.x - JERRY_W / 2).toFixed(1)}px, ${(j.y - JERRY_H).toFixed(1)}px)`;
+    jerryEl.style.zIndex = Math.round(j.y);
+    const jLean = j.moving ? (j.dashing > 0 ? 9 : 4) : 0;
+    jerryInner.style.transform = `scaleX(${j.facing}) scale(${j.sx.toFixed(3)}, ${j.sy.toFixed(3)}) skewX(${-jLean}deg)`;
+    jerryEl.dataset.moving = j.moving ? '1' : '0';
+    jerryEl.dataset.invuln = (j.invuln > 0 && game.state === 'playing') ? '1' : '0';
+    jerryEl.dataset.fast = (j.dashing > 0 && game.state === 'playing') ? '1' : '0';
+    jerryEl.dataset.target = (!isJerryMode && game.state === 'playing' && dTJ < 185 && t.pounceCd <= 0 && t.stunned <= 0) ? '1' : '0';
+
+    let jExpr = 'default';
+    if (j.yumT > 0) jExpr = 'yum';
+    else if (game.state === 'playing' && (dTJ < 135 || t.mode === 'pounce' || t.pouncing > 0)) jExpr = 'scared';
+    jerryEl.dataset.expr = jExpr;
+
+    // Tom
+    tomEl.style.transform = `translate(${(t.x - TOM_W / 2).toFixed(1)}px, ${(t.y - TOM_H).toFixed(1)}px)`;
+    tomEl.style.zIndex = Math.round(t.y);
+    const tomFast = (isJerryMode ? t.mode === 'pounce' : t.pouncing > 0) && game.state === 'playing';
+    const tLean = t.moving ? (tomFast ? 11 : 4) : 0;
+    tomInner.style.transform = `scaleX(${t.facing}) scale(${t.sx.toFixed(3)}, ${t.sy.toFixed(3)}) skewX(${-tLean}deg)`;
+    tomEl.dataset.moving = t.moving ? '1' : '0';
+    tomEl.dataset.fast = tomFast ? '1' : '0';
+    const tomModeAttr = t.stunned > 0 ? 'stunned' : (isJerryMode ? t.mode : (t.pouncing > 0 ? 'pounce' : 'chase'));
+    tomEl.dataset.mode = tomModeAttr;
+
+    let tExpr = 'default';
+    if (t.stunned > 0) tExpr = 'dizzy';
+    else if (tomModeAttr === 'telegraph' || tomModeAttr === 'pounce') tExpr = 'fierce';
+    tomEl.dataset.expr = tExpr;
+
+    // Subtle live SVG pupil tracking
+    if (tomPupils) {
+      const ang = Math.atan2(j.y - t.y, (j.x - t.x) * t.facing);
+      tomPupils.setAttribute('transform', `translate(${(Math.cos(ang) * 1.9).toFixed(1)}, ${(Math.sin(ang) * 1.6).toFixed(1)})`);
+    }
+    if (jerryPupils) {
+      const target = dTJ < 160 ? t : (nearestCheese(j) || HOLE);
+      const ang = Math.atan2(target.y - j.y, (target.x - j.x) * j.facing);
+      jerryPupils.setAttribute('transform', `translate(${(Math.cos(ang) * 1.7).toFixed(1)}, ${(Math.sin(ang) * 1.5).toFixed(1)})`);
+    }
+
+    // Telegraph lunge preview
+    const showTele = isJerryMode && game.state === 'playing' && t.mode === 'telegraph';
+    telegraphSvg.classList.toggle('on', showTele);
+    if (showTele) {
+      const endX = clamp(t.x + t.pounceDirX * 195, PLAY.x0, PLAY.x1);
+      const endY = clamp(t.y + t.pounceDirY * 195, PLAY.y0, PLAY.y1);
+      telegraphLine.setAttribute('x1', t.x);
+      telegraphLine.setAttribute('y1', t.y - 10);
+      telegraphLine.setAttribute('x2', endX);
+      telegraphLine.setAttribute('y2', endY - 10);
+      telegraphDot.setAttribute('cx', endX);
+      telegraphDot.setAttribute('cy', endY - 10);
+    }
+
+    // Mousehole exit banner
+    const exitOpen = game.cheeseLeft === 0 && game.state === 'playing';
+    holeGlow.classList.toggle('on', exitOpen);
+    holeBanner.classList.toggle('on', exitOpen);
+    holeBanner.classList.toggle('tom-alert', !isJerryMode);
+    holeBanner.textContent = isJerryMode ? 'RUN HOME!' : 'STOP HIM!';
+
+    // Danger vignette & speedlines
+    const dangerInt = (isJerryMode && game.state === 'playing' && t.stunned <= 0) ? clamp((135 - dTJ) / 135, 0, 1) : 0;
+    dangerEl.style.opacity = (dangerInt * 0.85).toFixed(2);
+    speedlines.classList.toggle('on', (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
+
+    // Pointer marker
+    if (ptr.active && game.state === 'playing') {
+      pointerTarget.style.opacity = '1';
+      pointerTarget.style.transform = `translate(${ptr.x}px, ${ptr.y}px) translate(-50%, -50%)`;
+    } else {
+      pointerTarget.style.opacity = '0';
+    }
+
+    // Ability cooldown (Desktop bar + Mobile Radial Ring)
+    const cdMax = isJerryMode ? DASH_CD : TOM_POUNCE_CD;
+    const cd = isJerryMode ? j.dashCd : t.pounceCd;
+    const ratio = cd > 0 ? clamp(1 - cd / cdMax, 0, 1) : 1;
+    const isReady = cd <= 0;
+    abilityFill.style.width = (ratio * 100).toFixed(0) + '%';
+    abilityHud.classList.toggle('ready', isReady);
+
+    actionRingFg.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(1);
+    actionWrap.classList.toggle('ready', isReady);
+    mobileActionSub.textContent = isReady ? 'READY' : cd.toFixed(1) + 's';
+
+    // Particles pool
+    for (let i = 0; i < PARTICLE_POOL; i++) {
+      const el = particleEls[i];
+      if (i < game.particles.length) {
+        const p = game.particles[i];
+        el.style.opacity = clamp(p.life / p.max, 0, 1).toFixed(2);
+        el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
+        el.style.background = p.col;
+        el.style.width = p.size.toFixed(1) + 'px';
+        el.style.height = p.size.toFixed(1) + 'px';
+        el.classList.toggle('star', !!p.star);
+      } else {
+        el.style.opacity = '0';
+      }
+    }
+
+    // Popups pool
+    for (let i = 0; i < POPUP_POOL; i++) {
+      const el = popupEls[i];
+      if (i < game.popups.length) {
+        const pop = game.popups[i];
+        const prog = 1 - pop.life / pop.max;
+        const sc = prog < 0.18 ? 0.65 + (prog / 0.18) * 0.55 : 1.05 - prog * 0.12;
+        el.textContent = pop.text;
+        el.style.color = pop.color;
+        el.style.fontSize = pop.size + 'px';
+        el.style.opacity = clamp(pop.life / (pop.max * 0.45), 0, 1).toFixed(2);
+        el.style.transform = `translate(${pop.x.toFixed(1)}px, ${pop.y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(2)})`;
+      } else {
+        el.style.opacity = '0';
+      }
+    }
+  }
+
+  /* =========================================================================
+     8. RESPONSIVE SCALING, VIRTUAL THUMBSTICK & INPUT EVENTS
+     ========================================================================= */
+  function fitStage() {
+    const sw = stageShell.clientWidth;
+    const sh = stageShell.clientHeight;
+    if (!sw || !sh) return;
+    const scale = Math.min(sw / STAGE_W, sh / STAGE_H, 1.35);
+    stageEl.style.transform = `scale(${scale})`;
+    gameWrap.style.width = Math.floor(STAGE_W * scale) + 'px';
+    gameWrap.style.height = Math.floor(STAGE_H * scale) + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
+  if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageShell);
+  fitStage();
+
+  // ---- Smooth 360° Virtual Analog Joystick ----
+  function updateJoystickFromPointer(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.34;
+    const rawX = clientX - cx;
+    const rawY = clientY - cy;
+    const d = Math.hypot(rawX, rawY);
+    const clampedD = Math.min(d, maxR);
+    const nx = d > 1 ? rawX / d : 0;
+    const ny = d > 1 ? rawY / d : 0;
+
+    joy.dx = nx;
+    joy.dy = ny;
+    joy.mag = clampedD / maxR;
+
+    joyKnob.style.transform = `translate(${(nx * clampedD).toFixed(1)}px, ${(ny * clampedD).toFixed(1)}px)`;
+    jaU.classList.toggle('lit', joy.mag > 0.2 && ny < -0.38);
+    jaD.classList.toggle('lit', joy.mag > 0.2 && ny > 0.38);
+    jaL.classList.toggle('lit', joy.mag > 0.2 && nx < -0.38);
+    jaR.classList.toggle('lit', joy.mag > 0.2 && nx > 0.38);
+  }
+  function resetJoystick() {
+    joy.active = false;
+    joy.pointerId = null;
+    joy.dx = 0; joy.dy = 0; joy.mag = 0;
+    joyZone.classList.remove('active');
+    joyKnob.style.transform = 'translate(0px, 0px)';
+    jaU.classList.remove('lit'); jaD.classList.remove('lit');
+    jaL.classList.remove('lit'); jaR.classList.remove('lit');
+  }
+  joyZone.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    joy.active = true;
+    joy.pointerId = e.pointerId;
+    joyZone.classList.add('active');
+    if (joyZone.setPointerCapture) { try { joyZone.setPointerCapture(e.pointerId); } catch (_) {} }
+    updateJoystickFromPointer(e.clientX, e.clientY);
+  });
+  joyZone.addEventListener('pointermove', (e) => {
+    if (!joy.active || e.pointerId !== joy.pointerId) return;
+    e.preventDefault();
+    updateJoystickFromPointer(e.clientX, e.clientY);
+  });
+  joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joy.pointerId) resetJoystick(); });
+  joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joy.pointerId) resetJoystick(); });
+  joyZone.addEventListener('lostpointercapture', resetJoystick);
+
+  // ---- Alternate D-Pad Buttons ----
+  $('dpadAlt').querySelectorAll('button').forEach(btn => {
+    const dir = btn.dataset.dir;
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[dir] = true; haptic(6); });
+    btn.addEventListener('pointerup', (e) => { e.preventDefault(); keys[dir] = false; });
+    btn.addEventListener('pointerleave', () => { keys[dir] = false; });
+    btn.addEventListener('pointercancel', () => { keys[dir] = false; });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // ---- Mobile Deck Nav Switcher (Stick vs D-Pad) & Action Button ----
+  document.querySelectorAll('.nav-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mobileDeck.dataset.nav = btn.dataset.navPick;
+      resetJoystick();
+      keys.up = keys.down = keys.left = keys.right = false;
+    });
+  });
+  mobileActionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); tryBurst(); });
+  mobileActionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  $('deckPause').addEventListener('click', togglePause);
+  $('deckSwitch').addEventListener('click', openMenu);
+
+  // ---- Keyboard ----
+  window.addEventListener('keydown', (e) => {
+    switch (e.code) {
+      case 'ArrowUp': case 'KeyW': keys.up = true; e.preventDefault(); break;
+      case 'ArrowDown': case 'KeyS': keys.down = true; e.preventDefault(); break;
+      case 'ArrowLeft': case 'KeyA': keys.left = true; e.preventDefault(); break;
+      case 'ArrowRight': case 'KeyD': keys.right = true; e.preventDefault(); break;
+      case 'Space': case 'ShiftLeft': case 'ShiftRight':
+        if (!e.repeat) tryBurst();
+        e.preventDefault();
+        break;
+      case 'KeyP': case 'Escape':
+        if (game.state === 'playing' || game.state === 'paused') togglePause();
+        break;
+      case 'KeyM': $('btnSfx').click(); break;
+      case 'KeyR':
+        if (game.state === 'playing' || game.state === 'paused' || game.state === 'gameover') startGame(game.mode, true);
+        break;
+      case 'Enter':
+        if (game.state === 'ready' || game.state === 'gameover') startGame(game.mode);
+        break;
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    switch (e.code) {
+      case 'ArrowUp': case 'KeyW': keys.up = false; break;
+      case 'ArrowDown': case 'KeyS': keys.down = false; break;
+      case 'ArrowLeft': case 'KeyA': keys.left = false; break;
+      case 'ArrowRight': case 'KeyD': keys.right = false; break;
+    }
+  });
+
+  // ---- Direct Stage Pointer / Touch Steering + Right-Click / Double-Tap Burst ----
+  function toStagePos(e) {
+    const r = stageEl.getBoundingClientRect();
+    const sc = r.width / STAGE_W || 1;
+    return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc };
+  }
+  stageEl.addEventListener('contextmenu', (e) => {
+    if (game.state === 'playing') { e.preventDefault(); tryBurst(); }
+  });
+  stageEl.addEventListener('pointerdown', (e) => {
+    if (game.state !== 'playing') return;
+    if (e.button === 2) { e.preventDefault(); tryBurst(); return; }
+    const now = performance.now();
+    if (now - ptr.lastTap < 260) tryBurst();
+    ptr.lastTap = now;
+    const p = toStagePos(e);
+    ptr.active = true; ptr.x = p.x; ptr.y = p.y;
+    if (stageEl.setPointerCapture) { try { stageEl.setPointerCapture(e.pointerId); } catch (_) {} }
+    e.preventDefault();
+  });
+  stageEl.addEventListener('pointermove', (e) => {
+    if (!ptr.active) return;
+    const p = toStagePos(e);
+    ptr.x = p.x; ptr.y = p.y;
+    e.preventDefault();
+  });
+  const endPtr = () => { ptr.active = false; };
+  stageEl.addEventListener('pointerup', endPtr);
+  stageEl.addEventListener('pointercancel', endPtr);
+  stageEl.addEventListener('lostpointercapture', endPtr);
+
+  // ---- Menu, Difficulty & Header Controls ----
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      game.diff = btn.dataset.diff;
+    });
+  });
+
+  $('pickJerry').addEventListener('click', () => startGame('jerry'));
+  $('pickTom').addEventListener('click', () => startGame('tom'));
+  $('btnPause').addEventListener('click', togglePause);
+  $('btnSide').addEventListener('click', openMenu);
+  $('btnResume').addEventListener('click', togglePause);
+  $('btnRestartPause').addEventListener('click', () => startGame(game.mode, true));
+  $('btnMenuPause').addEventListener('click', openMenu);
+  $('btnAgain').addEventListener('click', () => startGame(game.mode));
+  $('btnSwitchOver').addEventListener('click', openMenu);
+
+  $('btnSfx').addEventListener('click', () => {
+    audio.sfxOn = !audio.sfxOn;
+    const btn = $('btnSfx');
+    btn.classList.toggle('active', audio.sfxOn);
+    btn.querySelector('span').textContent = audio.sfxOn ? '🔊' : '🔇';
+  });
+  $('btnMusic').addEventListener('click', () => {
+    audio.musicOn = !audio.musicOn;
+    const btn = $('btnMusic');
+    btn.classList.toggle('active', audio.musicOn);
+    btn.querySelector('span').textContent = audio.musicOn ? '🎵' : '🔕';
+    if (audio.musicOn && game.state === 'playing') {
+      audio.ensure();
+      audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+    } else {
+      audio.stopMusic();
+    }
+  });
+  $('btnDeck').addEventListener('click', () => {
+    const isCurrentlyShown = getComputedStyle(mobileDeck).display !== 'none';
+    if (isCurrentlyShown) {
+      document.body.classList.remove('deck-on');
+      document.body.classList.add('deck-off');
+      $('btnDeck').classList.remove('active');
+    } else {
+      document.body.classList.remove('deck-off');
+      document.body.classList.add('deck-on');
+      $('btnDeck').classList.add('active');
+    }
+    setTimeout(fitStage, 30);
+  });
+  $('btnSounds').addEventListener('click', openSoundStudio);
+  $('btnSoundsClose').addEventListener('click', closeSoundStudio);
+  $('btnSoundsReset').addEventListener('click', () => audio.clearAllCustomClips());
+
+  /* =========================================================================
+     9. BOOT & MAIN 60FPS LOOP
+     ========================================================================= */
+  initLevel(1, 'jerry');
+  refreshTitleBests();
+  let lastNow = null;
+  function loop(now) {
+    if (lastNow === null) lastNow = now;
+    const dt = Math.min(0.06, (now - lastNow) / 1000);
+    lastNow = now;
+    step(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
