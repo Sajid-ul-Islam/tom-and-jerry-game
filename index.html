@@ -20,12 +20,16 @@
     --tom-blue: #687d94;
     --jerry-amber: #cc8214;
     --sky: #79d2ff;
+    --target-size: 24px;
+  }
+  @media (pointer: coarse) {
+    :root { --target-size: 44px; }
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    height: 100%;
-    height: 100dvh;
+    min-block-size: 100%;
+    block-size: 100dvh;
     overscroll-behavior: none;
   }
 
@@ -40,16 +44,26 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 100%;
-    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-    gap: 8px;
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
+    gap: 6px;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    overflow: hidden;
+    overflow-wrap: break-word;
   }
 
-  /* ---------- Top Marquee Header ---------- */
+  h1, h2, h3, .mgm-title, .cname { text-wrap: balance; }
+  p, li, .crole { text-wrap: pretty; }
+  :where(button, [role="button"]) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
+  /* ---------- Top Marquee Header (Compact Single Row < 10% Viewport Height) ---------- */
   .marquee {
     width: 100%;
     max-width: 960px;
@@ -57,7 +71,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 2px 4px;
+    padding: 2px 2px;
     flex-shrink: 0;
     z-index: 20;
   }
@@ -65,27 +79,23 @@
     display: flex;
     align-items: baseline;
     gap: 10px;
-    min-width: 0;
+    min-inline-size: 0;
   }
   .brand h1 {
     font-family: 'Bangers', 'Impact', cursive;
-    letter-spacing: 2.5px;
-    font-size: clamp(1.3rem, 3.6vw, 2.05rem);
+    letter-spacing: 2px;
+    font-size: clamp(1.2rem, 0.95rem + 1.5vw, 2rem);
     color: var(--gold);
     -webkit-text-stroke: 1px #2b1015;
     text-shadow: 2px 2px 0 var(--crimson), 4px 4px 0 rgba(0, 0, 0, 0.45);
     line-height: 1;
-    white-space: nowrap;
   }
   .brand h1 span { color: var(--cream); }
   .brand .tagline {
     color: #d9c2a3;
-    font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+    font-size: clamp(0.75rem, 0.68rem + 0.4vw, 0.9rem);
     font-weight: 600;
     opacity: 0.9;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .quick-bar {
     display: flex;
@@ -96,15 +106,16 @@
   .qbtn {
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--cream);
     background: linear-gradient(180deg, #3c1f29 0%, #27121a 100%);
-    border: 1.5px solid rgba(255, 212, 71, 0.35);
+    border: 1.5px solid rgba(255, 212, 71, 0.38);
     border-radius: 999px;
-    padding: 5px 11px;
+    padding: 6px 12px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
     transition: transform 0.08s, border-color 0.12s, background 0.12s;
@@ -764,253 +775,227 @@
   }
 
   /* =========================================================================
-     ERGONOMIC MOBILE NAVIGATION DECK (Portrait Below-Stage + Landscape Side Rails!)
+     ERGONOMIC TWO-THUMB MOBILE CONTROLS (Portrait Split Wells + Landscape Side Rails)
      ========================================================================= */
   .mobile-deck {
     display: none;
+    container: deck / inline-size;
     width: 100%;
-    max-width: 680px;
-    background: linear-gradient(180deg, rgba(48, 22, 33, 0.94) 0%, rgba(24, 11, 17, 0.98) 100%);
-    border: 2px solid rgba(255, 212, 71, 0.42);
-    border-radius: 24px;
-    padding: 12px 18px max(12px, env(safe-area-inset-bottom));
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 200, 0.14);
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    max-width: 560px;
+    background: linear-gradient(180deg, rgba(42, 19, 29, 0.88) 0%, rgba(18, 8, 13, 0.95) 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.34);
+    border-radius: 26px;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
     flex-shrink: 0;
     touch-action: none;
     z-index: 30;
   }
-  body.deck-on .mobile-deck { display: flex; }
+  body.deck-on .mobile-deck { display: grid; }
   body.deck-on .footer-hint { display: none; }
   body.deck-on .ability-hud { display: none; }
 
-  /* Show touch deck automatically ONLY on actual touch/coarse-pointer devices (never narrow mouse-only desktop!) */
+  /* Show two-thumb deck automatically ONLY on actual touch/coarse-pointer devices */
   @media (hover: none) and (pointer: coarse) {
-    body:not(.deck-off) .mobile-deck { display: flex; }
+    body:not(.deck-off) .mobile-deck { display: grid; }
     body:not(.deck-off) .footer-hint { display: none; }
     body:not(.deck-off) .ability-hud { display: none; }
+    .brand .tagline { display: none; }
+    .qbtn .qtxt { display: none; }
+    .qbtn { padding: 6px 11px; }
+    .desktop-only-btn { display: none; }
   }
 
+  /* Portrait Two-Thumb Grip Comfort: lift deck slightly into natural lower-thumb arc */
+  @media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+    body:not(.deck-off) .play-workspace {
+      justify-content: space-evenly;
+      gap: 10px;
+    }
+    body:not(.deck-off) .mobile-deck {
+      margin-bottom: clamp(6px, 2.4dvh, 20px);
+    }
+  }
+
+  /* Full-Zone Left & Right Thumb Wells (entire pad responds to your thumb!) */
   .deck-left, .deck-right {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    flex-shrink: 0;
+    min-height: 152px;
+    padding: 10px 10px 8px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 212, 71, 0.08) 0%, rgba(16, 7, 11, 0.48) 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.22);
+    touch-action: none;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
   }
-  .rail-extras { display: none; gap: 5px; align-items: center; justify-content: center; }
+  .deck-left.thumb-active {
+    border-color: rgba(255, 212, 71, 0.62);
+    background: radial-gradient(circle at 50% 45%, rgba(255, 212, 71, 0.16) 0%, rgba(20, 9, 14, 0.62) 100%);
+    box-shadow: inset 0 0 18px rgba(255, 212, 71, 0.14);
+  }
+  .deck-right.thumb-active {
+    border-color: rgba(255, 212, 71, 0.68);
+    background: radial-gradient(circle at 50% 45%, rgba(255, 196, 54, 0.18) 0%, rgba(20, 9, 14, 0.62) 100%);
+    box-shadow: inset 0 0 18px rgba(255, 200, 60, 0.18);
+  }
+  .thumb-hint {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: rgba(242, 224, 196, 0.72);
+    pointer-events: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
 
-  /* Smooth 360° Virtual Analog Joystick (generous travel for ultra-easy thumb precision) */
+  /* Left Thumb Control: 360° Floating-Origin Analog Thumbstick */
   .joy-zone {
     position: relative;
-    width: 138px;
-    height: 138px;
+    width: 118px;
+    height: 118px;
     border-radius: 50%;
     background:
-      radial-gradient(circle at 50% 50%, rgba(255, 212, 71, 0.12) 0%, rgba(16, 7, 12, 0.72) 72%),
-      rgba(20, 10, 15, 0.85);
+      radial-gradient(circle at 50% 50%, rgba(255, 212, 71, 0.14) 0%, rgba(16, 7, 12, 0.78) 72%),
+      rgba(20, 10, 15, 0.88);
     border: 2.5px solid rgba(255, 212, 71, 0.52);
-    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
     touch-action: none;
+    pointer-events: none;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    will-change: transform;
+    transition: transform 0.12s ease-out;
+  }
+  .joy-zone.active {
+    transition: none;
   }
   .joy-zone::before {
     content: "";
     position: absolute;
     inset: 20px;
     border-radius: 50%;
-    border: 1.5px dashed rgba(255, 212, 71, 0.25);
+    border: 1.5px dashed rgba(255, 212, 71, 0.22);
     pointer-events: none;
   }
   .joy-arrow {
     position: absolute;
     font-size: 11px;
-    color: rgba(255, 212, 71, 0.45);
+    color: rgba(255, 212, 71, 0.42);
     pointer-events: none;
-    transition: color 0.08s, transform 0.08s;
+    transition: color 0.08s;
   }
-  .joy-arrow.u { top: 7px; left: 50%; transform: translateX(-50%); }
-  .joy-arrow.d { bottom: 7px; left: 50%; transform: translateX(-50%); }
-  .joy-arrow.l { left: 9px; top: 50%; transform: translateY(-50%); }
-  .joy-arrow.r { right: 9px; top: 50%; transform: translateY(-50%); }
+  .joy-arrow.u { top: 6px; left: 50%; transform: translateX(-50%); }
+  .joy-arrow.d { bottom: 6px; left: 50%; transform: translateX(-50%); }
+  .joy-arrow.l { left: 7px; top: 50%; transform: translateY(-50%); }
+  .joy-arrow.r { right: 7px; top: 50%; transform: translateY(-50%); }
   .joy-arrow.lit { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
 
   .joy-knob {
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #f5b92a 55%, #b87110 100%);
     border: 3px solid #241008;
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.6);
     pointer-events: none;
     will-change: transform;
-    transition: transform 0.08s ease-out;
+    transition: transform 0.07s ease-out;
   }
   .joy-zone.active .joy-knob {
     transition: none;
-    box-shadow: 0 0 16px rgba(255, 212, 71, 0.7), 0 5px 12px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 16px rgba(255, 212, 71, 0.75), 0 5px 12px rgba(0, 0, 0, 0.55);
   }
 
-  /* Center Mobile Deck Controls (Portrait) */
-  .deck-mid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .nav-mode-pill {
-    display: flex;
-    background: rgba(0, 0, 0, 0.34);
-    border: 1.5px solid rgba(255, 212, 71, 0.3);
-    border-radius: 999px;
-    padding: 3px;
-    gap: 3px;
-  }
-  .nav-mode-btn {
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 700;
-    font-size: 11px;
-    color: #d9c2a3;
-    background: transparent;
-    border: none;
-    border-radius: 999px;
-    padding: 4px 10px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .nav-mode-btn.active {
-    background: var(--gold);
-    color: #241006;
-  }
-  .deck-quick-row {
-    display: flex;
-    gap: 8px;
-  }
-  .deck-mini-btn {
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 700;
-    font-size: 12px;
-    color: var(--cream);
-    background: rgba(255, 246, 224, 0.1);
-    border: 1.5px solid rgba(255, 212, 71, 0.32);
-    border-radius: 10px;
-    padding: 6px 12px;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .deck-mini-btn:active { background: rgba(255, 212, 71, 0.25); transform: scale(0.96); }
-  .deck-tip {
-    font-size: 11px;
-    font-weight: 600;
-    color: #cfb798;
-    text-align: center;
-    line-height: 1.2;
-  }
-
-  /* Right Side: Big Tactile Radial Cooldown Action Button */
-  .action-wrap {
-    position: relative;
-    width: 106px;
-    height: 106px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    touch-action: none;
-  }
-  .action-ring-svg {
-    position: absolute;
-    inset: 0;
-    width: 106px;
-    height: 106px;
-    transform: rotate(-90deg);
-    pointer-events: none;
-  }
-  .action-ring-bg {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.14);
-    stroke-width: 7;
-  }
-  .action-ring-fg {
-    fill: none;
-    stroke: var(--sky);
-    stroke-width: 7;
-    stroke-linecap: round;
-    stroke-dasharray: 295.3;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.05s linear;
-  }
-  .action-wrap[data-mode="tom"] .action-ring-fg { stroke: var(--gold); }
-
+  /* Right Thumb Control: Tap or Hold ⚡ SPEED / POUNCE Button */
   .mobile-action-btn {
-    width: 84px;
-    height: 84px;
+    position: relative;
+    overflow: hidden;
+    width: 94px;
+    height: 94px;
     border-radius: 50%;
     border: 3px solid #220e12;
     font-family: 'Bangers', cursive;
-    font-size: 21px;
-    letter-spacing: 1.4px;
     color: #161014;
-    background: radial-gradient(circle at 32% 28%, #dff6ff 0%, #55aaff 65%, #236ed6 100%);
-    box-shadow: 0 5px 0 #18448a, 0 8px 18px rgba(0, 0, 0, 0.5);
+    background: radial-gradient(circle at 32% 28%, #fff6b8 0%, #ffcf33 58%, #e08b12 100%);
+    box-shadow: 0 5px 0 #7c4306, 0 8px 18px rgba(0, 0, 0, 0.5);
     cursor: pointer;
     touch-action: none;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1px;
     line-height: 1;
-    transition: transform 0.07s, filter 0.12s;
+    transition: transform 0.07s, filter 0.12s, opacity 0.12s;
   }
-  .mobile-action-btn small {
-    font-family: 'Fredoka', sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    opacity: 0.85;
-    margin-top: 2px;
+  .mobile-action-btn[data-mode="tom"] {
+    background: radial-gradient(circle at 32% 28%, #fff0c2 0%, #ff8b3d 58%, #cc3d14 100%);
+    box-shadow: 0 5px 0 #731d08, 0 8px 18px rgba(0, 0, 0, 0.5);
+    color: #fff9ec;
+    -webkit-text-stroke: 0.6px #220b06;
   }
-  .action-wrap[data-mode="tom"] .mobile-action-btn {
-    background: radial-gradient(circle at 32% 28%, #fff6c2 0%, #ff9b3d 65%, #d64e18 100%);
-    box-shadow: 0 5px 0 #8a2c0c, 0 8px 18px rgba(0, 0, 0, 0.5);
+  .mobile-action-btn .act-icon {
+    font-size: 24px;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
   }
-  .action-wrap.ready .mobile-action-btn {
-    box-shadow: 0 0 18px rgba(121, 210, 255, 0.65), 0 5px 0 #18448a;
+  .mobile-action-btn .act-lbl {
+    font-size: 18px;
+    letter-spacing: 1.2px;
+    position: relative;
+    z-index: 2;
   }
-  .action-wrap.ready[data-mode="tom"] .mobile-action-btn {
-    box-shadow: 0 0 18px rgba(255, 212, 71, 0.7), 0 5px 0 #8a2c0c;
+  .mobile-action-btn .act-cd-mask {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 0%;
+    background: rgba(18, 8, 12, 0.62);
+    pointer-events: none;
+    z-index: 1;
+    transition: height 0.05s linear;
   }
-  .action-wrap:not(.ready) .mobile-action-btn { filter: saturate(0.45) brightness(0.78); }
-  .mobile-action-btn:active { transform: translateY(3px) scale(0.95); }
+  .mobile-action-btn.cooling { filter: saturate(0.6); }
+  .mobile-action-btn.pressed,
+  .mobile-action-btn:active { transform: translateY(3px) scale(0.94); }
 
-  /* Slide-Across 8-Way D-Pad (unified pointer capture -> thumb slides smoothly between directions!) */
+  /* Optional Slide-Across 8-Way D-Pad (selectable in Pause Settings) */
   .dpad-alt {
     display: none;
-    width: 138px;
-    height: 138px;
+    width: 118px;
+    height: 118px;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
     touch-action: none;
+    pointer-events: none;
     position: relative;
   }
   .mobile-deck[data-nav="dpad"] .joy-zone { display: none; }
   .mobile-deck[data-nav="dpad"] .dpad-alt { display: grid; }
   .dpad-alt button {
+    min-block-size: 0;
+    min-inline-size: 0;
     background: linear-gradient(180deg, #4b2330 0%, #2a111a 100%);
     border: 2px solid rgba(255, 212, 71, 0.45);
-    border-radius: 12px;
+    border-radius: 11px;
     color: var(--gold);
-    font-size: 18px;
+    font-size: 17px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1029,78 +1014,82 @@
   .dpad-alt .right { grid-column: 3; grid-row: 2; }
   .dpad-alt .down  { grid-column: 2; grid-row: 3; }
 
-  /* Landscape Mobile Handheld Side-Rail Layout (ZERO overlap over the game stage + full safe-area insets!) */
-  @media (max-height: 520px) and (orientation: landscape) {
+  /* Container query: scale two-thumb wells gracefully on ultra-narrow 320px containers so they NEVER collide! */
+  @container deck (inline-size < 21.5rem) {
+    .deck-left, .deck-right { min-height: 132px; padding: 8px 6px 6px; }
+    .joy-zone, .dpad-alt { width: 102px; height: 102px; }
+    .joy-knob { width: 42px; height: 42px; }
+    .mobile-action-btn { width: 80px; height: 80px; }
+    .mobile-action-btn .act-icon { font-size: 20px; }
+    .mobile-action-btn .act-lbl { font-size: 15px; }
+    .thumb-hint { font-size: 9px; letter-spacing: 0.5px; }
+  }
+
+  /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Thumb Zones, ZERO stage overlap!) */
+  @media (max-height: 560px) and (orientation: landscape) {
     body {
-      padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      padding:
+        max(4px, env(safe-area-inset-top, 0px))
+        max(8px, env(safe-area-inset-right, 0px))
+        max(6px, env(safe-area-inset-bottom, 0px))
+        max(8px, env(safe-area-inset-left, 0px));
       gap: 4px;
     }
     .marquee { padding: 0 2px; max-width: none; }
-    .brand h1 { font-size: 1.18rem; }
     .brand .tagline { display: none; }
     .qbtn .qtxt { display: none; }
-    .qbtn { padding: 4px 8px; font-size: 0.76rem; }
+    .desktop-only-btn { display: none; }
     .play-workspace { max-width: none; }
   }
-  @media (max-height: 520px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  @media (max-height: 560px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
     body:not(.deck-off) .play-workspace {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
+      grid-template-columns: clamp(118px, 15.5vw, 146px) minmax(0, 1fr) clamp(118px, 15.5vw, 146px);
+      align-items: stretch;
       gap: 8px;
     }
     body:not(.deck-off) .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
     body:not(.deck-off) .mobile-deck { display: contents; }
-    body:not(.deck-off) .deck-left {
-      grid-column: 1; grid-row: 1;
-      background: linear-gradient(180deg, rgba(48, 22, 33, 0.92), rgba(24, 11, 17, 0.96));
-      border: 1.5px solid rgba(255, 212, 71, 0.36);
-      border-radius: 20px;
-      padding: 8px;
-    }
+    body:not(.deck-off) .deck-left,
     body:not(.deck-off) .deck-right {
-      grid-column: 3; grid-row: 1;
-      background: linear-gradient(180deg, rgba(48, 22, 33, 0.92), rgba(24, 11, 17, 0.96));
-      border: 1.5px solid rgba(255, 212, 71, 0.36);
-      border-radius: 20px;
-      padding: 8px;
+      grid-row: 1;
+      height: 100%;
+      min-height: 0;
+      justify-content: flex-end;
+      padding: 10px 6px max(12px, env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(42, 19, 29, 0.45) 0%, rgba(20, 9, 14, 0.88) 100%);
     }
-    body:not(.deck-off) .deck-mid { display: none; }
-    body:not(.deck-off) .rail-extras { display: flex; }
+    body:not(.deck-off) .deck-left { grid-column: 1; }
+    body:not(.deck-off) .deck-right { grid-column: 3; }
     body:not(.deck-off) .joy-zone,
-    body:not(.deck-off) .dpad-alt { width: 118px; height: 118px; }
-    body:not(.deck-off) .joy-knob { width: 46px; height: 46px; }
-    body:not(.deck-off) .action-wrap { width: 96px; height: 96px; }
-    body:not(.deck-off) .action-ring-svg { width: 96px; height: 96px; }
-    body:not(.deck-off) .mobile-action-btn { width: 76px; height: 76px; font-size: 18px; }
+    body:not(.deck-off) .dpad-alt { width: 108px; height: 108px; }
+    body:not(.deck-off) .joy-knob { width: 45px; height: 45px; }
+    body:not(.deck-off) .mobile-action-btn { width: 86px; height: 86px; }
   }
-  /* Also support desktop Pad toggle preview in landscape */
-  @media (max-height: 520px) and (orientation: landscape) {
+  @media (max-height: 560px) and (orientation: landscape) {
     body.deck-on .play-workspace {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
+      grid-template-columns: clamp(118px, 15.5vw, 146px) minmax(0, 1fr) clamp(118px, 15.5vw, 146px);
+      align-items: stretch;
       gap: 8px;
     }
     body.deck-on .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
     body.deck-on .mobile-deck { display: contents; }
     body.deck-on .deck-left,
     body.deck-on .deck-right {
-      background: linear-gradient(180deg, rgba(48, 22, 33, 0.92), rgba(24, 11, 17, 0.96));
-      border: 1.5px solid rgba(255, 212, 71, 0.36);
-      border-radius: 20px;
-      padding: 8px;
+      grid-row: 1;
+      height: 100%;
+      min-height: 0;
+      justify-content: flex-end;
+      padding: 10px 6px max(12px, env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(42, 19, 29, 0.45) 0%, rgba(20, 9, 14, 0.88) 100%);
     }
-    body.deck-on .deck-left { grid-column: 1; grid-row: 1; }
-    body.deck-on .deck-right { grid-column: 3; grid-row: 1; }
-    body.deck-on .deck-mid { display: none; }
-    body.deck-on .rail-extras { display: flex; }
+    body.deck-on .deck-left { grid-column: 1; }
+    body.deck-on .deck-right { grid-column: 3; }
     body.deck-on .joy-zone,
-    body.deck-on .dpad-alt { width: 118px; height: 118px; }
-    body.deck-on .joy-knob { width: 46px; height: 46px; }
-    body.deck-on .action-wrap { width: 96px; height: 96px; }
-    body.deck-on .action-ring-svg { width: 96px; height: 96px; }
-    body.deck-on .mobile-action-btn { width: 76px; height: 76px; font-size: 18px; }
+    body.deck-on .dpad-alt { width: 108px; height: 108px; }
+    body.deck-on .joy-knob { width: 45px; height: 45px; }
+    body.deck-on .mobile-action-btn { width: 86px; height: 86px; }
   }
 
   /* =========================================================================
@@ -1125,6 +1114,7 @@
 
   .mgm-card {
     position: relative;
+    margin: auto;
     width: 100%;
     max-width: 720px;
     background:
@@ -1146,9 +1136,9 @@
   .mgm-card.compact { max-width: 460px; padding: 24px 22px; gap: 14px; }
 
   .mgm-ribbon {
-    font-size: clamp(10px, 2.3vw, 12px);
+    font-size: clamp(0.64rem, 0.55rem + 0.5vw, 0.78rem);
     font-weight: 700;
-    letter-spacing: 2.4px;
+    letter-spacing: 2.2px;
     text-transform: uppercase;
     color: var(--gold);
     background: rgba(0, 0, 0, 0.28);
@@ -1158,9 +1148,9 @@
   }
   .mgm-title {
     font-family: 'Bangers', 'Impact', cursive;
-    font-size: clamp(2.4rem, 8.5vw, 3.6rem);
-    letter-spacing: 4px;
-    line-height: 0.94;
+    font-size: clamp(2.1rem, 1.4rem + 4.2vw, 3.6rem);
+    letter-spacing: 3.5px;
+    line-height: 0.96;
     color: var(--gold);
     -webkit-text-stroke: 1.8px #1c0a0e;
     text-shadow: 4px 4px 0 #a31c30, 7px 7px 0 rgba(0, 0, 0, 0.42);
@@ -1171,32 +1161,63 @@
     text-shadow: 4px 4px 0 #3f0e18, 7px 7px 0 rgba(0, 0, 0, 0.45);
   }
 
+  .pill-group-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
   .diff-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     background: rgba(0, 0, 0, 0.28);
     border: 1px solid rgba(255, 212, 71, 0.28);
     border-radius: 999px;
     padding: 4px;
   }
-  .diff-btn {
+  .diff-btn, .speed-btn {
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
-    font-size: clamp(12px, 2.8vw, 13.5px);
+    font-size: clamp(0.75rem, 0.7rem + 0.3vw, 0.86rem);
     color: #e2cfb3;
     background: transparent;
     border: none;
     border-radius: 999px;
-    padding: 5px 14px;
+    padding: 6px 13px;
     cursor: pointer;
     transition: background 0.14s, color 0.14s;
   }
-  .diff-btn:hover { color: #fff; }
-  .diff-btn.active {
+  .diff-btn:hover, .speed-btn:hover { color: #fff; }
+  .diff-btn.active, .speed-btn.active {
     background: linear-gradient(180deg, #ffe066 0%, #e5a31c 100%);
     color: #240e06;
     box-shadow: 0 2px 0 #8a4b0b;
+  }
+
+  /* Pause / Settings Rows */
+  .settings-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 212, 71, 0.22);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .setting-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .setting-lbl {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ecd9bc;
   }
 
   .char-select {
@@ -1245,14 +1266,14 @@
   .char-card .pic svg { width: 100%; height: 100%; overflow: visible; }
   .char-card .cname {
     font-family: 'Bangers', cursive;
-    font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+    font-size: clamp(1.2rem, 0.95rem + 1.5vw, 1.75rem);
     letter-spacing: 1.8px;
     line-height: 1;
   }
   .char-card.jerry .cname { color: var(--gold); }
   .char-card.tom   .cname { color: var(--sky); }
   .char-card .crole {
-    font-size: clamp(11px, 2.7vw, 12.5px);
+    font-size: clamp(0.7rem, 0.65rem + 0.3vw, 0.82rem);
     font-weight: 600;
     color: #efe1cb;
     line-height: 1.3;
@@ -1267,12 +1288,23 @@
     padding: 2px 10px;
   }
 
+  @media (max-height: 500px) and (orientation: landscape) {
+    .overlay { padding: 8px 12px; }
+    .mgm-card { padding: 10px 16px; gap: 6px; max-width: 680px; }
+    .mgm-card.compact { padding: 12px 16px; gap: 8px; max-width: 520px; }
+    .mgm-ribbon { display: none; }
+    .mgm-title { font-size: clamp(1.55rem, 1.1rem + 2.5vw, 2.2rem); }
+    .char-card { flex-direction: row; text-align: left; padding: 8px 12px; gap: 10px; }
+    .char-card .pic { width: 64px; height: 68px; flex-shrink: 0; }
+    .keys-strip { display: none; }
+  }
+
   .keys-strip {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px 12px;
-    font-size: clamp(11px, 2.5vw, 12px);
+    font-size: clamp(0.7rem, 0.66rem + 0.25vw, 0.78rem);
     font-weight: 600;
     color: #e0ccb0;
   }
@@ -1293,7 +1325,7 @@
   .play-btn {
     font-family: 'Bangers', cursive;
     letter-spacing: 2px;
-    font-size: clamp(1.25rem, 4.5vw, 1.5rem);
+    font-size: clamp(1.15rem, 0.95rem + 1vw, 1.5rem);
     color: #230f07;
     background: linear-gradient(180deg, #ffe270 0%, #f2ac1d 100%);
     border: 2.5px solid #230f07;
@@ -1326,7 +1358,7 @@
     padding: 8px 4px;
   }
   .stat-tile .slbl { font-size: 10px; font-weight: 700; color: #d8c0a0; letter-spacing: 0.7px; }
-  .stat-tile .sval { font-family: 'Bangers', cursive; font-size: clamp(22px, 6vw, 28px); color: var(--gold); letter-spacing: 1px; }
+  .stat-tile .sval { font-family: 'Bangers', cursive; font-size: clamp(1.35rem, 1rem + 1.4vw, 1.8rem); color: var(--gold); letter-spacing: 1px; }
   .record-badge {
     display: none;
     background: linear-gradient(180deg, #ffe066 0%, #f09c14 100%);
@@ -1390,35 +1422,23 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 16px;
-    font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+    font-size: clamp(0.72rem, 0.66rem + 0.3vw, 0.84rem);
     color: #cbb497;
     opacity: 0.9;
     flex-shrink: 0;
   }
 
-  @media (max-width: 640px) {
+  /* On mobile/compact screens, keep top bar super clean: only Pause/Settings, Switch & Sound!
+     Secondary items (Music, Custom Sounds, Stick/D-Pad, Speed) live inside Pause/Settings modal. */
+  @media (max-width: 720px) {
     .brand .tagline { display: none; }
     .qbtn .qtxt { display: none; }
-    .qbtn { padding: 6px 10px; }
-    .mobile-deck { padding: 10px 14px max(10px, env(safe-area-inset-bottom)); border-radius: 20px; }
-    .joy-zone, .dpad-alt { width: 134px; height: 134px; }
-    .joy-knob { width: 52px; height: 52px; }
-    .action-wrap { width: 100px; height: 100px; }
-    .action-ring-svg { width: 100px; height: 100px; }
-    .mobile-action-btn { width: 80px; height: 80px; font-size: 19px; }
+    .qbtn { padding: 6px 11px; }
+    .desktop-only-btn { display: none; }
   }
-  /* Only hide top-bar Pause/Switch on portrait touchscreens where deck-mid is guaranteed visible (never unreachable!) */
-  @media (max-width: 520px) and (min-height: 521px) and (hover: none) and (pointer: coarse) {
-    body:not(.deck-off) #btnPause,
-    body:not(.deck-off) #btnSide,
-    body:not(.deck-off) #btnDeck { display: none; }
+  @media (max-width: 420px) {
     .quick-bar { gap: 5px; }
-    .qbtn { padding: 5px 9px; font-size: 0.78rem; }
-  }
-  @media (max-width: 520px) {
-    .brand h1 { font-size: 1.18rem; letter-spacing: 1.5px; }
-    .quick-bar { gap: 4px; }
-    .qbtn { padding: 5px 8px; font-size: 0.74rem; }
+    .qbtn { padding: 6px 10px; }
   }
 </style>
 </head>
@@ -1429,12 +1449,12 @@
       <span class="tagline">Classic Hanna-Barbera Parlor Chase</span>
     </div>
     <div class="quick-bar">
-      <button class="qbtn" id="btnPause" title="Pause (P)"><span>❚❚</span><span class="qtxt">Pause</span></button>
-      <button class="qbtn" id="btnSide" title="Switch Side"><span>↺</span><span class="qtxt">Switch</span></button>
-      <button class="qbtn active" id="btnSfx" title="Toggle Sound Effects (M)"><span>🔊</span><span class="qtxt">SFX</span></button>
-      <button class="qbtn active" id="btnMusic" title="Toggle Chase Music"><span>🎵</span><span class="qtxt">Music</span></button>
-      <button class="qbtn" id="btnSounds" title="Cartoon Sound Studio &amp; Custom MP3 Clips"><span>🎙️</span><span class="qtxt">Sounds</span></button>
-      <button class="qbtn" id="btnDeck" title="Toggle Mobile Control Deck"><span>🕹️</span><span class="qtxt">Pad</span></button>
+      <button class="qbtn" id="btnPause" aria-label="Pause and Settings" title="Pause &amp; Settings (P)"><span aria-hidden="true">❚❚</span><span class="qtxt">Pause</span></button>
+      <button class="qbtn" id="btnSide" aria-label="Switch Character" title="Switch Character"><span aria-hidden="true">↺</span><span class="qtxt">Switch</span></button>
+      <button class="qbtn active" id="btnSfx" aria-label="Toggle Sound Effects" title="Toggle Sound Effects (M)"><span aria-hidden="true">🔊</span><span class="qtxt">SFX</span></button>
+      <button class="qbtn active desktop-only-btn" id="btnMusic" aria-label="Toggle Chase Music" title="Toggle Chase Music"><span aria-hidden="true">🎵</span><span class="qtxt">Music</span></button>
+      <button class="qbtn desktop-only-btn" id="btnSounds" aria-label="Sound Studio" title="Cartoon Sound Studio &amp; Custom MP3 Clips"><span aria-hidden="true">🎙️</span><span class="qtxt">Sounds</span></button>
+      <button class="qbtn desktop-only-btn" id="btnDeck" aria-label="Toggle Touch Controls" title="Toggle Touch Controls"><span aria-hidden="true">🕹️</span><span class="qtxt">Pad</span></button>
     </div>
   </header>
 
@@ -1698,62 +1718,33 @@
     </div>
   </main>
 
-  <!-- ===== ERGONOMIC MOBILE NAVIGATION DECK (Portrait Bottom Deck / Landscape Side Rails — ZERO Stage Overlap!) ===== -->
-  <section class="mobile-deck" id="mobileDeck" data-nav="stick" aria-label="Mobile Game Controls">
-    <div class="deck-left">
-      <!-- Left Thumb: Smooth 360° Virtual Analog Joystick -->
-      <div class="joy-zone" id="joyZone" aria-label="Move Joystick">
-        <span class="joy-arrow u" id="jaU">▲</span>
-        <span class="joy-arrow d" id="jaD">▼</span>
-        <span class="joy-arrow l" id="jaL">◀</span>
-        <span class="joy-arrow r" id="jaR">▶</span>
-        <div class="joy-knob" id="joyKnob"></div>
+  <!-- ===== ERGONOMIC TWO-THUMB MOBILE CONTROLS (Full Left-Thumb Move Pad + Full Right-Thumb ⚡ Pad) ===== -->
+  <section class="mobile-deck" id="mobileDeck" data-nav="stick" aria-label="Two-Thumb Game Controls">
+    <div class="deck-left" id="deckLeft" role="application" aria-label="Left Thumb Move Pad">
+      <div class="joy-zone" id="joyZone">
+        <span class="joy-arrow u" id="jaU" aria-hidden="true">▲</span>
+        <span class="joy-arrow d" id="jaD" aria-hidden="true">▼</span>
+        <span class="joy-arrow l" id="jaL" aria-hidden="true">◀</span>
+        <span class="joy-arrow r" id="jaR" aria-hidden="true">▶</span>
+        <div class="joy-knob" id="joyKnob" aria-hidden="true"></div>
       </div>
 
-      <!-- Slide-Across 8-Way D-Pad (unified pointer capture -> glide seamlessly between directions!) -->
-      <div class="dpad-alt" id="dpadAlt" aria-label="Directional Pad">
+      <div class="dpad-alt" id="dpadAlt">
         <button class="up" data-dir="up" aria-label="Up" tabindex="-1">▲</button>
         <button class="left" data-dir="left" aria-label="Left" tabindex="-1">◀</button>
         <button class="right" data-dir="right" aria-label="Right" tabindex="-1">▶</button>
         <button class="down" data-dir="down" aria-label="Down" tabindex="-1">▼</button>
       </div>
-
-      <!-- Compact landscape rail Stick/D-Pad toggle -->
-      <div class="rail-extras">
-        <button class="deck-mini-btn" id="railNavToggle" style="padding:4px 9px; font-size:11px;">✚ D-Pad</button>
-      </div>
+      <span class="thumb-hint" aria-hidden="true">LEFT THUMB · MOVE</span>
     </div>
 
-    <!-- Center (Portrait): Navigation Mode Switcher & Quick Thumb Actions -->
-    <div class="deck-mid">
-      <div class="nav-mode-pill" role="group" aria-label="Control Style">
-        <button class="nav-mode-btn active" data-nav-pick="stick">🕹️ Stick</button>
-        <button class="nav-mode-btn" data-nav-pick="dpad">✚ D-Pad</button>
-      </div>
-      <div class="deck-quick-row">
-        <button class="deck-mini-btn" id="deckPause">❚❚ Pause</button>
-        <button class="deck-mini-btn" id="deckSwitch">↺ Side</button>
-      </div>
-      <div class="deck-tip">Thumbstick, slide D-Pad, or tap stage to run</div>
-    </div>
-
-    <!-- Right Thumb: Big Tactile Action Button with Live SVG Radial Cooldown Ring -->
-    <div class="deck-right">
-      <div class="action-wrap ready" id="actionWrap" data-mode="jerry">
-        <svg class="action-ring-svg" viewBox="0 0 106 106" aria-hidden="true">
-          <circle class="action-ring-bg" cx="53" cy="53" r="47" />
-          <circle class="action-ring-fg" id="actionRingFg" cx="53" cy="53" r="47" />
-        </svg>
-        <button class="mobile-action-btn" id="mobileActionBtn">
-          <span id="mobileActionLbl">DASH</span>
-          <small id="mobileActionSub">READY</small>
-        </button>
-      </div>
-      <!-- Landscape rail Pause & Switch (always reachable even on tiny foldables!) -->
-      <div class="rail-extras">
-        <button class="deck-mini-btn" id="railPause" title="Pause" style="padding:4px 9px; font-size:11px;">❚❚</button>
-        <button class="deck-mini-btn" id="railSwitch" title="Switch Side" style="padding:4px 9px; font-size:11px;">↺</button>
-      </div>
+    <div class="deck-right" id="deckRight" role="button" tabindex="0" aria-label="Right Thumb Speed Boost">
+      <button class="mobile-action-btn" id="mobileActionBtn" data-mode="jerry" tabindex="-1" aria-hidden="true">
+        <div class="act-cd-mask" id="actCdMask" aria-hidden="true"></div>
+        <span class="act-icon" aria-hidden="true">⚡</span>
+        <span class="act-lbl" id="mobileActionLbl">SPEED</span>
+      </button>
+      <span class="thumb-hint" id="rightThumbHint" aria-hidden="true">RIGHT THUMB · TAP / HOLD</span>
     </div>
   </section>
   </div>
@@ -1770,10 +1761,17 @@
       <div class="mgm-ribbon">★ Classic Parlor Chase Cartoon ★</div>
       <div class="mgm-title">TOM <span>&amp;</span> JERRY</div>
 
-      <div class="diff-row" role="group" aria-label="Difficulty">
-        <button class="diff-btn" data-diff="chill">Chill</button>
-        <button class="diff-btn active" data-diff="classic">Classic</button>
-        <button class="diff-btn" data-diff="chaos">Chaos (1.5×)</button>
+      <div class="pill-group-row">
+        <div class="diff-row" role="group" aria-label="Player Speed">
+          <button class="speed-btn" data-speed="normal">Normal</button>
+          <button class="speed-btn active" data-speed="fast">⚡ Fast</button>
+          <button class="speed-btn" data-speed="turbo">🔥 Turbo</button>
+        </div>
+        <div class="diff-row" role="group" aria-label="Difficulty">
+          <button class="diff-btn" data-diff="chill">Chill</button>
+          <button class="diff-btn active" data-diff="classic">Classic</button>
+          <button class="diff-btn" data-diff="chaos">Chaos (1.5×)</button>
+        </div>
       </div>
 
       <div class="char-select">
@@ -1792,25 +1790,47 @@
       </div>
 
       <div class="keys-strip">
-        <span class="kitem"><span class="kbd">WASD</span> / <span class="kbd">Arrows</span> / Thumbstick / Drag</span>
-        <span class="kitem"><span class="kbd">Space</span> / <span class="kbd">R-Click</span> / Action Btn = Burst</span>
+        <span class="kitem">Left Thumb / <span class="kbd">WASD</span> / <span class="kbd">Arrows</span>: Move</span>
+        <span class="kitem">Right Thumb / <span class="kbd">Space</span>: Tap or Hold ⚡ Speed / Pounce</span>
       </div>
     </div>
   </div>
 
-  <!-- ===== Pause Overlay ===== -->
+  <!-- ===== Pause & Quick Settings Overlay ===== -->
   <div class="overlay" id="ovPaused">
     <div class="mgm-card compact">
-      <div class="mgm-ribbon">Intermission</div>
+      <div class="mgm-ribbon">Settings &amp; Pause</div>
       <div class="mgm-title">PAUSED</div>
-      <div class="keys-strip">
-        <span class="kitem"><span class="kbd">WASD</span> / Thumbstick / Drag = Move</span>
-        <span class="kitem"><span class="kbd">Space</span> / <span class="kbd">R-Click</span> = Dash or Pounce</span>
+
+      <div class="settings-stack">
+        <div class="setting-line">
+          <span class="setting-lbl">Run Speed</span>
+          <div class="diff-row" role="group" aria-label="Run Speed">
+            <button class="speed-btn" data-speed="normal">Normal</button>
+            <button class="speed-btn active" data-speed="fast">⚡ Fast</button>
+            <button class="speed-btn" data-speed="turbo">🔥 Turbo</button>
+          </div>
+        </div>
+        <div class="setting-line">
+          <span class="setting-lbl">Touch Pad</span>
+          <div class="diff-row" role="group" aria-label="Touch Control Style">
+            <button class="speed-btn nav-mode-btn active" data-nav-pick="stick">🕹️ Stick</button>
+            <button class="speed-btn nav-mode-btn" data-nav-pick="dpad">✚ D-Pad</button>
+          </div>
+        </div>
+        <div class="setting-line">
+          <span class="setting-lbl">Audio</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="smini" id="pauseMusicBtn">🎵 Music: ON</button>
+            <button class="smini" id="pauseSoundsBtn">🎙️ Custom Clips</button>
+          </div>
+        </div>
       </div>
+
       <div class="btn-row">
         <button class="play-btn" id="btnResume">▶ RESUME</button>
         <button class="play-btn secondary" id="btnRestartPause">↻ RESTART</button>
-        <button class="play-btn secondary" id="btnMenuPause">MENU</button>
+        <button class="play-btn secondary" id="btnMenuPause">SWITCH</button>
       </div>
     </div>
   </div>
@@ -1839,7 +1859,7 @@
   <div class="overlay" id="ovSounds">
     <div class="mgm-card compact" style="max-width:520px;">
       <div class="mgm-ribbon">★ Hanna-Barbera Foley &amp; Custom Clips ★</div>
-      <div class="mgm-title" style="font-size:clamp(1.9rem,6vw,2.6rem);">SOUND STUDIO</div>
+      <div class="mgm-title" style="font-size:clamp(1.7rem, 1.2rem + 2.5vw, 2.5rem);">SOUND STUDIO</div>
       <p style="font-size:12.5px; color:#e6d3b6; line-height:1.35;">
         Built-in vintage cartoon foley (Tom Yowl, Bongo Zip, Mouse Squeak, Slip &amp; Pizzicato Score). Want your own real <code>.mp3</code>/<code>.wav</code> clips? Upload them to any slot below!
       </p>
@@ -2643,19 +2663,25 @@
   const JERRY_W = 72, JERRY_H = 78;
   const TOM_W = 104, TOM_H = 128;
 
-  const JERRY_SPEED = 256, JERRY_DASH = 492, DASH_DUR = 0.28, DASH_CD = 0.85;
-  const TOM_WALK = 258, TOM_POUNCE_SPD = 505, TOM_POUNCE_DUR = 0.48, TOM_POUNCE_CD = 1.02;
+  // Snappy, exhilarating default speeds (+36% faster!) + instant 1-tap Speed Presets (Normal / Fast / Turbo)
+  const JERRY_SPEED = 345, JERRY_DASH = 635, DASH_DUR = 0.28, DASH_CD = 0.68;
+  const TOM_WALK = 358, TOM_POUNCE_SPD = 660, TOM_POUNCE_DUR = 0.46, TOM_POUNCE_CD = 0.82;
 
-  const JERRY_CATCH_R = 26, TOM_CATCH_R = 36, TOM_POUNCE_CATCH_R = 44;
-  const CHEESE_R = 38, MAGNET_R = 76, PEEL_R = 28, HOLE_R = 56;
+  const SPEED_PRESETS = {
+    normal: { mul: 0.85, aiMul: 0.90 },
+    fast:   { mul: 1.00, aiMul: 1.00 },
+    turbo:  { mul: 1.25, aiMul: 1.12 }
+  };
+
+  const JERRY_CATCH_R = 26, TOM_CATCH_R = 38, TOM_POUNCE_CATCH_R = 46;
+  const CHEESE_R = 40, MAGNET_R = 82, PEEL_R = 28, HOLE_R = 58;
   const STREAK_WINDOW = 4.5, MAX_STREAK_MULT = 5;
   const PARTICLE_POOL = 48, POPUP_POOL = 14;
-  const RING_CIRC = 2 * Math.PI * 47; // ~295.31
 
   const DIFFS = {
     chill:   { label: 'Chill',   aiMul: 0.84, pounceMul: 1.22, timeBonus: 8,  scoreMul: 1.0 },
     classic: { label: 'Classic', aiMul: 1.00, pounceMul: 1.00, timeBonus: 0,  scoreMul: 1.0 },
-    chaos:   { label: 'Chaos',   aiMul: 1.17, pounceMul: 0.80, timeBonus: -4, scoreMul: 1.5 }
+    chaos:   { label: 'Chaos',   aiMul: 1.16, pounceMul: 0.82, timeBonus: -4, scoreMul: 1.5 }
   };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2667,23 +2693,25 @@
     return false;
   }
 
-  function levelConfig(level, mode, diffKey) {
+  function levelConfig(level, mode, diffKey, speedKey) {
     const d = DIFFS[diffKey] || DIFFS.classic;
+    const sp = SPEED_PRESETS[speedKey] || SPEED_PRESETS.fast;
+    const aiScale = d.aiMul * sp.aiMul;
     if (mode === 'tom') {
       return {
         cheeses: Math.min(10, 3 + level),
         peels: Math.min(3, level),
-        aiCollect: (184 + (level - 1) * 9) * d.aiMul,
-        aiFlee: (256 + (level - 1) * 9) * d.aiMul,
+        aiCollect: (210 + (level - 1) * 10) * aiScale,
+        aiFlee: (292 + (level - 1) * 10) * aiScale,
         roundTime: Math.max(24, 46 - (level - 1) * 3 + d.timeBonus)
       };
     }
     return {
       cheeses: Math.min(11, 4 + level),
       peels: Math.min(3, level),
-      tomSpeed: Math.min(285, (172 + (level - 1) * 14) * d.aiMul),
-      tomPounceSpd: Math.min(440, (375 + (level - 1) * 12) * d.aiMul),
-      pounceInt: Math.max(1.8, (4.3 - (level - 1) * 0.3) * d.pounceMul)
+      tomSpeed: Math.min(365, (212 + (level - 1) * 15) * aiScale),
+      tomPounceSpd: Math.min(540, (435 + (level - 1) * 14) * aiScale),
+      pounceInt: Math.max(1.75, (4.2 - (level - 1) * 0.28) * d.pounceMul)
     };
   }
 
@@ -2702,10 +2730,10 @@
   const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
   const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives');
   const abilityHud = $('abilityHud'), abilityName = $('abilityName'), abilityFill = $('abilityFill');
-  const mobileDeck = $('mobileDeck'), joyZone = $('joyZone'), joyKnob = $('joyKnob');
+  const mobileDeck = $('mobileDeck'), deckLeft = $('deckLeft'), deckRight = $('deckRight');
+  const joyZone = $('joyZone'), joyKnob = $('joyKnob');
   const jaU = $('jaU'), jaD = $('jaD'), jaL = $('jaL'), jaR = $('jaR');
-  const actionWrap = $('actionWrap'), actionRingFg = $('actionRingFg');
-  const mobileActionBtn = $('mobileActionBtn'), mobileActionLbl = $('mobileActionLbl'), mobileActionSub = $('mobileActionSub');
+  const mobileActionBtn = $('mobileActionBtn'), mobileActionLbl = $('mobileActionLbl'), actCdMask = $('actCdMask');
   const levelupEl = $('levelupEl'), lvMain = $('lvMain'), lvSub = $('lvSub');
   const ovReady = $('ovReady'), ovPaused = $('ovPaused'), ovOver = $('ovOver'), ovSounds = $('ovSounds');
   const soundListEl = $('soundList'), soundFileInput = $('soundFileInput');
@@ -2811,6 +2839,7 @@
     state: 'ready',
     mode: 'jerry',
     diff: 'classic',
+    speedPreset: localStorage.getItem('tjSpeed') || 'fast',
     level: 1,
     score: 0,
     lastScore: 0,
@@ -2848,9 +2877,10 @@
   };
 
   const keys = { up: false, down: false, left: false, right: false };
-  const joy = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0 };
-  // Unified stage pointer: smooth hold-drag OR quick tap-to-run (zero accidental double-tap burst misfires!)
-  const ptr = { active: false, tapRun: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
+  const joy = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0, anchorX: 0, anchorY: 0, maxR: 36, offsetX: 0, offsetY: 0 };
+  const actionPad = { active: false, pointerId: null };
+  // Unified stage pointer: smooth hold-drag OR quick tap-to-run (isolated by pointerId for multi-touch!)
+  const ptr = { active: false, pointerId: null, tapRun: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
 
   function spawnParticles(x, y, count, colors, speed, starMode = false) {
     for (let i = 0; i < count; i++) {
@@ -2967,11 +2997,14 @@
       hudTimer.classList.toggle('warn', s <= 10);
     }
 
-    const burstWord = game.mode === 'tom' ? 'POUNCE' : 'DASH';
+    const burstWord = game.mode === 'tom' ? 'POUNCE' : 'SPEED';
     abilityName.textContent = burstWord;
     abilityHud.dataset.mode = game.mode;
-    actionWrap.dataset.mode = game.mode;
+    mobileActionBtn.dataset.mode = game.mode;
     mobileActionLbl.textContent = burstWord;
+    const actionAria = game.mode === 'tom' ? 'Right Thumb Pounce' : 'Right Thumb Speed Boost';
+    mobileActionBtn.setAttribute('aria-label', actionAria);
+    if (deckRight) deckRight.setAttribute('aria-label', actionAria);
   }
 
   function refreshTitleBests() {
@@ -2980,7 +3013,7 @@
   }
 
   function initLevel(level, mode) {
-    const cfg = levelConfig(level, mode, game.diff);
+    const cfg = levelConfig(level, mode, game.diff, game.speedPreset);
     game.level = level;
     game.mode = mode;
     if (mode === 'tom') {
@@ -3082,8 +3115,8 @@
   function togglePause() {
     if (game.state === 'playing') {
       game.state = 'paused';
-      ptr.active = false; ptr.tapRun = false;
-      resetJoystick(); clearDpad();
+      ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
+      resetJoystick(); clearDpad(); resetActionPad();
       audio.stopMusic();
       showOverlay('paused');
     } else if (game.state === 'paused') {
@@ -3095,8 +3128,8 @@
 
   function openMenu() {
     game.state = 'ready';
-    ptr.active = false; ptr.tapRun = false;
-    resetJoystick(); clearDpad();
+    ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
+    resetJoystick(); clearDpad(); resetActionPad();
     audio.stopMusic();
     refreshTitleBests();
     showOverlay('ready');
@@ -3138,6 +3171,8 @@
     if (game.lives <= 0) {
       const isNewRecord = setHigh(game.mode, game.score);
       game.state = 'gameover';
+      ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
+      resetJoystick(); clearDpad(); resetActionPad();
       audio.stopMusic();
       audio.play('over');
       syncHud();
@@ -3275,6 +3310,7 @@
     }
 
     // Unified Movement Vector: Keyboard / Slide D-Pad -> 360° Joystick -> Stage Hold-Drag / Tap-to-Run
+    const presetMul = (SPEED_PRESETS[game.speedPreset] || SPEED_PRESETS.fast).mul;
     let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     let dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
     let mag = Math.hypot(dx, dy);
@@ -3282,22 +3318,23 @@
     if (mag > 0) {
       dx /= mag; dy /= mag;
       ptr.tapRun = false;
-    } else if (joy.active && joy.mag > 0.08) {
+    } else if (joy.active && joy.mag > 0.07) {
       dx = joy.dx; dy = joy.dy; mag = 1;
       ptr.tapRun = false;
-      // Smooth responsive analog curve (reaches crisp top speed effortlessly)
-      speedFactor = 0.42 + 0.58 * clamp(joy.mag, 0, 1);
+      // Instant responsive full top speed right past tiny deadzone!
+      speedFactor = joy.mag < 0.16 ? 0.84 + (joy.mag / 0.16) * 0.16 : 1.0;
     }
 
     if (isJerryMode) {
       if (j.dashing > 0) j.dashing = Math.max(0, j.dashing - dt);
       if (j.dashCd > 0) j.dashCd = Math.max(0, j.dashCd - dt);
+      if (actionPad.active && j.dashCd <= 0 && j.dashing <= 0) tryBurst();
       if (mag === 0 && (ptr.active || ptr.tapRun)) {
         const pdx = ptr.x - j.x, pdy = ptr.y - j.y, pm = Math.hypot(pdx, pdy);
         if (pm > 10) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
         else if (ptr.tapRun) { ptr.tapRun = false; }
       }
-      const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * (j.dashing > 0 ? 1 : speedFactor);
+      const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * presetMul * (j.dashing > 0 ? 1 : speedFactor);
       j.moving = mag > 0;
       j.vx = dx * sp; j.vy = dy * sp;
       j.x = clamp(j.x + j.vx * dt, PLAY.x0, PLAY.x1);
@@ -3309,6 +3346,7 @@
     } else {
       if (t.pouncing > 0) t.pouncing = Math.max(0, t.pouncing - dt);
       if (t.pounceCd > 0) t.pounceCd = Math.max(0, t.pounceCd - dt);
+      if (actionPad.active && t.stunned <= 0 && t.pounceCd <= 0 && t.pouncing <= 0) tryBurst();
       if (t.stunned > 0) {
         t.stunned = Math.max(0, t.stunned - dt);
         t.moving = false;
@@ -3319,7 +3357,7 @@
           if (pm > 12) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
           else if (ptr.tapRun) { ptr.tapRun = false; }
         }
-        const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * (t.pouncing > 0 ? 1 : speedFactor);
+        const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * presetMul * (t.pouncing > 0 ? 1 : speedFactor);
         t.moving = mag > 0;
         t.vx = dx * sp; t.vy = dy * sp;
         t.x = clamp(t.x + t.vx * dt, PLAY.x0, PLAY.x1);
@@ -3650,7 +3688,7 @@
       guideArrow.classList.remove('on');
     }
 
-    // Ability cooldown (Desktop bar + Mobile Radial Ring)
+    // Ability cooldown (Desktop bar + Clean Mobile Button Fill)
     const cdMax = isJerryMode ? DASH_CD : TOM_POUNCE_CD;
     const cd = isJerryMode ? j.dashCd : t.pounceCd;
     const ratio = cd > 0 ? clamp(1 - cd / cdMax, 0, 1) : 1;
@@ -3658,9 +3696,8 @@
     abilityFill.style.width = (ratio * 100).toFixed(0) + '%';
     abilityHud.classList.toggle('ready', isReady);
 
-    actionRingFg.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(1);
-    actionWrap.classList.toggle('ready', isReady);
-    mobileActionSub.textContent = isReady ? 'READY' : cd.toFixed(1) + 's';
+    if (actCdMask) actCdMask.style.height = ((1 - ratio) * 100).toFixed(0) + '%';
+    mobileActionBtn.classList.toggle('cooling', !isReady);
 
     // Particles pool
     for (let i = 0; i < PARTICLE_POOL; i++) {
@@ -3713,14 +3750,20 @@
   if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageShell);
   fitStage();
 
-  // ---- Smooth 360° Virtual Analog Joystick (generous 42% radius travel for silky thumb control) ----
+  // ---- Ergonomic Left-Thumb Pad: Full-Zone Floating-Origin 360° Joystick OR 8-Way Slide D-Pad ----
+  const dpadAlt = $('dpadAlt');
+  const dpadBtns = {
+    up:    dpadAlt.querySelector('.up'),
+    down:  dpadAlt.querySelector('.down'),
+    left:  dpadAlt.querySelector('.left'),
+    right: dpadAlt.querySelector('.right')
+  };
+  const dpadState = { active: false, pointerId: null };
+
   function updateJoystickFromPointer(clientX, clientY) {
-    const rect = joyZone.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const maxR = rect.width * 0.42;
-    const rawX = clientX - cx;
-    const rawY = clientY - cy;
+    const maxR = joy.maxR || 36;
+    const rawX = clientX - joy.anchorX;
+    const rawY = clientY - joy.anchorY;
     const d = Math.hypot(rawX, rawY);
     const clampedD = Math.min(d, maxR);
     const nx = d > 1 ? rawX / d : 0;
@@ -3740,42 +3783,19 @@
     joy.active = false;
     joy.pointerId = null;
     joy.dx = 0; joy.dy = 0; joy.mag = 0;
+    joy.offsetX = 0; joy.offsetY = 0;
     joyZone.classList.remove('active');
+    if (deckLeft) deckLeft.classList.remove('thumb-active');
+    joyZone.style.transform = 'translate(0px, 0px)';
     joyKnob.style.transform = 'translate(0px, 0px)';
     jaU.classList.remove('lit'); jaD.classList.remove('lit');
     jaL.classList.remove('lit'); jaR.classList.remove('lit');
   }
-  joyZone.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    joy.active = true;
-    joy.pointerId = e.pointerId;
-    ptr.tapRun = false;
-    joyZone.classList.add('active');
-    if (joyZone.setPointerCapture) { try { joyZone.setPointerCapture(e.pointerId); } catch (_) {} }
-    updateJoystickFromPointer(e.clientX, e.clientY);
-  });
-  joyZone.addEventListener('pointermove', (e) => {
-    if (!joy.active || e.pointerId !== joy.pointerId) return;
-    e.preventDefault();
-    updateJoystickFromPointer(e.clientX, e.clientY);
-  });
-  joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joy.pointerId) resetJoystick(); });
-  joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joy.pointerId) resetJoystick(); });
-  joyZone.addEventListener('lostpointercapture', resetJoystick);
-
-  // ---- Slide-Across 8-Way D-Pad (unified pointer capture -> thumb slides seamlessly across directions!) ----
-  const dpadAlt = $('dpadAlt');
-  const dpadBtns = {
-    up:    dpadAlt.querySelector('.up'),
-    down:  dpadAlt.querySelector('.down'),
-    left:  dpadAlt.querySelector('.left'),
-    right: dpadAlt.querySelector('.right')
-  };
-  const dpadState = { active: false, pointerId: null };
   function clearDpad() {
     dpadState.active = false;
     dpadState.pointerId = null;
     keys.up = keys.down = keys.left = keys.right = false;
+    if (deckLeft) deckLeft.classList.remove('thumb-active');
     Object.values(dpadBtns).forEach(b => b && b.classList.remove('pressed'));
   }
   function updateDpadFromPointer(clientX, clientY) {
@@ -3786,9 +3806,8 @@
     const distC = Math.hypot(dx, dy);
     let u = false, d = false, l = false, ri = false;
     if (distC > dead) {
-      const ang = Math.atan2(dy, dx); // -PI..PI
+      const ang = Math.atan2(dy, dx);
       const c = Math.cos(ang), s = Math.sin(ang);
-      // 8-way sector thresholds (cos 67.5° ≈ 0.383)
       ri = c > 0.38;
       l  = c < -0.38;
       d  = s > 0.38;
@@ -3802,45 +3821,111 @@
     dpadBtns.left.classList.toggle('pressed', l);
     dpadBtns.right.classList.toggle('pressed', ri);
   }
-  dpadAlt.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    dpadState.active = true;
-    dpadState.pointerId = e.pointerId;
-    ptr.tapRun = false;
-    if (dpadAlt.setPointerCapture) { try { dpadAlt.setPointerCapture(e.pointerId); } catch (_) {} }
-    updateDpadFromPointer(e.clientX, e.clientY);
-  });
-  dpadAlt.addEventListener('pointermove', (e) => {
-    if (!dpadState.active || e.pointerId !== dpadState.pointerId) return;
-    e.preventDefault();
-    updateDpadFromPointer(e.clientX, e.clientY);
-  });
-  dpadAlt.addEventListener('pointerup', (e) => { if (e.pointerId === dpadState.pointerId) clearDpad(); });
-  dpadAlt.addEventListener('pointercancel', (e) => { if (e.pointerId === dpadState.pointerId) clearDpad(); });
-  dpadAlt.addEventListener('lostpointercapture', clearDpad);
-  dpadAlt.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // ---- Mobile Deck Nav Switcher (Stick vs Slide D-Pad) & Action Button ----
+  deckLeft.addEventListener('pointerdown', (e) => {
+    if (joy.active || dpadState.active) return;
+    e.preventDefault();
+    ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
+    deckLeft.classList.add('thumb-active');
+    if (deckLeft.setPointerCapture) { try { deckLeft.setPointerCapture(e.pointerId); } catch (_) {} }
+
+    if (mobileDeck.dataset.nav === 'dpad') {
+      dpadState.active = true;
+      dpadState.pointerId = e.pointerId;
+      updateDpadFromPointer(e.clientX, e.clientY);
+      return;
+    }
+
+    // Floating-Origin Left-Thumb Stick:
+    // - Touching inside the visible stick circle steers immediately relative to stick center.
+    // - Touching anywhere else in the generous Left Thumb Well shifts the stick smoothly to meet your thumb!
+    joyZone.style.transform = 'translate(0px, 0px)';
+    const baseRect = joyZone.getBoundingClientRect();
+    const padRect = deckLeft.getBoundingClientRect();
+    const baseCx = baseRect.left + baseRect.width / 2;
+    const baseCy = baseRect.top + baseRect.height / 2;
+    const distFromStick = Math.hypot(e.clientX - baseCx, e.clientY - baseCy);
+
+    joy.maxR = Math.max(28, baseRect.width * 0.31);
+    if (distFromStick <= baseRect.width * 0.54) {
+      joy.offsetX = 0;
+      joy.offsetY = 0;
+      joy.anchorX = baseCx;
+      joy.anchorY = baseCy;
+    } else {
+      const maxShiftX = Math.max(0, (padRect.width - baseRect.width) / 2 - 6);
+      const maxShiftY = Math.max(0, (padRect.height - baseRect.height) / 2 - 10);
+      joy.offsetX = clamp(e.clientX - baseCx, -maxShiftX, maxShiftX);
+      joy.offsetY = clamp(e.clientY - baseCy, -maxShiftY, maxShiftY);
+      joyZone.style.transform = `translate(${joy.offsetX.toFixed(1)}px, ${joy.offsetY.toFixed(1)}px)`;
+      joy.anchorX = e.clientX;
+      joy.anchorY = e.clientY;
+    }
+
+    joy.active = true;
+    joy.pointerId = e.pointerId;
+    joyZone.classList.add('active');
+    updateJoystickFromPointer(e.clientX, e.clientY);
+  });
+  deckLeft.addEventListener('pointermove', (e) => {
+    if (joy.active && e.pointerId === joy.pointerId) {
+      e.preventDefault();
+      updateJoystickFromPointer(e.clientX, e.clientY);
+    } else if (dpadState.active && e.pointerId === dpadState.pointerId) {
+      e.preventDefault();
+      updateDpadFromPointer(e.clientX, e.clientY);
+    }
+  });
+  const endLeftThumb = (e) => {
+    if (joy.active && (!e || e.pointerId === joy.pointerId)) resetJoystick();
+    if (dpadState.active && (!e || e.pointerId === dpadState.pointerId)) clearDpad();
+  };
+  deckLeft.addEventListener('pointerup', endLeftThumb);
+  deckLeft.addEventListener('pointercancel', endLeftThumb);
+  deckLeft.addEventListener('lostpointercapture', () => { resetJoystick(); clearDpad(); });
+  deckLeft.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- Mobile Deck Nav Switcher (Stick vs Slide D-Pad) & Ergonomic Right-Thumb Pad ----
   function setNavMode(nextMode) {
     mobileDeck.dataset.nav = nextMode;
+    try { localStorage.setItem('tjNav', nextMode); } catch (_) {}
     document.querySelectorAll('.nav-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.navPick === nextMode));
-    const railToggle = $('railNavToggle');
-    if (railToggle) railToggle.textContent = nextMode === 'stick' ? '✚ D-Pad' : '🕹️ Stick';
     resetJoystick();
     clearDpad();
   }
   document.querySelectorAll('.nav-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => setNavMode(btn.dataset.navPick));
   });
-  if ($('railNavToggle')) {
-    $('railNavToggle').addEventListener('click', () => setNavMode(mobileDeck.dataset.nav === 'stick' ? 'dpad' : 'stick'));
+  const savedNav = localStorage.getItem('tjNav');
+  if (savedNav === 'dpad' || savedNav === 'stick') setNavMode(savedNav);
+
+  // Right-Thumb Pad: Touch ANYWHERE in the Right Thumb Well to tap OR hold ⚡ SPEED / POUNCE while left thumb steers!
+  function resetActionPad() {
+    actionPad.active = false;
+    actionPad.pointerId = null;
+    if (deckRight) deckRight.classList.remove('thumb-active');
+    mobileActionBtn.classList.remove('pressed');
   }
-  mobileActionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); tryBurst(); });
-  mobileActionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
-  $('deckPause').addEventListener('click', togglePause);
-  $('deckSwitch').addEventListener('click', openMenu);
-  if ($('railPause')) $('railPause').addEventListener('click', togglePause);
-  if ($('railSwitch')) $('railSwitch').addEventListener('click', openMenu);
+  deckRight.addEventListener('pointerdown', (e) => {
+    if (actionPad.active) return;
+    e.preventDefault();
+    actionPad.active = true;
+    actionPad.pointerId = e.pointerId;
+    deckRight.classList.add('thumb-active');
+    mobileActionBtn.classList.add('pressed');
+    if (deckRight.setPointerCapture) { try { deckRight.setPointerCapture(e.pointerId); } catch (_) {} }
+    tryBurst();
+  });
+  const endRightThumb = (e) => {
+    if (actionPad.active && (!e || e.pointerId === actionPad.pointerId)) resetActionPad();
+  };
+  deckRight.addEventListener('pointerup', endRightThumb);
+  deckRight.addEventListener('pointercancel', endRightThumb);
+  deckRight.addEventListener('lostpointercapture', resetActionPad);
+  deckRight.addEventListener('contextmenu', (e) => e.preventDefault());
+  deckRight.addEventListener('keydown', (e) => {
+    if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); tryBurst(); }
+  });
 
   // ---- Keyboard ----
   window.addEventListener('keydown', (e) => {
@@ -3886,8 +3971,11 @@
   stageEl.addEventListener('pointerdown', (e) => {
     if (game.state !== 'playing') return;
     if (e.button === 2) { e.preventDefault(); tryBurst(); return; }
+    // Ignore stray touches on stage while actively steering with two-thumb pad or another finger
+    if (joy.active || dpadState.active || ptr.active) return;
     const p = toStagePos(e);
     ptr.active = true;
+    ptr.pointerId = e.pointerId;
     ptr.tapRun = false;
     ptr.x = p.x; ptr.y = p.y;
     ptr.startX = p.x; ptr.startY = p.y;
@@ -3897,25 +3985,47 @@
     e.preventDefault();
   });
   stageEl.addEventListener('pointermove', (e) => {
-    if (!ptr.active) return;
+    if (!ptr.active || e.pointerId !== ptr.pointerId) return;
     const p = toStagePos(e);
     ptr.x = p.x; ptr.y = p.y;
     if (dist(p.x, p.y, ptr.startX, ptr.startY) > 16) ptr.moved = true;
     e.preventDefault();
   });
   const endPtr = (e) => {
-    if (!ptr.active) return;
+    if (!ptr.active || (e && e.pointerId !== undefined && e.pointerId !== ptr.pointerId)) return;
     ptr.active = false;
+    ptr.pointerId = null;
     // Quick clean tap (<240ms, minimal drag) smoothly runs right to the tapped cheese/spot!
     if (e && e.type === 'pointerup' && !ptr.moved && (performance.now() - ptr.downTime) < 240) {
       ptr.tapRun = true;
     }
   };
   stageEl.addEventListener('pointerup', endPtr);
-  stageEl.addEventListener('pointercancel', () => { ptr.active = false; });
-  stageEl.addEventListener('lostpointercapture', () => { ptr.active = false; });
+  stageEl.addEventListener('pointercancel', (e) => {
+    if (!ptr.active || e.pointerId === ptr.pointerId) { ptr.active = false; ptr.pointerId = null; }
+  });
+  stageEl.addEventListener('lostpointercapture', () => { ptr.active = false; ptr.pointerId = null; });
 
-  // ---- Menu, Difficulty & Header Controls ----
+  // ---- Menu, Speed Preset, Difficulty & Header Controls ----
+  function applySpeedPreset(spKey) {
+    if (!SPEED_PRESETS[spKey]) spKey = 'fast';
+    game.speedPreset = spKey;
+    try { localStorage.setItem('tjSpeed', spKey); } catch (_) {}
+    document.querySelectorAll('.speed-btn[data-speed]').forEach(b => b.classList.toggle('active', b.dataset.speed === spKey));
+    const cfg = levelConfig(game.level, game.mode, game.diff, game.speedPreset);
+    if (game.mode === 'tom') {
+      game.aiCollect = cfg.aiCollect;
+      game.aiFlee = cfg.aiFlee;
+    } else {
+      game.tomSpeed = cfg.tomSpeed;
+      game.tomPounceSpd = cfg.tomPounceSpd;
+    }
+  }
+  document.querySelectorAll('.speed-btn[data-speed]').forEach(btn => {
+    btn.addEventListener('click', () => applySpeedPreset(btn.dataset.speed));
+  });
+  applySpeedPreset(game.speedPreset);
+
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
@@ -3923,6 +4033,22 @@
       game.diff = btn.dataset.diff;
     });
   });
+
+  function syncMusicBtns() {
+    const btn = $('btnMusic');
+    btn.classList.toggle('active', audio.musicOn);
+    btn.querySelector('span').textContent = audio.musicOn ? '🎵' : '🔕';
+    const pBtn = $('pauseMusicBtn');
+    if (pBtn) pBtn.textContent = audio.musicOn ? '🎵 Music: ON' : '🔕 Music: OFF';
+  }
+  if ($('pauseMusicBtn')) $('pauseMusicBtn').addEventListener('click', () => $('btnMusic').click());
+  if ($('pauseSoundsBtn')) {
+    $('pauseSoundsBtn').addEventListener('click', () => {
+      showOverlay('none');
+      openSoundStudio();
+      resumeAfterSounds = true;
+    });
+  }
 
   $('pickJerry').addEventListener('click', () => startGame('jerry'));
   $('pickTom').addEventListener('click', () => startGame('tom'));
@@ -3942,9 +4068,7 @@
   });
   $('btnMusic').addEventListener('click', () => {
     audio.musicOn = !audio.musicOn;
-    const btn = $('btnMusic');
-    btn.classList.toggle('active', audio.musicOn);
-    btn.querySelector('span').textContent = audio.musicOn ? '🎵' : '🔕';
+    syncMusicBtns();
     if (audio.musicOn && game.state === 'playing') {
       audio.ensure();
       audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
