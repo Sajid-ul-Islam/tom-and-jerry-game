@@ -83,7 +83,7 @@
   /* ---------- Top Marquee Header (Compact Single Row < 10% Viewport Height) ---------- */
   .marquee {
     width: 100%;
-    max-width: 960px;
+    max-width: 1120px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -151,7 +151,7 @@
   /* ---------- Play Workspace (Column in Portrait/Desktop, Switch-style Side Rails in Mobile Landscape!) ---------- */
   .play-workspace {
     width: 100%;
-    max-width: 960px;
+    max-width: 100%;
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
@@ -313,6 +313,28 @@
   }
   .peel svg { display: block; width: 100%; height: 100%; }
   .peel.spent { opacity: 0; transform: translate(-50%, -130%) scale(0.4) rotate(160deg); }
+
+  .ottoman {
+    position: absolute;
+    width: 82px;
+    height: 58px;
+    transform: translate(-50%, -68%);
+    filter: drop-shadow(0 6px 4px rgba(34, 16, 4, 0.42));
+  }
+  .ottoman svg { display: block; width: 100%; height: 100%; }
+
+  .saucer {
+    position: absolute;
+    width: 48px;
+    height: 34px;
+    transform: translate(-50%, -66%);
+    filter: drop-shadow(0 0 8px rgba(121, 210, 255, 0.72)) drop-shadow(0 3px 2px rgba(34, 16, 4, 0.35));
+    transition: opacity 0.16s, transform 0.18s;
+  }
+  .saucer svg { display: block; width: 100%; height: 100%; animation: cheeseBob 1.4s ease-in-out infinite; }
+  .saucer.spent { opacity: 0; transform: translate(-50%, -115%) scale(0.2); }
+
+  .char[data-boost="1"] { filter: drop-shadow(0 0 10px rgba(121, 210, 255, 0.92)); }
 
   /* Tom telegraph lunge guide */
   .telegraph-svg {
@@ -792,19 +814,19 @@
   }
 
   /* =========================================================================
-     ERGONOMIC TWO-THUMB MOBILE CONTROLS (Portrait Split Wells + Landscape Side Rails)
+     ERGONOMIC TWO-THUMB MOBILE CONTROLS (Bottom-Outer Corner Pods + Landscape Side Rails)
      ========================================================================= */
   .mobile-deck {
     display: none;
     container: deck / inline-size;
     width: 100%;
-    max-width: 560px;
-    background: linear-gradient(180deg, rgba(42, 19, 29, 0.88) 0%, rgba(18, 8, 13, 0.95) 100%);
-    border: 1.5px solid rgba(255, 212, 71, 0.34);
-    border-radius: 26px;
-    padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 0 max(6px, env(safe-area-inset-bottom, 0px));
+    box-shadow: none;
+    grid-template-columns: minmax(154px, 210px) minmax(0, 1fr) minmax(154px, 210px);
     align-items: stretch;
     gap: 12px;
     flex-shrink: 0;
@@ -815,8 +837,8 @@
   body.deck-on .footer-hint { display: none; }
   body.deck-on .ability-hud { display: none; }
 
-  /* Show two-thumb deck automatically ONLY on actual touch/coarse-pointer devices */
-  @media (hover: none) and (pointer: coarse) {
+  /* Show two-thumb deck BY DEFAULT on all touch devices AND mobile portrait/landscape viewports */
+  @media (any-pointer: coarse), (max-width: 820px), (max-height: 560px) and (orientation: landscape) {
     body:not(.deck-off) .mobile-deck { display: grid; }
     body:not(.deck-off) .footer-hint { display: none; }
     body:not(.deck-off) .ability-hud { display: none; }
@@ -826,18 +848,32 @@
     .desktop-only-btn { display: none; }
   }
 
-  /* Portrait Two-Thumb Grip Comfort: lift deck slightly into natural lower-thumb arc */
-  @media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  /* Portrait Two-Thumb Grip Comfort: keep fitStage height dynamic while resting stage higher */
+  @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 820px) {
     body:not(.deck-off) .play-workspace {
-      justify-content: space-evenly;
+      justify-content: flex-end;
       gap: 10px;
     }
+    body:not(.deck-off) .stage-shell {
+      flex: 1 1 auto;
+      align-items: center;
+    }
     body:not(.deck-off) .mobile-deck {
-      margin-bottom: clamp(6px, 2.4dvh, 20px);
+      margin-bottom: clamp(6px, 2dvh, 16px);
     }
   }
 
-  /* Full-Zone Left & Right Thumb Wells (entire pad responds to your thumb!) */
+  /* Make HUD & touch pods fit narrow portrait screens cleanly edge-to-edge */
+  @media (max-width: 500px) {
+    .mobile-deck {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+    .deck-left { grid-column: 1 !important; }
+    .deck-right { grid-column: 2 !important; }
+  }
+
+  /* Full-Zone Left & Right Corner Thumb Pods (anchored to outer left/right edges!) */
   .deck-left, .deck-right {
     position: relative;
     display: flex;
@@ -845,11 +881,12 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 152px;
-    padding: 10px 10px 8px;
-    border-radius: 20px;
-    background: radial-gradient(circle at 50% 45%, rgba(255, 212, 71, 0.08) 0%, rgba(16, 7, 11, 0.48) 100%);
-    border: 1.5px solid rgba(255, 212, 71, 0.22);
+    min-height: 150px;
+    padding: 10px 12px 8px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(42, 19, 29, 0.9) 0%, rgba(18, 8, 13, 0.96) 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.34);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
     touch-action: none;
     cursor: pointer;
     overflow: hidden;
@@ -858,6 +895,8 @@
     appearance: none;
     transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
   }
+  .deck-left { grid-column: 1; }
+  .deck-right { grid-column: 3; }
   .deck-left.thumb-active {
     border-color: rgba(255, 212, 71, 0.62);
     background: radial-gradient(circle at 50% 45%, rgba(255, 212, 71, 0.16) 0%, rgba(20, 9, 14, 0.62) 100%);
@@ -1049,7 +1088,7 @@
     .thumb-hint { font-size: 11px; letter-spacing: 0.3px; }
   }
 
-  /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Thumb Zones, ZERO stage overlap!) */
+  /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Thumb Zones by Default, ZERO stage overlap!) */
   @media (max-height: 560px) and (orientation: landscape) {
     body {
       padding:
@@ -1064,41 +1103,19 @@
     .qbtn .qtxt { display: none; }
     .desktop-only-btn { display: none; }
     .play-workspace { max-width: none; }
-  }
-  @media (max-height: 560px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
-    body:not(.deck-off) .play-workspace {
-      display: grid;
-      grid-template-columns: clamp(118px, 15.5vw, 146px) minmax(0, 1fr) clamp(118px, 15.5vw, 146px);
-      align-items: stretch;
-      gap: 8px;
-    }
-    body:not(.deck-off) .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
-    body:not(.deck-off) .mobile-deck { display: contents; }
-    body:not(.deck-off) .deck-left,
-    body:not(.deck-off) .deck-right {
-      grid-row: 1;
-      height: 100%;
-      min-height: 0;
-      justify-content: flex-end;
-      padding: 10px 6px max(12px, env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(180deg, rgba(42, 19, 29, 0.45) 0%, rgba(20, 9, 14, 0.88) 100%);
-    }
-    body:not(.deck-off) .deck-left { grid-column: 1; }
-    body:not(.deck-off) .deck-right { grid-column: 3; }
-    body:not(.deck-off) .joy-zone,
-    body:not(.deck-off) .dpad-alt { width: 108px; height: 108px; }
-    body:not(.deck-off) .joy-knob { width: 45px; height: 45px; }
-    body:not(.deck-off) .mobile-action-btn { width: 86px; height: 86px; }
-  }
-  @media (max-height: 560px) and (orientation: landscape) {
+    body:not(.deck-off) .play-workspace,
     body.deck-on .play-workspace {
       display: grid;
       grid-template-columns: clamp(118px, 15.5vw, 146px) minmax(0, 1fr) clamp(118px, 15.5vw, 146px);
       align-items: stretch;
       gap: 8px;
     }
+    body:not(.deck-off) .stage-shell,
     body.deck-on .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
+    body:not(.deck-off) .mobile-deck,
     body.deck-on .mobile-deck { display: contents; }
+    body:not(.deck-off) .deck-left,
+    body:not(.deck-off) .deck-right,
     body.deck-on .deck-left,
     body.deck-on .deck-right {
       grid-row: 1;
@@ -1108,11 +1125,17 @@
       padding: 10px 6px max(12px, env(safe-area-inset-bottom, 0px));
       background: linear-gradient(180deg, rgba(42, 19, 29, 0.45) 0%, rgba(20, 9, 14, 0.88) 100%);
     }
+    body:not(.deck-off) .deck-left,
     body.deck-on .deck-left { grid-column: 1; }
+    body:not(.deck-off) .deck-right,
     body.deck-on .deck-right { grid-column: 3; }
+    body:not(.deck-off) .joy-zone,
+    body:not(.deck-off) .dpad-alt,
     body.deck-on .joy-zone,
     body.deck-on .dpad-alt { width: 108px; height: 108px; }
+    body:not(.deck-off) .joy-knob,
     body.deck-on .joy-knob { width: 45px; height: 45px; }
+    body:not(.deck-off) .mobile-action-btn,
     body.deck-on .mobile-action-btn { width: 86px; height: 86px; }
   }
 
@@ -1456,7 +1479,8 @@
     .objective-chip,
     .record-badge,
     .golden,
-    .peel svg {
+    .peel svg,
+    .saucer svg {
       animation: none !important;
     }
     .iris-wipe,
@@ -1769,7 +1793,7 @@
 
             <div class="hud-pill">
               <div class="hud-metric center">
-                <span class="hud-lbl">Lives</span>
+                <span class="hud-lbl" id="hudLivesLbl">Lives</span>
                 <span class="hud-val hearts" id="hudLives" aria-label="3 of 3 lives"></span>
               </div>
             </div>
@@ -1913,11 +1937,13 @@
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/></svg>
               D-Pad
             </button>
+            <button type="button" class="speed-btn nav-mode-btn" data-nav-pick="off" aria-pressed="false">Off</button>
           </div>
         </div>
         <div class="setting-line">
-          <span class="setting-lbl">Audio</span>
+          <span class="setting-lbl">Controls &amp; audio</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="smini" id="pauseFollowBtn" aria-pressed="false">Cursor follow: Off</button>
             <button type="button" class="smini" id="pauseMusicBtn" aria-pressed="true">Music: On</button>
             <button type="button" class="smini" id="pauseSoundsBtn">
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -2359,6 +2385,28 @@
     </svg>`;
   }
 
+  function ottomanSVGMarkup() {
+    return `<svg viewBox="0 0 110 78" aria-hidden="true">
+      <ellipse cx="55" cy="64" rx="46" ry="11" fill="rgba(26,12,4,0.34)"/>
+      <rect x="20" y="48" width="12" height="16" rx="4" fill="#6e3f19" stroke="#241106" stroke-width="2.4"/>
+      <rect x="78" y="48" width="12" height="16" rx="4" fill="#6e3f19" stroke="#241106" stroke-width="2.4"/>
+      <ellipse cx="55" cy="36" rx="44" ry="22" fill="#8e2030" stroke="#240b10" stroke-width="2.8"/>
+      <ellipse cx="55" cy="28" rx="41" ry="18" fill="#c7364b" stroke="#240b10" stroke-width="2.5"/>
+      <ellipse cx="55" cy="26" rx="28" ry="11" fill="none" stroke="#ffd447" stroke-width="2" stroke-dasharray="6 4"/>
+      <circle cx="55" cy="26" r="4" fill="#ffd447" stroke="#240b10" stroke-width="1.6"/>
+    </svg>`;
+  }
+
+  function saucerSVGMarkup() {
+    return `<svg viewBox="0 0 84 60" aria-hidden="true">
+      <ellipse cx="42" cy="44" rx="34" ry="11" fill="#e6edf5" stroke="#1e2430" stroke-width="2.6"/>
+      <ellipse cx="42" cy="41" rx="27" ry="8" fill="#ffffff" stroke="#79d2ff" stroke-width="1.8"/>
+      <ellipse cx="42" cy="39" rx="21" ry="6" fill="#d9f4ff"/>
+      <path d="M18 18 L20 12 L22 18 L28 20 L22 22 L20 28 L18 22 L12 20 Z" fill="#79d2ff"/>
+      <path d="M64 16 L66 11 L68 16 L73 18 L68 20 L66 25 L64 20 L59 18 Z" fill="#ffd447"/>
+    </svg>`;
+  }
+
   /* =========================================================================
      2. AUTHENTIC HANNA-BARBERA FOLEY SYNTHESIZER + CUSTOM AUDIO CLIP LOADER
      ========================================================================= */
@@ -2777,8 +2825,8 @@
     turbo:  { mul: 1.25, aiMul: 1.12 }
   };
 
-  const JERRY_CATCH_R = 26, TOM_CATCH_R = 38, TOM_POUNCE_CATCH_R = 46;
-  const CHEESE_R = 40, MAGNET_R = 82, PEEL_R = 28, HOLE_R = 58;
+  const JERRY_CATCH_R = 26, TOM_CATCH_R = 44, TOM_POUNCE_CATCH_R = 58;
+  const CHEESE_R = 40, MAGNET_R = 82, PEEL_R = 28, SAUCER_R = 34, OTTOMAN_R = 36, HOLE_R = 58;
   const STREAK_WINDOW = 4.5, MAX_STREAK_MULT = 5;
   const PARTICLE_POOL = 48, POPUP_POOL = 14;
 
@@ -2832,7 +2880,7 @@
   const pointerTarget = $('pointerTarget'), guideArrow = $('guideArrow'), speedlines = $('speedlines'), dangerEl = $('danger');
   const hudScore = $('hudScore'), hudBest = $('hudBest'), hudStreakWrap = $('hudStreakWrap'), hudStreak = $('hudStreak'), hudStreakFill = $('hudStreakFill');
   const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
-  const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives');
+  const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives'), hudLivesLbl = $('hudLivesLbl');
   const abilityHud = $('abilityHud'), abilityName = $('abilityName'), abilityFill = $('abilityFill');
   const mobileDeck = $('mobileDeck'), deckLeft = $('deckLeft'), deckRight = $('deckRight');
   const joyZone = $('joyZone'), joyKnob = $('joyKnob');
@@ -3016,10 +3064,13 @@
     mode: 'jerry',
     diff: 'classic',
     speedPreset: localStorage.getItem('tjSpeed') || 'fast',
+    mouseFollow: localStorage.getItem('tjFollow') === '1',
     level: 1,
     score: 0,
     lastScore: 0,
     closeCallCd: 0,
+    introFreeze: 0,
+    boostT: 0,
     lives: 3,
     streak: 0,
     streakT: 0,
@@ -3038,6 +3089,8 @@
     aiFlee: 256,
     cheeses: [],
     peels: [],
+    ottomans: [],
+    saucer: null,
     particles: [],
     popups: [],
     jerry: {
@@ -3056,7 +3109,7 @@
   const joy = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0, anchorX: 0, anchorY: 0, maxR: 36, offsetX: 0, offsetY: 0 };
   const actionPad = { active: false, pointerId: null };
   // Unified stage pointer: smooth hold-drag OR quick tap-to-run (isolated by pointerId for multi-touch!)
-  const ptr = { active: false, pointerId: null, tapRun: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
+  const ptr = { active: false, pointerId: null, tapRun: false, hoverActive: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
 
   function spawnParticles(x, y, count, colors, speed, starMode = false) {
     for (let i = 0; i < count; i++) {
@@ -3137,6 +3190,27 @@
       propsLayer.appendChild(el);
       p.el = el;
     }
+    for (const o of game.ottomans) {
+      const el = document.createElement('div');
+      el.className = 'ottoman';
+      el.style.left = o.x + 'px';
+      el.style.top = o.y + 'px';
+      el.style.zIndex = Math.round(o.y) - 4;
+      el.innerHTML = ottomanSVGMarkup();
+      propsLayer.appendChild(el);
+      o.el = el;
+    }
+    if (game.saucer) {
+      const s = game.saucer;
+      const el = document.createElement('div');
+      el.className = 'saucer' + (s.spent ? ' spent' : '');
+      el.style.left = s.x + 'px';
+      el.style.top = s.y + 'px';
+      el.style.zIndex = Math.round(s.y) - 7;
+      el.innerHTML = saucerSVGMarkup();
+      propsLayer.appendChild(el);
+      s.el = el;
+    }
   }
 
   function syncHud() {
@@ -3151,13 +3225,20 @@
     hudBest.textContent = Math.max(game.score, getHigh(game.mode));
     hudLevelLbl.textContent = 'Level ' + game.level + (game.diff !== 'classic' ? ' · ' + DIFFS[game.diff].label : '');
     const lvN = Math.max(0, Math.min(3, game.lives));
-    hudLives.setAttribute('aria-label', lvN + ' of 3 lives');
+    const isTom = game.mode === 'tom';
+    if (hudLivesLbl) hudLivesLbl.textContent = isTom ? 'Escapes left' : 'Lives';
+    hudLives.setAttribute('aria-label', lvN + ' of 3 ' + (isTom ? 'escapes left' : 'lives'));
     let heartsHtml = '';
     for (let i = 0; i < 3; i++) {
       const filled = i < lvN;
       heartsHtml += `<svg class="ui-ico" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="opacity:${filled ? 1 : 0.35}" aria-hidden="true"><path d="M12 21s-6.7-4.4-9.2-8.2C1.2 10.2 2 6.8 4.8 5.4c2-.9 4.3-.3 5.7 1.3L12 8.4l1.5-1.7c1.4-1.6 3.7-2.2 5.7-1.3 2.8 1.4 3.6 4.8 2 7.4C18.7 16.6 12 21 12 21z"/></svg>`;
     }
     hudLives.innerHTML = heartsHtml;
+    if (footerHintEl) {
+      footerHintEl.innerHTML = isTom
+        ? '<span><strong>Tip:</strong> Cut off Jerry\'s path &amp; press <strong>Space</strong> / <strong>Right-Click</strong> to Pounce. Avoid peels.</span><span>·</span><span><strong>Fast Catch</strong> = Time bonus + Milk Saucer speed boost</span>'
+        : '<span><strong>Tip:</strong> Bait Tom into walls, ottomans, or peels for <strong>+25 Slapstick</strong>.</span><span>·</span><span><strong>Golden Cheese &amp; Milk Saucer</strong> boost your escape</span>';
+    }
 
     if (game.streak >= 2 && game.mode === 'jerry') {
       hudStreak.textContent = 'x' + Math.min(MAX_STREAK_MULT, game.streak) + ' STREAK!';
@@ -3215,6 +3296,16 @@
       game.timer = 0;
     }
 
+    game.ottomans = [];
+    const ottomanSpots = [
+      { x: 560, y: 268 },
+      { x: 292, y: 368 }
+    ];
+    const ottomanCount = level >= 2 ? Math.min(2, level - 1) : 0;
+    for (let i = 0; i < ottomanCount; i++) {
+      game.ottomans.push({ x: ottomanSpots[i].x, y: ottomanSpots[i].y, el: null });
+    }
+
     game.cheeses = [];
     for (let i = 0; i < cfg.cheeses; i++) {
       let x = 440, y = 310, tries = 0;
@@ -3223,7 +3314,8 @@
         y = PLAY.y0 + 34 + Math.random() * (PLAY.y1 - PLAY.y0 - 64);
         const okHole = dist(x, y, HOLE.x, HOLE.y) > 145;
         const okOthers = game.cheeses.every(c => dist(x, y, c.x, c.y) > 84);
-        if (okHole && okOthers) break;
+        const okOtt = game.ottomans.every(o => dist(x, y, o.x, o.y) > 72);
+        if (okHole && okOthers && okOtt) break;
         tries++;
       }
       game.cheeses.push({ x, y, golden: i === cfg.cheeses - 1, collected: false, el: null });
@@ -3239,20 +3331,31 @@
         const okTom = dist(x, y, 745, 390) > 130;
         const okCheese = game.cheeses.every(c => dist(x, y, c.x, c.y) > 64);
         const okPeel = game.peels.every(p => dist(x, y, p.x, p.y) > 120);
-        if (okHole && okTom && okCheese && okPeel) break;
+        const okOtt = game.ottomans.every(o => dist(x, y, o.x, o.y) > 72);
+        if (okHole && okTom && okCheese && okPeel && okOtt) break;
         tries++;
       }
       game.peels.push({ x, y, spent: false, respawnT: 0, el: null });
     }
 
+    game.saucer = {
+      x: 440 + (Math.random() * 140 - 70),
+      y: 235 + (Math.random() * 130 - 65),
+      spent: false,
+      respawnT: 0,
+      el: null
+    };
+
     game.cheeseTotal = cfg.cheeses;
     game.cheeseLeft = cfg.cheeses;
     game.streak = 0;
     game.streakT = 0;
+    game.boostT = 0;
+    game.introFreeze = 0.72;
 
     Object.assign(game.jerry, {
       x: HOLE.x + 26, y: HOLE.y + 42, vx: 0, vy: 0, facing: 1,
-      invuln: 1.35, dashCd: 0, dashing: 0, moving: false, yumT: 0, sx: 1, sy: 1
+      invuln: mode === 'jerry' ? 1.35 : 0, dashCd: 0, dashing: 0, moving: false, yumT: 0, sx: 1, sy: 1
     });
     Object.assign(game.tom, {
       x: 745, y: 392, vx: 0, vy: 0, facing: -1,
@@ -3409,6 +3512,7 @@
       audio.play(reason === 'escape' ? 'escape' : 'catch');
       spawnPopup(HOLE.x + 24, HOLE.y - 20, reason === 'timeout' ? 'TIME UP!' : 'ESCAPED!', '#ff6b6b', 28);
       initLevel(game.level, game.mode);
+      showLevelBanner(game.level, 'Next chance — cut off the mousehole!');
     }
   }
 
@@ -3464,6 +3568,11 @@
     if (game.hitstop > 0) { game.hitstop = Math.max(0, game.hitstop - dt); return; }
     if (game.state !== 'playing') return;
 
+    if (game.introFreeze > 0) {
+      game.introFreeze = Math.max(0, game.introFreeze - dt);
+      return;
+    }
+
     const isJerryMode = game.mode === 'jerry';
     const j = game.jerry, t = game.tom;
 
@@ -3474,6 +3583,7 @@
 
     if (j.invuln > 0) j.invuln = Math.max(0, j.invuln - dt);
     if (j.yumT > 0) j.yumT = Math.max(0, j.yumT - dt);
+    if (game.boostT > 0) game.boostT = Math.max(0, game.boostT - dt);
     if (game.closeCallCd > 0) game.closeCallCd = Math.max(0, game.closeCallCd - dt);
     if (game.streakT > 0) {
       game.streakT -= dt;
@@ -3497,6 +3607,21 @@
       }
     }
 
+    if (game.saucer && game.saucer.spent) {
+      game.saucer.respawnT -= dt;
+      if (game.saucer.respawnT <= 0) {
+        game.saucer.x = 440 + (Math.random() * 240 - 120);
+        game.saucer.y = 220 + (Math.random() * 170 - 85);
+        game.saucer.spent = false;
+        if (game.saucer.el) {
+          game.saucer.el.style.left = game.saucer.x + 'px';
+          game.saucer.el.style.top = game.saucer.y + 'px';
+          game.saucer.el.style.zIndex = Math.round(game.saucer.y) - 7;
+          game.saucer.el.classList.remove('spent');
+        }
+      }
+    }
+
     if (!isJerryMode) {
       const prevSec = Math.ceil(game.timer);
       game.timer -= dt;
@@ -3508,8 +3633,9 @@
       }
     }
 
-    // Unified Movement Vector: Keyboard / Slide D-Pad -> 360° Joystick -> Stage Hold-Drag / Tap-to-Run
+    // Unified Movement Vector: Keyboard / Slide D-Pad -> 360° Joystick -> Stage Hold-Drag / Tap-to-Run / Cursor Follow
     const presetMul = (SPEED_PRESETS[game.speedPreset] || SPEED_PRESETS.fast).mul;
+    const boostMul = game.boostT > 0 ? 1.32 : 1.0;
     let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     let dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
     let mag = Math.hypot(dx, dy);
@@ -3520,7 +3646,6 @@
     } else if (joy.active && joy.mag > 0.07) {
       dx = joy.dx; dy = joy.dy; mag = 1;
       ptr.tapRun = false;
-      // Instant responsive full top speed right past tiny deadzone!
       speedFactor = joy.mag < 0.16 ? 0.84 + (joy.mag / 0.16) * 0.16 : 1.0;
     }
 
@@ -3528,19 +3653,19 @@
       if (j.dashing > 0) j.dashing = Math.max(0, j.dashing - dt);
       if (j.dashCd > 0) j.dashCd = Math.max(0, j.dashCd - dt);
       if (actionPad.active && j.dashCd <= 0 && j.dashing <= 0) tryBurst();
-      if (mag === 0 && (ptr.active || ptr.tapRun)) {
+      if (mag === 0 && (ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive))) {
         const pdx = ptr.x - j.x, pdy = ptr.y - j.y, pm = Math.hypot(pdx, pdy);
         if (pm > 10) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
         else if (ptr.tapRun) { ptr.tapRun = false; }
       }
-      const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * presetMul * (j.dashing > 0 ? 1 : speedFactor);
+      const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * presetMul * boostMul * (j.dashing > 0 ? 1 : speedFactor);
       j.moving = mag > 0;
       j.vx = dx * sp; j.vy = dy * sp;
       j.x = clamp(j.x + j.vx * dt, PLAY.x0, PLAY.x1);
       j.y = clamp(j.y + j.vy * dt, PLAY.y0, PLAY.y1);
       if (Math.abs(dx) > 0.08) j.facing = dx < 0 ? -1 : 1;
-      if (j.dashing > 0 && Math.random() < 0.65) {
-        spawnParticles(j.x - j.facing * 12, j.y - 6, 1, ['#ffffff', '#a6e4ff'], 65);
+      if ((j.dashing > 0 || game.boostT > 0) && Math.random() < 0.6) {
+        spawnParticles(j.x - j.facing * 12, j.y - 6, 1, ['#ffffff', '#a6e4ff', '#ffd447'], 65);
       }
     } else {
       if (t.pouncing > 0) t.pouncing = Math.max(0, t.pouncing - dt);
@@ -3551,19 +3676,19 @@
         t.moving = false;
         t.vx = 0; t.vy = 0;
       } else {
-        if (mag === 0 && (ptr.active || ptr.tapRun)) {
+        if (mag === 0 && (ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive))) {
           const pdx = ptr.x - t.x, pdy = ptr.y - t.y, pm = Math.hypot(pdx, pdy);
           if (pm > 12) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
           else if (ptr.tapRun) { ptr.tapRun = false; }
         }
-        const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * presetMul * (t.pouncing > 0 ? 1 : speedFactor);
+        const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * presetMul * boostMul * (t.pouncing > 0 ? 1 : speedFactor);
         t.moving = mag > 0;
         t.vx = dx * sp; t.vy = dy * sp;
         t.x = clamp(t.x + t.vx * dt, PLAY.x0, PLAY.x1);
         t.y = clamp(t.y + t.vy * dt, PLAY.y0, PLAY.y1);
         if (Math.abs(dx) > 0.08) t.facing = dx < 0 ? -1 : 1;
-        if (t.pouncing > 0 && Math.random() < 0.72) {
-          spawnParticles(t.x - t.facing * 18, t.y - 8, 1, ['#fff3b0', '#ff8c42'], 80);
+        if ((t.pouncing > 0 || game.boostT > 0) && Math.random() < 0.7) {
+          spawnParticles(t.x - t.facing * 18, t.y - 8, 1, ['#fff3b0', '#ff8c42', '#79d2ff'], 80);
         }
       }
     }
@@ -3717,8 +3842,47 @@
       }
     }
 
-    // Close-Call Dodge Bonus when Jerry dashes past a pouncing Tom!
+    // Parlor Ottoman Solid Bounce Obstacles + Saucer Boost Power-Up
+    for (const o of game.ottomans) {
+      const djO = dist(j.x, j.y, o.x, o.y);
+      if (djO < OTTOMAN_R + 12) {
+        const dSafe = djO || 1;
+        j.x = clamp(o.x + ((j.x - o.x) / dSafe) * (OTTOMAN_R + 12), PLAY.x0, PLAY.x1);
+        j.y = clamp(o.y + ((j.y - o.y) / dSafe) * (OTTOMAN_R + 12), PLAY.y0, PLAY.y1);
+      }
+      const dtO = dist(t.x, t.y, o.x, o.y);
+      if (dtO < OTTOMAN_R + 16) {
+        const dSafe = dtO || 1;
+        t.x = clamp(o.x + ((t.x - o.x) / dSafe) * (OTTOMAN_R + 16), PLAY.x0, PLAY.x1);
+        t.y = clamp(o.y + ((t.y - o.y) / dSafe) * (OTTOMAN_R + 16), PLAY.y0, PLAY.y1);
+        if (isJerryMode && t.mode === 'pounce' && t.stunned <= 0) {
+          audio.play('bonk');
+          stunTom(0.75, 'BONK!', true);
+        }
+      }
+    }
+
+    if (game.saucer && !game.saucer.spent) {
+      const actor = isJerryMode ? j : t;
+      if (dist(actor.x, actor.y, game.saucer.x, game.saucer.y) < SAUCER_R) {
+        game.saucer.spent = true;
+        game.saucer.respawnT = 13;
+        if (game.saucer.el) game.saucer.el.classList.add('spent');
+        game.boostT = 3.2;
+        const pts = Math.round(20 * DIFFS[game.diff].scoreMul);
+        game.score += pts;
+        audio.play('golden');
+        haptic(14);
+        spawnParticles(game.saucer.x, game.saucer.y - 10, 12, ['#79d2ff', '#ffffff', '#ffd447'], 155, true);
+        spawnPopup(actor.x, actor.y - 76, `ZOOM BOOST! +${pts}`, '#79d2ff', 24);
+        syncHud();
+      }
+    }
+
+    // Close-Call Dodge Bonus (Jerry mode) & Torso-Aligned Catch Check
     const distTJ = dist(j.x, j.y, t.x, t.y);
+    const txCatch = t.x + t.facing * (t.pouncing > 0 ? 18 : 8);
+    const distCatch = isJerryMode ? distTJ : dist(j.x, j.y - 4, txCatch, t.y - 8);
     if (isJerryMode && j.dashing > 0 && t.mode === 'pounce' && game.closeCallCd <= 0 && distTJ > JERRY_CATCH_R + 6 && distTJ < 105) {
       game.closeCallCd = 1.6;
       const pts = Math.round(15 * DIFFS[game.diff].scoreMul);
@@ -3740,7 +3904,7 @@
         spawnPopup(HOLE.x + 36, HOLE.y - 28, `HOME SAFE! +${bonus}`, '#79d2ff', 28);
         const nextLv = game.level + 1;
         initLevel(nextLv, game.mode);
-        showLevelBanner(nextLv, nextLv >= 4 ? 'Tom is in full cartoon fury!' : 'More cheese & faster Tom!');
+        showLevelBanner(nextLv, nextLv >= 4 ? 'Tom is in full cartoon fury!' : 'More cheese & parlor ottomans!');
         return;
       } else {
         spawnParticles(HOLE.x, HOLE.y - 16, 16, ['#ffd447', '#ffffff', '#ff6b6b'], 175, true);
@@ -3749,9 +3913,9 @@
       }
     }
 
-    // Catch Check (forgiving cartoon coyote hitbox for Jerry; generous pounce reach for player Tom!)
+    // Catch Check (forgiving cartoon coyote hitbox for Jerry; forward-biased torso/pounce reach for player Tom!)
     const activeCatchR = isJerryMode ? JERRY_CATCH_R : (t.pouncing > 0 ? TOM_POUNCE_CATCH_R : TOM_CATCH_R);
-    if (j.invuln <= 0 && t.stunned <= 0 && distTJ < activeCatchR) {
+    if (j.invuln <= 0 && t.stunned <= 0 && distCatch < activeCatchR) {
       spawnParticles(j.x, j.y - 18, 18, ['#ffffff', '#ffd447', '#ff6b57', '#cc8214'], 185, true);
       if (isJerryMode) {
         loseLife('catch');
@@ -3797,7 +3961,8 @@
     jerryEl.dataset.moving = j.moving ? '1' : '0';
     jerryEl.dataset.invuln = (j.invuln > 0 && game.state === 'playing') ? '1' : '0';
     jerryEl.dataset.fast = (j.dashing > 0 && game.state === 'playing') ? '1' : '0';
-    jerryEl.dataset.target = (!isJerryMode && game.state === 'playing' && dTJ < 185 && t.pounceCd <= 0 && t.stunned <= 0) ? '1' : '0';
+    jerryEl.dataset.boost = (isJerryMode && game.boostT > 0 && game.state === 'playing') ? '1' : '0';
+    jerryEl.dataset.target = (!isJerryMode && game.state === 'playing' && game.introFreeze <= 0 && j.invuln <= 0 && t.stunned <= 0 && dTJ < 195 && t.pounceCd <= 0) ? '1' : '0';
 
     let jExpr = 'default';
     if (j.yumT > 0) jExpr = 'yum';
@@ -3812,6 +3977,7 @@
     tomInner.style.transform = `scaleX(${t.facing}) scale(${t.sx.toFixed(3)}, ${t.sy.toFixed(3)}) skewX(${-tLean}deg)`;
     tomEl.dataset.moving = t.moving ? '1' : '0';
     tomEl.dataset.fast = tomFast ? '1' : '0';
+    tomEl.dataset.boost = (!isJerryMode && game.boostT > 0 && game.state === 'playing') ? '1' : '0';
     const tomModeAttr = t.stunned > 0 ? 'stunned' : (isJerryMode ? t.mode : (t.pouncing > 0 ? 'pounce' : 'chase'));
     tomEl.dataset.mode = tomModeAttr;
 
@@ -3858,7 +4024,7 @@
     speedlines.classList.toggle('on', !isReducedMotion() && (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
 
     // Pointer / Tap-to-Run waypoint marker
-    if ((ptr.active || ptr.tapRun) && game.state === 'playing') {
+    if ((ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive)) && game.state === 'playing') {
       pointerTarget.style.opacity = '1';
       pointerTarget.style.transform = `translate(${ptr.x}px, ${ptr.y}px) translate(-50%, -50%)`;
     } else {
@@ -4086,8 +4252,16 @@
 
   // ---- Mobile Deck Nav Switcher (Stick vs Slide D-Pad) & Ergonomic Right-Thumb Pad ----
   function setNavMode(nextMode) {
-    mobileDeck.dataset.nav = nextMode;
-    try { localStorage.setItem('tjNav', nextMode); } catch (_) {}
+    if (nextMode === 'off') {
+      document.body.classList.remove('deck-on');
+      document.body.classList.add('deck-off');
+      $('btnDeck').classList.remove('active');
+      $('btnDeck').setAttribute('aria-pressed', 'false');
+    } else {
+      mobileDeck.dataset.nav = nextMode;
+      document.body.classList.remove('deck-off');
+      try { localStorage.setItem('tjNav', nextMode); } catch (_) {}
+    }
     document.querySelectorAll('.nav-mode-btn').forEach(b => {
       const active = b.dataset.navPick === nextMode;
       b.classList.toggle('active', active);
@@ -4095,6 +4269,7 @@
     });
     resetJoystick();
     clearDpad();
+    setTimeout(fitStage, 30);
   }
   document.querySelectorAll('.nav-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => setNavMode(btn.dataset.navPick));
@@ -4209,12 +4384,18 @@
     e.preventDefault();
   });
   stageEl.addEventListener('pointermove', (e) => {
-    if (!ptr.active || e.pointerId !== ptr.pointerId) return;
-    const p = toStagePos(e);
-    ptr.x = p.x; ptr.y = p.y;
-    if (dist(p.x, p.y, ptr.startX, ptr.startY) > 16) ptr.moved = true;
-    e.preventDefault();
+    if (ptr.active && e.pointerId === ptr.pointerId) {
+      const p = toStagePos(e);
+      ptr.x = p.x; ptr.y = p.y;
+      if (dist(p.x, p.y, ptr.startX, ptr.startY) > 16) ptr.moved = true;
+      e.preventDefault();
+    } else if (game.mouseFollow && game.state === 'playing' && e.pointerType === 'mouse' && !joy.active && !dpadState.active) {
+      const p = toStagePos(e);
+      ptr.hoverActive = true;
+      ptr.x = p.x; ptr.y = p.y;
+    }
   });
+  stageEl.addEventListener('pointerleave', () => { ptr.hoverActive = false; });
   const endPtr = (e) => {
     if (!ptr.active || (e && e.pointerId !== undefined && e.pointerId !== ptr.pointerId)) return;
     ptr.active = false;
@@ -4265,6 +4446,23 @@
       game.diff = btn.dataset.diff;
     });
   });
+
+  function syncFollowBtn() {
+    const fBtn = $('pauseFollowBtn');
+    if (fBtn) {
+      fBtn.textContent = 'Cursor follow: ' + (game.mouseFollow ? 'On' : 'Off');
+      fBtn.setAttribute('aria-pressed', game.mouseFollow ? 'true' : 'false');
+    }
+  }
+  syncFollowBtn();
+  if ($('pauseFollowBtn')) {
+    $('pauseFollowBtn').addEventListener('click', () => {
+      game.mouseFollow = !game.mouseFollow;
+      ptr.hoverActive = false;
+      try { localStorage.setItem('tjFollow', game.mouseFollow ? '1' : '0'); } catch (_) {}
+      syncFollowBtn();
+    });
+  }
 
   function syncMusicBtns() {
     const btn = $('btnMusic');
