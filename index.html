@@ -209,6 +209,86 @@
     pointer-events: none;
   }
 
+  /* ---------- Animated Hanna-Barbera Parlor Background ---------- */
+  @keyframes cloudDriftA {
+    0%   { transform: translateX(-95px); }
+    100% { transform: translateX(170px); }
+  }
+  @keyframes cloudDriftB {
+    0%   { transform: translateX(155px); }
+    100% { transform: translateX(-110px); }
+  }
+  @keyframes birdFly {
+    0%   { transform: translate(-24px, 40px) scale(0.9); opacity: 0; }
+    12%  { opacity: 0.78; }
+    45%  { transform: translate(74px, 28px) scale(1); opacity: 0.85; }
+    85%  { opacity: 0.75; }
+    100% { transform: translate(172px, 34px) scale(0.85); opacity: 0; }
+  }
+  @keyframes birdFlap {
+    0%, 100% { transform: scaleY(1); }
+    50%      { transform: scaleY(-0.45); }
+  }
+  @keyframes drapeSwayL {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    50%      { transform: rotate(-1.4deg) skewX(-1.2deg); }
+  }
+  @keyframes drapeSwayR {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    50%      { transform: rotate(1.4deg) skewX(1.2deg); }
+  }
+  @keyframes sunShimmer {
+    0%, 100% { opacity: 0.82; }
+    50%      { opacity: 1; }
+  }
+  @keyframes dustFloat {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    20%  { opacity: 0.85; }
+    80%  { opacity: 0.7; }
+    100% { transform: translate(14px, -58px); opacity: 0; }
+  }
+  @keyframes clockSecTick {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes clockMinTick {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes holeFlicker {
+    0%, 100% { opacity: 0.52; transform: scale(1); }
+    50%      { opacity: 0.82; transform: scale(1.08); }
+  }
+  @keyframes fernSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50%      { transform: rotate(2.4deg); }
+  }
+  @keyframes twinkleDot {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50%      { opacity: 0.95; transform: scale(1.25); }
+  }
+  .bg-cloud-a { animation: cloudDriftA 22s linear infinite; }
+  .bg-cloud-b { animation: cloudDriftB 31s linear infinite; }
+  .bg-cloud-c { animation: cloudDriftA 38s linear -18s infinite; }
+  .bg-bird { animation: birdFly 15s ease-in-out infinite; }
+  .bg-bird-wings { transform-box: fill-box; transform-origin: center; animation: birdFlap 0.42s ease-in-out infinite; }
+  .bg-drape-l { transform-box: fill-box; transform-origin: 0% 0%; animation: drapeSwayL 6.5s ease-in-out infinite; }
+  .bg-drape-r { transform-box: fill-box; transform-origin: 100% 0%; animation: drapeSwayR 7.2s ease-in-out infinite; }
+  .bg-sunbeam { animation: sunShimmer 5.5s ease-in-out infinite; }
+  .dust-mote { transform-box: fill-box; transform-origin: center; animation: dustFloat 7.5s ease-in-out infinite; }
+  .clock-sec { transform-box: fill-box; transform-origin: 50% 100%; animation: clockSecTick 60s steps(60, end) infinite; }
+  .clock-min { transform-box: fill-box; transform-origin: 0% 100%; animation: clockMinTick 600s linear infinite; }
+  .bg-hole-lantern { transform-box: fill-box; transform-origin: center; animation: holeFlicker 2.8s ease-in-out infinite; }
+  .bg-fern-frond { transform-box: fill-box; transform-origin: 50% 100%; animation: fernSway 4.8s ease-in-out infinite; }
+  .bg-sparkle { transform-box: fill-box; transform-origin: center; animation: twinkleDot 3.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-cloud-a, .bg-cloud-b, .bg-cloud-c, .bg-bird, .bg-bird-wings,
+    .bg-drape-l, .bg-drape-r, .bg-sunbeam, .dust-mote,
+    .clock-sec, .clock-min, .bg-hole-lantern, .bg-fern-frond, .bg-sparkle {
+      animation: none !important;
+    }
+  }
+
   /* ---------- Mousehole Exit Sign & Glow ---------- */
   .hole-glow {
     position: absolute;
@@ -1001,6 +1081,71 @@
 
   /* Landscape Mirrored Dual Controls:
      [ Left Boost | Left Pad (▲ ◀ ▼) | Stage | Right Pad (▲ ▶ ▼) | Right Boost ] */
+  body[data-screen="wide"] .game-wrap,
+  body.is-fullscreen .game-wrap {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.is-fullscreen {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  body.is-fullscreen .marquee {
+    position: fixed;
+    top: max(6px, env(safe-area-inset-top, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    left: auto;
+    width: auto;
+    max-width: calc(100vw - 16px);
+    padding: 0;
+    z-index: 950;
+    pointer-events: none;
+  }
+  body.is-fullscreen .marquee .brand { display: none; }
+  body.is-fullscreen .marquee .quick-bar {
+    pointer-events: auto;
+    background: rgba(24, 9, 15, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 212, 71, 0.35);
+    border-radius: 999px;
+    padding: 3px 6px;
+    box-sizing: border-box;
+  }
+  body[data-screen="wide"] .play-workspace {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+  }
+  body[data-screen="wide"] .footer-hint { display: none !important; }
+  body[data-screen="wide"] .mobile-deck {
+    min-height: clamp(142px, 18dvh, 178px);
+    padding: 2px 4px max(4px, env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  body[data-screen="wide"] .deck-left { padding: 6px 4px; gap: 2px; border-radius: 16px; }
+  body[data-screen="wide"] .mobile-action-btn { border-radius: 16px; padding: 6px 4px; gap: 2px; }
+  body[data-screen="wide"] .thumb-hint,
+  body[data-screen="wide"] .mobile-action-btn .act-sub { display: none; }
+  body[data-screen="wide"] .game-wrap,
+  body.is-fullscreen .game-wrap {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.is-fullscreen {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  body.is-fullscreen .play-workspace {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    gap: 4px;
+  }
+  body.is-fullscreen .footer-hint { display: none !important; }
+
   @media (max-height: 560px) and (orientation: landscape) {
     body {
       padding:
@@ -1528,26 +1673,53 @@
     padding: 0;
     gap: 0;
   }
-  body[data-screen="wide"] .marquee {
+  body[data-screen="wide"] .marquee,
+  body.is-fullscreen .marquee {
     position: fixed;
-    top: max(6px, env(safe-area-inset-top, 0px));
-    right: max(8px, env(safe-area-inset-right, 0px));
-    left: auto;
+    top: auto;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
     width: auto;
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 20px);
     padding: 0;
-    z-index: 60;
+    z-index: 950;
     pointer-events: none;
   }
-  body[data-screen="wide"] .marquee .brand { display: none; }
-  body[data-screen="wide"] .marquee .quick-bar {
+  body[data-screen="wide"] .marquee .brand,
+  body.is-fullscreen .marquee .brand { display: none; }
+  body[data-screen="wide"] .marquee .quick-bar,
+  body.is-fullscreen .marquee .quick-bar {
     pointer-events: auto;
-    background: rgba(24, 9, 15, 0.72);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 212, 71, 0.35);
+    background: rgba(24, 9, 15, 0.74);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 212, 71, 0.38);
     border-radius: 999px;
-    padding: 3px 6px;
+    padding: 4px 8px;
     box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    opacity: 0.86;
+    transition: opacity 0.18s;
+  }
+  body[data-screen="wide"] .marquee .quick-bar:hover,
+  body[data-screen="wide"] .marquee .quick-bar:focus-within,
+  body.is-fullscreen .marquee .quick-bar:hover,
+  body.is-fullscreen .marquee .quick-bar:focus-within { opacity: 1; }
+  body[data-screen="wide"] .marquee .qtxt,
+  body.is-fullscreen .marquee .qtxt { display: none; }
+  body[data-screen="wide"] .marquee .qbtn,
+  body.is-fullscreen .marquee .qbtn { padding: 6px 10px; }
+  /* On mobile/tablet wide or fullscreen, move pill back to top-right so it never covers bottom thumb pads */
+  @media (any-pointer: coarse), (max-width: 820px), (max-height: 560px) and (orientation: landscape) {
+    body[data-screen="wide"] .marquee,
+    body.is-fullscreen .marquee {
+      top: max(6px, env(safe-area-inset-top, 0px));
+      bottom: auto;
+      left: auto;
+      right: max(8px, env(safe-area-inset-right, 0px));
+      transform: none;
+    }
   }
   body[data-screen="wide"] .play-workspace {
     max-width: none;
@@ -1565,6 +1737,23 @@
   body[data-screen="wide"] .mobile-action-btn { border-radius: 16px; padding: 6px 4px; gap: 2px; }
   body[data-screen="wide"] .thumb-hint,
   body[data-screen="wide"] .mobile-action-btn .act-sub { display: none; }
+  body[data-screen="wide"] .game-wrap,
+  body.is-fullscreen .game-wrap {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.is-fullscreen {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  body.is-fullscreen .play-workspace {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    gap: 4px;
+  }
+  body.is-fullscreen .footer-hint { display: none !important; }
 
   @media (max-height: 560px) and (orientation: landscape) {
     body[data-screen="max"] .play-workspace,
@@ -1675,6 +1864,14 @@
                 <stop offset="0%" stop-color="#2c1708" stop-opacity="0.28" />
                 <stop offset="100%" stop-color="#2c1708" stop-opacity="0" />
               </linearGradient>
+              <radialGradient id="lanternGlow" cx="50%" cy="65%" r="55%">
+                <stop offset="0%" stop-color="#ffcf5c" stop-opacity="0.58" />
+                <stop offset="55%" stop-color="#ff9933" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#ff9933" stop-opacity="0" />
+              </radialGradient>
+              <clipPath id="winClip">
+                <rect x="6" y="6" width="144" height="86" rx="2" />
+              </clipPath>
             </defs>
 
             <rect x="0" y="0" width="880" height="136" fill="url(#wallPat)" />
@@ -1700,12 +1897,24 @@
               <path d="M12 36 Q28 24 44 36 Q56 26 67 36 L67 48 L12 48 Z" fill="#639649" />
             </g>
 
-            <!-- Sunlit Mullioned Window + Pleated Vintage Curtains -->
+            <!-- Sunlit Mullioned Window + Animated Sky & Pleated Vintage Curtains -->
             <g transform="translate(362, 10)">
               <rect x="4" y="5" width="156" height="96" rx="6" fill="rgba(40,20,5,0.2)" />
               <rect x="6" y="6" width="144" height="86" fill="url(#skyGrad)" />
-              <path d="M22 44 Q32 32 46 36 Q54 27 68 35 Q76 35 76 44 Z" fill="#ffffff" opacity="0.92" />
-              <path d="M92 60 Q102 50 116 54 Q124 46 136 53 Q142 54 142 60 Z" fill="#ffffff" opacity="0.86" />
+              <g clip-path="url(#winClip)">
+                <g class="bg-cloud-a">
+                  <path d="M10 38 Q20 26 34 30 Q42 21 56 29 Q64 29 64 38 Z" fill="#ffffff" opacity="0.92" />
+                </g>
+                <g class="bg-cloud-b">
+                  <path d="M0 58 Q10 48 24 52 Q32 44 44 51 Q50 52 50 58 Z" fill="#ffffff" opacity="0.86" />
+                </g>
+                <g class="bg-cloud-c">
+                  <path d="M0 24 Q7 17 17 20 Q23 14 31 19 Q36 20 36 24 Z" fill="#ffffff" opacity="0.72" />
+                </g>
+                <g class="bg-bird">
+                  <path class="bg-bird-wings" d="M-8 0 Q-4 -5 0 0 Q4 -5 8 0" fill="none" stroke="#365978" stroke-width="1.8" stroke-linecap="round" />
+                </g>
+              </g>
               <rect x="6" y="6" width="144" height="86" fill="none" stroke="#6c4120" stroke-width="7" rx="3" />
               <line x1="78" y1="6" x2="78" y2="92" stroke="#6c4120" stroke-width="5" />
               <line x1="6" y1="50" x2="150" y2="50" stroke="#6c4120" stroke-width="5" />
@@ -1713,10 +1922,14 @@
               <rect x="-18" y="0" width="192" height="6" rx="3" fill="#d9a13b" stroke="#47270d" stroke-width="1.8" />
               <circle cx="-18" cy="3" r="5" fill="#f0bf54" stroke="#47270d" stroke-width="1.8" />
               <circle cx="174" cy="3" r="5" fill="#f0bf54" stroke="#47270d" stroke-width="1.8" />
-              <path d="M-12 6 L34 6 Q24 46 10 66 Q22 86 16 108 L-12 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
-              <path d="M-10 64 Q5 68 12 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
-              <path d="M168 6 L122 6 Q132 46 146 66 Q134 86 140 108 L168 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
-              <path d="M166 64 Q151 68 144 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
+              <g class="bg-drape-l">
+                <path d="M-12 6 L34 6 Q24 46 10 66 Q22 86 16 108 L-12 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
+                <path d="M-10 64 Q5 68 12 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
+              </g>
+              <g class="bg-drape-r">
+                <path d="M168 6 L122 6 Q132 46 146 66 Q134 86 140 108 L168 108 Z" fill="url(#drapeGrad)" stroke="#3e111a" stroke-width="2" stroke-linejoin="round" />
+                <path d="M166 64 Q151 68 144 63" stroke="#f5c94c" stroke-width="4" fill="none" stroke-linecap="round" />
+              </g>
             </g>
 
             <!-- Framed Spike Bone Easter-Egg Portrait -->
@@ -1732,7 +1945,7 @@
               <circle cx="48" cy="31" r="4.5" fill="#fdf5df" />
             </g>
 
-            <!-- Vintage Parlor Clock -->
+            <!-- Vintage Parlor Clock (Live Ticking Hands!) -->
             <g transform="translate(768, 46)">
               <circle cx="0" cy="0" r="24" fill="#9c5c2d" stroke="#3b1f0d" stroke-width="2.5" />
               <circle cx="0" cy="0" r="18" fill="#fdf5df" stroke="#d4a03a" stroke-width="2" />
@@ -1740,9 +1953,9 @@
               <line x1="0" y1="11" x2="0" y2="14" stroke="#3b1f0d" stroke-width="2" />
               <line x1="-14" y1="0" x2="-11" y2="0" stroke="#3b1f0d" stroke-width="2" />
               <line x1="11" y1="0" x2="14" y2="0" stroke="#3b1f0d" stroke-width="2" />
-              <line x1="0" y1="0" x2="0" y2="-10" stroke="#241208" stroke-width="2.4" stroke-linecap="round" />
-              <line x1="0" y1="0" x2="8" y2="4" stroke="#b8293d" stroke-width="2" stroke-linecap="round" />
-              <circle cx="0" cy="0" r="2.5" fill="#241208" />
+              <line class="clock-min" x1="0" y1="0" x2="0" y2="-10" stroke="#241208" stroke-width="2.4" stroke-linecap="round" />
+              <line class="clock-sec" x1="0" y1="0" x2="0" y2="-13" stroke="#b8293d" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="2.6" fill="#241208" />
             </g>
 
             <!-- Wooden Baseboard -->
@@ -1788,20 +2001,45 @@
               <ellipse cx="0" cy="0" rx="46" ry="15" fill="#9c2c34" />
             </g>
 
-            <polygon points="368,100 512,100 632,495 316,495" fill="url(#sunBeam)" />
+            <!-- Shimmering Sunbeam + Floating Dust Motes -->
+            <polygon class="bg-sunbeam" points="368,100 512,100 632,495 316,495" fill="url(#sunBeam)" />
+            <g fill="#fff8d6">
+              <circle class="dust-mote" cx="408" cy="210" r="2.6" style="animation-delay:0s; animation-duration:7.2s;" />
+              <circle class="dust-mote" cx="456" cy="280" r="2.0" style="animation-delay:-2.1s; animation-duration:8.4s;" />
+              <circle class="dust-mote" cx="498" cy="240" r="2.4" style="animation-delay:-4.3s; animation-duration:6.8s;" />
+              <circle class="dust-mote" cx="386" cy="340" r="1.9" style="animation-delay:-1.4s; animation-duration:9.1s;" />
+              <circle class="dust-mote" cx="536" cy="360" r="2.8" style="animation-delay:-3.7s; animation-duration:7.6s;" />
+              <circle class="dust-mote" cx="432" cy="400" r="2.2" style="animation-delay:-5.2s; animation-duration:8.0s;" />
+              <circle class="dust-mote" cx="512" cy="185" r="1.8" style="animation-delay:-6.1s; animation-duration:6.5s;" />
+              <circle class="dust-mote" cx="472" cy="330" r="2.5" style="animation-delay:-0.8s; animation-duration:8.8s;" />
+            </g>
 
-            <!-- Cozy Milk Saucer -->
+            <!-- Cozy Milk Saucer with Gentle Glint -->
             <g transform="translate(812, 146)">
               <ellipse cx="0" cy="4" rx="24" ry="8" fill="rgba(45,22,6,0.22)" />
               <ellipse cx="0" cy="2" rx="22" ry="7.5" fill="#e6edf5" stroke="#362216" stroke-width="2" />
               <ellipse cx="0" cy="0" rx="16" ry="5" fill="#fffdf8" />
               <ellipse cx="-4" cy="-1" rx="6" ry="1.8" fill="#d9ecf7" opacity="0.65" />
+              <circle class="bg-sparkle" cx="7" cy="-3" r="2.2" fill="#ffffff" />
             </g>
 
-            <!-- Jerry's Iconic Arched Mousehole -->
+            <!-- Swaying Parlor Fern (Bottom-Right Corner Accents) -->
+            <g transform="translate(848, 128)">
+              <ellipse cx="0" cy="5" rx="16" ry="5" fill="rgba(45,22,6,0.22)" />
+              <path d="M-12 -18 L12 -18 L9 4 L-9 4 Z" fill="#b85a3a" stroke="#472112" stroke-width="2" />
+              <rect x="-14" y="-23" width="28" height="6" rx="2" fill="#cf6c4a" stroke="#472112" stroke-width="1.8" />
+              <g class="bg-fern-frond">
+                <path d="M-2 -22 Q-18 -40 -14 -56 Q-2 -44 -2 -22 Z" fill="#4f9446" stroke="#23471f" stroke-width="1.5" />
+                <path d="M2 -22 Q18 -38 16 -54 Q2 -42 2 -22 Z" fill="#64ab56" stroke="#23471f" stroke-width="1.5" />
+                <path d="M0 -22 Q-4 -48 2 -64 Q8 -44 0 -22 Z" fill="#72bf60" stroke="#23471f" stroke-width="1.5" />
+              </g>
+            </g>
+
+            <!-- Jerry's Iconic Arched Mousehole with Warm Flickering Lantern Glow -->
             <g transform="translate(96, 139)">
               <path d="M-36 1 L-36 -30 C-36 -60 36 -60 36 -30 L36 1 Z" fill="#7c4e24" stroke="#361c0a" stroke-width="2.6" />
               <path d="M-28 1 L-28 -27 C-28 -50 28 -50 28 -27 L28 1 Z" fill="#12090a" />
+              <ellipse class="bg-hole-lantern" cx="0" cy="-16" rx="22" ry="20" fill="url(#lanternGlow)" />
               <path d="M-24 1 L-24 -8 C-10 -12 10 -12 24 -8 L24 1 Z" fill="#2c1712" />
               <path d="M-24 2 L24 2 L30 13 L-30 13 Z" fill="#c75038" stroke="#3b1b0c" stroke-width="1.8" />
               <path d="M-19 5 L19 5 L23 10 L-23 10 Z" fill="none" stroke="#f0c869" stroke-width="1.4" />
@@ -4188,6 +4426,15 @@
     const sh = stageShell.clientHeight;
     if (!sw || !sh) return;
     const mode = document.body.dataset.screen || 'normal';
+    const isFs = document.body.classList.contains('is-fullscreen');
+    if (isFs || mode === 'wide') {
+      const sx = sw / STAGE_W;
+      const sy = sh / STAGE_H;
+      stageEl.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      gameWrap.style.width = sw + 'px';
+      gameWrap.style.height = sh + 'px';
+      return;
+    }
     const maxScale = mode === 'normal' ? 1.55 : 2.35;
     const scale = Math.min(sw / STAGE_W, sh / STAGE_H, maxScale);
     stageEl.style.transform = `scale(${scale})`;
@@ -4589,6 +4836,7 @@
   }
   function syncFullscreenUi() {
     const fs = isFullscreenActive();
+    document.body.classList.toggle('is-fullscreen', fs);
     if (btnFullscreen) {
       btnFullscreen.classList.toggle('active', fs);
       btnFullscreen.setAttribute('aria-pressed', fs ? 'true' : 'false');
