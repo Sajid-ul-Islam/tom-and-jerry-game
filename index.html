@@ -193,7 +193,7 @@
     overflow: hidden;
     background: #e6d9bd;
     touch-action: none;
-    cursor: default;
+    cursor: pointer;
   }
   .scene {
     position: absolute;
@@ -544,6 +544,29 @@
     will-change: transform, opacity;
   }
 
+  .pointer-target {
+    position: absolute;
+    left: 0; top: 0;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 212, 71, 0.92);
+    box-shadow: 0 0 10px rgba(255, 212, 71, 0.55), inset 0 0 6px rgba(255, 212, 71, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s;
+    z-index: 440;
+    will-change: transform;
+  }
+  .pointer-target::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%, -50%);
+  }
+
   .danger {
     position: absolute;
     inset: 0;
@@ -755,17 +778,18 @@
   }
 
   /* =========================================================================
-     MOBILE-ONLY TWO-THUMB PUSH BUTTONS (Desktop Stays Full-Screen Stage!)
+     MOBILE-ONLY FULL-BOTTOM 50/50 EQUAL TWO-THUMB PUSH PADS
      ========================================================================= */
   .mobile-deck {
     display: none;
     container: deck / inline-size;
     width: 100%;
     max-width: 100%;
-    padding: 4px 4px max(8px, env(safe-area-inset-bottom, 0px));
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 12px;
+    min-height: clamp(176px, 25dvh, 250px);
+    padding: 4px 2px max(8px, env(safe-area-inset-bottom, 0px));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
     flex-shrink: 0;
     touch-action: none;
     z-index: 30;
@@ -783,7 +807,7 @@
     flex-shrink: 0;
   }
 
-  /* Show clean two-thumb push buttons ONLY on mobile / touch screens */
+  /* Show symmetric full-bottom two-thumb pads ONLY on mobile / touch screens */
   @media (any-pointer: coarse), (max-width: 820px), (max-height: 560px) and (orientation: landscape) {
     .mobile-deck { display: grid; }
     .footer-hint { display: none !important; }
@@ -800,7 +824,7 @@
       gap: 10px;
     }
     .mobile-deck {
-      padding: 4px 8px max(10px, env(safe-area-inset-bottom, 0px));
+      padding: 4px 4px max(10px, env(safe-area-inset-bottom, 0px));
     }
   }
 
@@ -809,33 +833,46 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    flex-shrink: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
     touch-action: none;
   }
-  .deck-left { grid-column: 1; }
-  .deck-right { grid-column: 3; }
+  .deck-left {
+    grid-column: 1;
+    gap: 8px;
+    padding: 12px 10px 10px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(42, 19, 29, 0.72) 0%, rgba(18, 8, 13, 0.9) 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.28);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .deck-left.thumb-active {
+    border-color: rgba(255, 212, 71, 0.65);
+    background: linear-gradient(180deg, rgba(58, 25, 38, 0.85) 0%, rgba(22, 9, 15, 0.94) 100%);
+  }
+  .deck-right { grid-column: 2; }
 
   .thumb-hint {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.3px;
-    color: rgba(242, 224, 196, 0.85);
+    color: rgba(242, 224, 196, 0.88);
     pointer-events: none;
     line-height: 1.15;
     text-align: center;
     white-space: nowrap;
   }
 
-  /* Left-Thumb Clean Directional Push Buttons (Tap or slide smoothly!) */
+  /* Left-Thumb Clean Directional Push Buttons (scaled symmetrically across mobile & tablet) */
   .push-pad {
     display: grid;
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 5px;
+    grid-template-columns: repeat(3, clamp(44px, 6.2dvh, 64px));
+    grid-template-rows: repeat(3, clamp(44px, 6.2dvh, 64px));
+    gap: clamp(4px, 0.7dvh, 8px);
     width: auto;
     height: auto;
-    padding-bottom: 4px;
     touch-action: none;
     flex-shrink: 0;
     position: relative;
@@ -847,7 +884,7 @@
     height: 100%;
     background: linear-gradient(180deg, #4b2330 0%, #2a111a 100%);
     border: 2px solid rgba(255, 212, 71, 0.56);
-    border-radius: 13px;
+    border-radius: 14px;
     color: var(--gold);
     display: flex;
     align-items: center;
@@ -858,8 +895,8 @@
     transition: background 0.06s, color 0.06s, transform 0.06s, box-shadow 0.06s;
   }
   .push-btn .ui-ico {
-    width: 22px;
-    height: 22px;
+    width: clamp(22px, 3dvh, 30px);
+    height: clamp(22px, 3dvh, 30px);
     pointer-events: none;
   }
   .push-btn.pressed {
@@ -874,36 +911,37 @@
   .push-btn.right { grid-column: 3; grid-row: 2; }
   .push-btn.down  { grid-column: 2; grid-row: 3; }
 
-  /* Right-Thumb Clean Round Push Button (⚡ SPEED / POUNCE) */
+  /* Right-Thumb Full-Half Symmetric Push Pad (matches Left Half height & position!) */
   .mobile-action-btn {
     position: relative;
     overflow: hidden;
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    border: 3px solid #220e12;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    border: 2.5px solid #220e12;
     font-family: 'Bangers', cursive;
     color: #161014;
-    background: radial-gradient(circle at 32% 28%, #fff6b8 0%, #ffcf33 58%, #e08b12 100%);
-    box-shadow: 0 5px 0 #7c4306, 0 8px 18px rgba(0, 0, 0, 0.5);
+    background: radial-gradient(circle at 50% 35%, #fff6b8 0%, #ffcf33 58%, #e08b12 100%);
+    box-shadow: 0 5px 0 #7c4306, 0 10px 22px rgba(0, 0, 0, 0.48);
     cursor: pointer;
     touch-action: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    gap: 6px;
     line-height: 1;
+    padding: 12px 10px;
     transition: transform 0.07s, filter 0.12s;
   }
   .mobile-action-btn[data-mode="tom"] {
-    background: radial-gradient(circle at 32% 28%, #fff0c2 0%, #ff8b3d 58%, #cc3d14 100%);
-    box-shadow: 0 5px 0 #731d08, 0 8px 18px rgba(0, 0, 0, 0.5);
+    background: radial-gradient(circle at 50% 35%, #fff0c2 0%, #ff8b3d 58%, #cc3d14 100%);
+    box-shadow: 0 5px 0 #731d08, 0 10px 22px rgba(0, 0, 0, 0.48);
     color: #fff9ec;
     -webkit-text-stroke: 0.6px #220b06;
   }
   .mobile-action-btn .act-icon {
-    font-size: 24px;
+    font-size: clamp(28px, 4.5dvh, 42px);
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -913,8 +951,18 @@
     pointer-events: none;
   }
   .mobile-action-btn .act-lbl {
-    font-size: 18px;
-    letter-spacing: 1.2px;
+    font-size: clamp(24px, 3.8dvh, 36px);
+    letter-spacing: 1.6px;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .mobile-action-btn .act-sub {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.86;
+    -webkit-text-stroke: 0;
     position: relative;
     z-index: 2;
     pointer-events: none;
@@ -930,18 +978,17 @@
   }
   .mobile-action-btn.cooling { filter: saturate(0.6); }
   .mobile-action-btn.pressed,
-  .mobile-action-btn:active { transform: translateY(3px) scale(0.94); }
+  .mobile-action-btn:active { transform: translateY(3px) scale(0.98); }
 
-  /* Container query: scale push controls cleanly on narrow 320px screens */
+  /* Container query: keep push buttons crisp on narrow 320px screens */
   @container deck (inline-size < 21.5rem) {
     .push-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
-    .mobile-action-btn { width: 84px; height: 84px; }
-    .mobile-action-btn .act-icon { font-size: 20px; }
-    .mobile-action-btn .act-lbl { font-size: 16px; }
+    .mobile-action-btn .act-icon { font-size: 26px; }
+    .mobile-action-btn .act-lbl { font-size: 22px; }
     .thumb-hint { font-size: 11px; }
   }
 
-  /* Landscape Two-Thumb Handheld Side Rails (Clean Push Buttons on Left & Right Rails, ZERO stage overlap!) */
+  /* Landscape Two-Thumb Equal Side Rails (Symmetric Left & Right Rails at Exact Same Height!) */
   @media (max-height: 560px) and (orientation: landscape) {
     body {
       padding:
@@ -955,23 +1002,32 @@
     .play-workspace {
       max-width: none;
       display: grid;
-      grid-template-columns: clamp(144px, 18.5vw, 166px) minmax(0, 1fr) clamp(114px, 14.5vw, 138px);
+      grid-template-columns: clamp(148px, 18.5vw, 172px) minmax(0, 1fr) clamp(148px, 18.5vw, 172px);
       align-items: stretch;
       gap: 8px;
     }
     .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
-    .mobile-deck { display: contents; }
+    .mobile-deck { display: contents; min-height: 0; }
     .deck-left,
     .deck-right {
       grid-row: 1;
       height: 100%;
       justify-content: flex-end;
-      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
     }
-    .deck-left { grid-column: 1; }
+    .deck-left {
+      grid-column: 1;
+      padding: 8px 6px max(10px, env(safe-area-inset-bottom, 0px));
+    }
     .deck-right { grid-column: 3; }
     .push-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
-    .mobile-action-btn { width: 88px; height: 88px; }
+    .mobile-action-btn {
+      width: 100%;
+      height: 100%;
+      max-height: 176px;
+    }
+    .mobile-action-btn .act-icon { font-size: 28px; }
+    .mobile-action-btn .act-lbl { font-size: 22px; }
   }
 
   /* =========================================================================
@@ -1328,7 +1384,30 @@
     .play-btn,
     .qbtn,
     .speedlines,
-    .danger {
+    .pointer-target {
+    position: absolute;
+    left: 0; top: 0;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 212, 71, 0.92);
+    box-shadow: 0 0 10px rgba(255, 212, 71, 0.55), inset 0 0 6px rgba(255, 212, 71, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s;
+    z-index: 440;
+    will-change: transform;
+  }
+  .pointer-target::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%, -50%);
+  }
+
+  .danger {
       transition: none !important;
       animation-duration: 0.01ms !important;
     }
@@ -1590,6 +1669,7 @@
           <div class="guide-arrow" id="guideArrow" aria-hidden="true">
             <svg viewBox="0 0 28 28"><path d="M4 14 L22 4 L17 14 L22 24 Z" transform="rotate(180 14 14)" fill="#ffe055" stroke="#241006" stroke-width="2.6" stroke-linejoin="round"/></svg>
           </div>
+          <div class="pointer-target" id="pointerTarget"></div>
           <div class="speedlines" id="speedlines"></div>
           <div class="danger" id="danger"></div>
 
@@ -1667,8 +1747,8 @@
         <div class="act-cd-mask" id="actCdMask" aria-hidden="true"></div>
         <span class="act-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
         <span class="act-lbl" id="mobileActionLbl">SPEED</span>
+        <span class="act-sub" aria-hidden="true">Right: Tap / Hold</span>
       </button>
-      <span class="thumb-hint" id="rightThumbHint" aria-hidden="true">Right: Push</span>
     </div>
   </section>
   </div>
@@ -1720,9 +1800,9 @@
       </div>
 
       <div class="keys-strip">
-        <span class="kitem"><span class="kbd">WASD</span> / <span class="kbd">Arrows</span>: Move</span>
-        <span class="kitem"><span class="kbd">Space</span>: Speed / Pounce</span>
-        <span class="kitem">Mobile: Two-thumb push buttons</span>
+        <span class="kitem"><span class="kbd">WASD</span> / <span class="kbd">Arrows</span> / Tap stage: Move</span>
+        <span class="kitem"><span class="kbd">Space</span> / Right-click: Boost</span>
+        <span class="kitem">Mobile: Full-bottom two-thumb push pads</span>
       </div>
     </div>
   </div>
@@ -2684,7 +2764,7 @@
   const tomEl = $('tomEl'), tomInner = $('tomInner');
   const holeGlow = $('holeGlow'), holeBanner = $('holeBanner');
   const telegraphSvg = $('telegraphSvg'), telegraphLine = $('telegraphLine'), telegraphDot = $('telegraphDot');
-  const guideArrow = $('guideArrow'), speedlines = $('speedlines'), dangerEl = $('danger');
+  const pointerTarget = $('pointerTarget'), guideArrow = $('guideArrow'), speedlines = $('speedlines'), dangerEl = $('danger');
   const hudScore = $('hudScore'), hudBest = $('hudBest'), hudStreakWrap = $('hudStreakWrap'), hudStreak = $('hudStreak'), hudStreakFill = $('hudStreakFill');
   const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
   const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives'), hudLivesLbl = $('hudLivesLbl');
@@ -2912,6 +2992,7 @@
   const pushKeys = { up: false, down: false, left: false, right: false };
   const pushState = { active: false, pointerId: null };
   const actionPad = { active: false, pointerId: null };
+  const stagePtr = { active: false, pointerId: null, tapRun: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
 
   function spawnParticles(x, y, count, colors, speed, starMode = false) {
     for (let i = 0; i < count; i++) {
@@ -3165,6 +3246,7 @@
 
     game.particles = [];
     game.popups = [];
+    stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
     rebuildPropsDOM();
     syncHud();
   }
@@ -3210,6 +3292,7 @@
     if (game.state === 'playing') {
       lastModalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       game.state = 'paused';
+      stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
       resetPushPad(); resetActionPad();
       audio.stopMusic();
       showOverlay('paused');
@@ -3268,6 +3351,7 @@
     if (game.lives <= 0) {
       const isNewRecord = setHigh(game.mode, game.score);
       game.state = 'gameover';
+      stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
       resetPushPad(); resetActionPad();
       audio.stopMusic();
       audio.play('over');
@@ -3427,7 +3511,7 @@
       }
     }
 
-    // Unified Movement Vector: Push Buttons + Keyboard
+    // Unified Movement Vector: Push Buttons / Keyboard -> Stage Tap-to-Run / Drag
     const presetMul = (SPEED_PRESETS[game.speedPreset] || SPEED_PRESETS.fast).mul;
     const boostMul = game.boostT > 0 ? 1.32 : 1.0;
     let dx = ((keys.right || pushKeys.right) ? 1 : 0) - ((keys.left || pushKeys.left) ? 1 : 0);
@@ -3435,12 +3519,18 @@
     let mag = Math.hypot(dx, dy);
     if (mag > 0) {
       dx /= mag; dy /= mag;
+      stagePtr.tapRun = false;
     }
 
     if (isJerryMode) {
       if (j.dashing > 0) j.dashing = Math.max(0, j.dashing - dt);
       if (j.dashCd > 0) j.dashCd = Math.max(0, j.dashCd - dt);
       if (actionPad.active && j.dashCd <= 0 && j.dashing <= 0) tryBurst();
+      if (mag === 0 && (stagePtr.active || stagePtr.tapRun)) {
+        const pdx = stagePtr.x - j.x, pdy = stagePtr.y - j.y, pm = Math.hypot(pdx, pdy);
+        if (pm > 10) { dx = pdx / pm; dy = pdy / pm; mag = 1; }
+        else if (stagePtr.tapRun) { stagePtr.tapRun = false; }
+      }
       const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * presetMul * boostMul;
       j.moving = mag > 0;
       j.vx = dx * sp; j.vy = dy * sp;
@@ -3459,6 +3549,11 @@
         t.moving = false;
         t.vx = 0; t.vy = 0;
       } else {
+        if (mag === 0 && (stagePtr.active || stagePtr.tapRun)) {
+          const pdx = stagePtr.x - t.x, pdy = stagePtr.y - t.y, pm = Math.hypot(pdx, pdy);
+          if (pm > 12) { dx = pdx / pm; dy = pdy / pm; mag = 1; }
+          else if (stagePtr.tapRun) { stagePtr.tapRun = false; }
+        }
         const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * presetMul * boostMul;
         t.moving = mag > 0;
         t.vx = dx * sp; t.vy = dy * sp;
@@ -3801,6 +3896,14 @@
     dangerEl.style.opacity = (dangerInt * 0.85).toFixed(2);
     speedlines.classList.toggle('on', !isReducedMotion() && (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
 
+    // Stage Tap / Cursor Target Waypoint
+    if ((stagePtr.active || stagePtr.tapRun) && game.state === 'playing') {
+      pointerTarget.style.opacity = '1';
+      pointerTarget.style.transform = `translate(${stagePtr.x}px, ${stagePtr.y}px) translate(-50%, -50%)`;
+    } else {
+      pointerTarget.style.opacity = '0';
+    }
+
     // Live Combo Streak decay bar
     if (hudStreakFill && game.streak >= 2 && game.streakT > 0) {
       hudStreakFill.style.width = (clamp(game.streakT / STREAK_WINDOW, 0, 1) * 100).toFixed(0) + '%';
@@ -3899,6 +4002,7 @@
     pushState.active = false;
     pushState.pointerId = null;
     pushKeys.up = pushKeys.down = pushKeys.left = pushKeys.right = false;
+    if (deckLeft) deckLeft.classList.remove('thumb-active');
     syncPushVisuals();
   }
   function updatePushFromPointer(clientX, clientY) {
@@ -3921,12 +4025,14 @@
     syncPushVisuals();
   }
 
-  pushPad.addEventListener('pointerdown', (e) => {
+  deckLeft.addEventListener('pointerdown', (e) => {
     if (pushState.active) return;
     e.preventDefault();
+    stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
     pushState.active = true;
     pushState.pointerId = e.pointerId;
-    if (pushPad.setPointerCapture) { try { pushPad.setPointerCapture(e.pointerId); } catch (_) {} }
+    deckLeft.classList.add('thumb-active');
+    if (deckLeft.setPointerCapture) { try { deckLeft.setPointerCapture(e.pointerId); } catch (_) {} }
     const directBtn = e.target instanceof HTMLElement ? e.target.closest('.push-btn') : null;
     if (directBtn && directBtn.dataset.dir) {
       pushKeys.up = pushKeys.down = pushKeys.left = pushKeys.right = false;
@@ -3937,7 +4043,7 @@
       updatePushFromPointer(e.clientX, e.clientY);
     }
   });
-  pushPad.addEventListener('pointermove', (e) => {
+  deckLeft.addEventListener('pointermove', (e) => {
     if (pushState.active && e.pointerId === pushState.pointerId) {
       e.preventDefault();
       updatePushFromPointer(e.clientX, e.clientY);
@@ -3946,10 +4052,10 @@
   const endPush = (e) => {
     if (pushState.active && (!e || e.pointerId === pushState.pointerId)) resetPushPad();
   };
-  pushPad.addEventListener('pointerup', endPush);
-  pushPad.addEventListener('pointercancel', endPush);
-  pushPad.addEventListener('lostpointercapture', resetPushPad);
-  pushPad.addEventListener('contextmenu', (e) => e.preventDefault());
+  deckLeft.addEventListener('pointerup', endPush);
+  deckLeft.addEventListener('pointercancel', endPush);
+  deckLeft.addEventListener('lostpointercapture', resetPushPad);
+  deckLeft.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Right-Thumb Push Button (Tap or hold ⚡ SPEED / POUNCE)
   function resetActionPad() {
@@ -3976,6 +4082,51 @@
   mobileActionBtn.addEventListener('keydown', (e) => {
     if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); tryBurst(); }
   });
+
+  // ---- Default Stage Tap / Cursor-Drag Steering + Right-Click Cursor Boost ----
+  function toStagePos(e) {
+    const r = stageEl.getBoundingClientRect();
+    const sc = r.width / STAGE_W || 1;
+    return { x: clamp((e.clientX - r.left) / sc, PLAY.x0, PLAY.x1), y: clamp((e.clientY - r.top) / sc, PLAY.y0, PLAY.y1) };
+  }
+  stageEl.addEventListener('contextmenu', (e) => {
+    if (game.state === 'playing') { e.preventDefault(); tryBurst(); }
+  });
+  stageEl.addEventListener('pointerdown', (e) => {
+    if (game.state !== 'playing') return;
+    if (e.button === 2) { e.preventDefault(); tryBurst(); return; }
+    if (pushState.active || stagePtr.active) return;
+    const p = toStagePos(e);
+    stagePtr.active = true;
+    stagePtr.pointerId = e.pointerId;
+    stagePtr.tapRun = false;
+    stagePtr.x = p.x; stagePtr.y = p.y;
+    stagePtr.startX = p.x; stagePtr.startY = p.y;
+    stagePtr.downTime = performance.now();
+    stagePtr.moved = false;
+    if (stageEl.setPointerCapture) { try { stageEl.setPointerCapture(e.pointerId); } catch (_) {} }
+    e.preventDefault();
+  });
+  stageEl.addEventListener('pointermove', (e) => {
+    if (!stagePtr.active || e.pointerId !== stagePtr.pointerId) return;
+    const p = toStagePos(e);
+    stagePtr.x = p.x; stagePtr.y = p.y;
+    if (dist(p.x, p.y, stagePtr.startX, stagePtr.startY) > 16) stagePtr.moved = true;
+    e.preventDefault();
+  });
+  const endStagePtr = (e) => {
+    if (!stagePtr.active || (e && e.pointerId !== undefined && e.pointerId !== stagePtr.pointerId)) return;
+    stagePtr.active = false;
+    stagePtr.pointerId = null;
+    if (e && e.type === 'pointerup' && !stagePtr.moved && (performance.now() - stagePtr.downTime) < 240) {
+      stagePtr.tapRun = true;
+    }
+  };
+  stageEl.addEventListener('pointerup', endStagePtr);
+  stageEl.addEventListener('pointercancel', (e) => {
+    if (!stagePtr.active || e.pointerId === stagePtr.pointerId) { stagePtr.active = false; stagePtr.pointerId = null; }
+  });
+  stageEl.addEventListener('lostpointercapture', () => { stagePtr.active = false; stagePtr.pointerId = null; });
 
   // ---- Keyboard + Modal Focus Trap ----
   window.addEventListener('keydown', (e) => {
