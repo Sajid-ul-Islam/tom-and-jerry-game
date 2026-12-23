@@ -997,47 +997,106 @@
     .thumb-hint { font-size: 11px; }
   }
 
-  /* Landscape Two-Thumb Equal Side Rails (hide duplicate left boost button so stage stays clear) */
+  .deck-right-pad { display: none; }
+
+  /* Landscape Mirrored Dual Controls:
+     [ Left Boost | Left Pad (▲ ◀ ▼) | Stage | Right Pad (▲ ▶ ▼) | Right Boost ] */
   @media (max-height: 560px) and (orientation: landscape) {
     body {
       padding:
         max(4px, env(safe-area-inset-top, 0px))
-        max(8px, env(safe-area-inset-right, 0px))
+        max(6px, env(safe-area-inset-right, 0px))
         max(6px, env(safe-area-inset-bottom, 0px))
-        max(8px, env(safe-area-inset-left, 0px));
+        max(6px, env(safe-area-inset-left, 0px));
       gap: 4px;
     }
     .marquee { padding: 0 2px; max-width: none; }
     .play-workspace {
       max-width: none;
       display: grid;
-      grid-template-columns: clamp(148px, 18.5vw, 172px) minmax(0, 1fr) clamp(148px, 18.5vw, 172px);
+      grid-template-columns: clamp(68px, 9.6vw, 88px) clamp(96px, 12.6vw, 108px) minmax(0, 1fr) clamp(96px, 12.6vw, 108px) clamp(68px, 9.6vw, 88px);
       align-items: stretch;
-      gap: 8px;
+      gap: 6px;
     }
-    .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
+    .stage-shell { grid-column: 3; grid-row: 1; height: 100%; }
     .mobile-deck { display: contents; min-height: 0; }
-    .deck-boost-left { display: none; }
+    .deck-boost-left,
     .deck-left,
+    .deck-right-pad,
     .deck-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
       grid-row: 1;
       height: 100%;
-      justify-content: flex-end;
-      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      min-width: 0;
+      touch-action: none;
+      padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
     }
+    .deck-boost-left { grid-column: 1; }
     .deck-left {
-      grid-column: 1;
-      padding: 8px 6px max(10px, env(safe-area-inset-bottom, 0px));
+      grid-column: 2;
+      gap: 4px;
+      padding: 8px 4px max(6px, env(safe-area-inset-bottom, 0px));
+      border-radius: 18px;
+      height: clamp(168px, 56dvh, 212px);
+      align-self: flex-end;
+      justify-content: center;
     }
-    .deck-right { grid-column: 3; }
-    .push-pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
+    .deck-right-pad {
+      grid-column: 4;
+      gap: 4px;
+      padding: 8px 4px max(6px, env(safe-area-inset-bottom, 0px));
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(42, 19, 29, 0.72) 0%, rgba(18, 8, 13, 0.9) 100%);
+      border: 1.5px solid rgba(255, 212, 71, 0.28);
+      height: clamp(168px, 56dvh, 212px);
+      align-self: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .deck-right-pad.thumb-active {
+      border-color: rgba(255, 212, 71, 0.65);
+      background: linear-gradient(180deg, rgba(58, 25, 38, 0.85) 0%, rgba(22, 9, 15, 0.94) 100%);
+    }
+    .deck-right { grid-column: 5; }
+
+    /* Split Left Pad: ▲ (col 2, row 1), ◀ (col 1, row 2), ▼ (col 2, row 3) */
+    .deck-left .push-pad {
+      grid-template-columns: 44px 44px;
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+    }
+    .deck-left .push-btn.right { display: none; }
+    .deck-left .push-btn.up    { grid-column: 2; grid-row: 1; }
+    .deck-left .push-btn.left  { grid-column: 1; grid-row: 2; }
+    .deck-left .push-btn.down  { grid-column: 2; grid-row: 3; }
+
+    /* Split Right Pad: ▲ (col 1, row 1), ▶ (col 2, row 2), ▼ (col 1, row 3) */
+    .deck-right-pad .push-pad {
+      grid-template-columns: 44px 44px;
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+    }
+    .deck-right-pad .push-btn.up    { grid-column: 1; grid-row: 1; }
+    .deck-right-pad .push-btn.right { grid-column: 2; grid-row: 2; }
+    .deck-right-pad .push-btn.down  { grid-column: 1; grid-row: 3; }
+
+    .deck-left .thumb-hint,
+    .deck-right-pad .thumb-hint { font-size: 10px; }
+
     .mobile-action-btn {
       width: 100%;
-      height: 100%;
-      max-height: 176px;
+      height: clamp(168px, 56dvh, 212px);
+      padding: 8px 3px;
+      gap: 4px;
+      border-radius: 18px;
     }
-    .mobile-action-btn .act-icon { font-size: 28px; }
-    .mobile-action-btn .act-lbl { font-size: 22px; }
+    .mobile-action-btn .act-icon { font-size: 22px; }
+    .mobile-action-btn .act-lbl { font-size: clamp(14px, 2.2vw, 18px); letter-spacing: 0.6px; }
+    .mobile-action-btn .act-sub { font-size: 9.5px; }
   }
 
   /* =========================================================================
@@ -1750,6 +1809,21 @@
         </button>
         <button type="button" class="push-btn left" data-dir="left" aria-label="Move left">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="push-btn right" data-dir="right" aria-label="Move right">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button type="button" class="push-btn down" data-dir="down" aria-label="Move down">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <span class="thumb-hint" aria-hidden="true">Move</span>
+    </div>
+
+    <div class="deck-right-pad" id="deckRightPad" role="group" aria-label="Right move push buttons">
+      <div class="push-pad" id="pushPadRight">
+        <button type="button" class="push-btn up" data-dir="up" aria-label="Move up">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
         <button type="button" class="push-btn right" data-dir="right" aria-label="Move right">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -2787,7 +2861,7 @@
   const hudScore = $('hudScore'), hudBest = $('hudBest'), hudStreakWrap = $('hudStreakWrap'), hudStreak = $('hudStreak'), hudStreakFill = $('hudStreakFill');
   const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
   const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives'), hudLivesLbl = $('hudLivesLbl');
-  const mobileDeck = $('mobileDeck'), deckLeft = $('deckLeft'), deckRight = $('deckRight'), pushPad = $('pushPad');
+  const mobileDeck = $('mobileDeck'), deckLeft = $('deckLeft'), deckRightPad = $('deckRightPad'), deckRight = $('deckRight'), pushPad = $('pushPad'), pushPadRight = $('pushPadRight');
   const mobileActionBtnLeft = $('mobileActionBtnLeft'), mobileActionLblLeft = $('mobileActionLblLeft'), actCdMaskLeft = $('actCdMaskLeft');
   const mobileActionBtn = $('mobileActionBtn'), mobileActionLbl = $('mobileActionLbl'), actCdMask = $('actCdMask');
   const actionPads = [
@@ -4015,76 +4089,115 @@
   if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageShell);
   fitStage();
 
-  // ---- Mobile Left-Thumb Directional Push Buttons & Right-Thumb Boost Button ----
-  const pushBtns = {
-    up:    pushPad.querySelector('.up'),
-    down:  pushPad.querySelector('.down'),
-    left:  pushPad.querySelector('.left'),
-    right: pushPad.querySelector('.right')
-  };
+  // ---- Mobile Directional Push Pads (Portrait: center 4-way; Landscape: mirrored ▲◀▼ | ▲▶▼) ----
+  const pushContainers = [
+    { wrap: deckLeft, pad: pushPad },
+    { wrap: deckRightPad, pad: pushPadRight }
+  ].filter(p => p.wrap && p.pad);
+  const allPushBtns = Array.from(mobileDeck.querySelectorAll('.push-btn'));
+  const activePushPointers = new Map();
+
   function syncPushVisuals() {
-    Object.keys(pushBtns).forEach(dir => {
-      if (pushBtns[dir]) pushBtns[dir].classList.toggle('pressed', pushKeys[dir]);
+    allPushBtns.forEach(btn => {
+      const dir = btn.dataset.dir;
+      btn.classList.toggle('pressed', !!(dir && pushKeys[dir]));
     });
   }
-  function resetPushPad() {
-    pushState.active = false;
-    pushState.pointerId = null;
-    pushKeys.up = pushKeys.down = pushKeys.left = pushKeys.right = false;
-    if (deckLeft) deckLeft.classList.remove('thumb-active');
-    syncPushVisuals();
-  }
-  function updatePushFromPointer(clientX, clientY) {
-    const r = pushPad.getBoundingClientRect();
-    const dx = clientX - (r.left + r.width / 2);
-    const dy = clientY - (r.top + r.height / 2);
-    const distC = Math.hypot(dx, dy);
+  function recomputePushKeys() {
+    const prev = pushKeys.up || pushKeys.down || pushKeys.left || pushKeys.right;
     let u = false, d = false, l = false, ri = false;
-    if (distC > r.width * 0.08) {
-      const ang = Math.atan2(dy, dx);
-      const c = Math.cos(ang), s = Math.sin(ang);
-      ri = c > 0.38;
-      l  = c < -0.38;
-      d  = s > 0.38;
-      u  = s < -0.38;
+    for (const entry of activePushPointers.values()) {
+      if (entry.up) u = true;
+      if (entry.down) d = true;
+      if (entry.left) l = true;
+      if (entry.right) ri = true;
     }
     const changed = (u !== pushKeys.up || d !== pushKeys.down || l !== pushKeys.left || ri !== pushKeys.right);
     pushKeys.up = u; pushKeys.down = d; pushKeys.left = l; pushKeys.right = ri;
+    pushState.active = activePushPointers.size > 0;
     if (changed && (u || d || l || ri)) haptic(6);
+    if (!prev && (u || d || l || ri)) haptic(6);
     syncPushVisuals();
   }
+  function resetPushPad() {
+    activePushPointers.clear();
+    pushState.active = false;
+    pushState.pointerId = null;
+    pushKeys.up = pushKeys.down = pushKeys.left = pushKeys.right = false;
+    pushContainers.forEach(p => p.wrap.classList.remove('thumb-active'));
+    syncPushVisuals();
+  }
+  function dirFromPadPoint(pad, clientX, clientY) {
+    const btns = Array.from(pad.querySelectorAll('.push-btn')).filter(b => b.offsetParent !== null);
+    let best = null, bestDist = Infinity;
+    for (const b of btns) {
+      const r = b.getBoundingClientRect();
+      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
+      if (d < bestDist) { bestDist = d; best = b; }
+    }
+    const out = { up: false, down: false, left: false, right: false, wrap: pad.parentElement };
+    if (btns.length === 4) {
+      const r = pad.getBoundingClientRect();
+      const dx = clientX - (r.left + r.width / 2);
+      const dy = clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) > r.width * 0.08) {
+        const ang = Math.atan2(dy, dx);
+        const c = Math.cos(ang), s = Math.sin(ang);
+        out.right = c > 0.38;
+        out.left  = c < -0.38;
+        out.down  = s > 0.38;
+        out.up    = s < -0.38;
+      }
+    } else if (best && best.dataset.dir && bestDist < 72) {
+      out[best.dataset.dir] = true;
+    }
+    return out;
+  }
 
-  deckLeft.addEventListener('pointerdown', (e) => {
-    if (pushState.active) return;
-    e.preventDefault();
-    stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
-    pushState.active = true;
-    pushState.pointerId = e.pointerId;
-    deckLeft.classList.add('thumb-active');
-    if (deckLeft.setPointerCapture) { try { deckLeft.setPointerCapture(e.pointerId); } catch (_) {} }
-    const directBtn = e.target instanceof HTMLElement ? e.target.closest('.push-btn') : null;
-    if (directBtn && directBtn.dataset.dir) {
-      pushKeys.up = pushKeys.down = pushKeys.left = pushKeys.right = false;
-      pushKeys[directBtn.dataset.dir] = true;
-      haptic(6);
-      syncPushVisuals();
-    } else {
-      updatePushFromPointer(e.clientX, e.clientY);
-    }
-  });
-  deckLeft.addEventListener('pointermove', (e) => {
-    if (pushState.active && e.pointerId === pushState.pointerId) {
+  pushContainers.forEach(({ wrap, pad }) => {
+    wrap.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      updatePushFromPointer(e.clientX, e.clientY);
-    }
+      stagePtr.active = false; stagePtr.pointerId = null; stagePtr.tapRun = false;
+      wrap.classList.add('thumb-active');
+      if (wrap.setPointerCapture) { try { wrap.setPointerCapture(e.pointerId); } catch (_) {} }
+      const directBtn = e.target instanceof HTMLElement ? e.target.closest('.push-btn') : null;
+      if (directBtn && directBtn.dataset.dir) {
+        const entry = { up: false, down: false, left: false, right: false, wrap };
+        entry[directBtn.dataset.dir] = true;
+        activePushPointers.set(e.pointerId, entry);
+      } else {
+        activePushPointers.set(e.pointerId, dirFromPadPoint(pad, e.clientX, e.clientY));
+      }
+      pushState.pointerId = e.pointerId;
+      recomputePushKeys();
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!activePushPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      activePushPointers.set(e.pointerId, dirFromPadPoint(pad, e.clientX, e.clientY));
+      recomputePushKeys();
+    });
+    const endPush = (e) => {
+      if (e && e.pointerId !== undefined) {
+        activePushPointers.delete(e.pointerId);
+        const stillOwned = Array.from(activePushPointers.values()).some(v => v.wrap === wrap);
+        if (!stillOwned) wrap.classList.remove('thumb-active');
+        recomputePushKeys();
+      } else {
+        resetPushPad();
+      }
+    };
+    wrap.addEventListener('pointerup', endPush);
+    wrap.addEventListener('pointercancel', endPush);
+    wrap.addEventListener('lostpointercapture', () => {
+      for (const [pid, entry] of Array.from(activePushPointers.entries())) {
+        if (entry.wrap === wrap) activePushPointers.delete(pid);
+      }
+      wrap.classList.remove('thumb-active');
+      recomputePushKeys();
+    });
+    wrap.addEventListener('contextmenu', (e) => e.preventDefault());
   });
-  const endPush = (e) => {
-    if (pushState.active && (!e || e.pointerId === pushState.pointerId)) resetPushPad();
-  };
-  deckLeft.addEventListener('pointerup', endPush);
-  deckLeft.addEventListener('pointercancel', endPush);
-  deckLeft.addEventListener('lostpointercapture', resetPushPad);
-  deckLeft.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Dual-Thumb Boost Push Buttons (Left & Right identical POUNCE / SPEED pads)
   const activeActionPointers = new Map();
