@@ -62,6 +62,23 @@
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
   }
+  :where(button, [role="button"], [tabindex="0"], a[href]):focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+  .ui-ico {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: -0.125em;
+  }
+  .speed-btn, .diff-btn, .smini, .play-btn, .qbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
 
   /* ---------- Top Marquee Header (Compact Single Row < 10% Viewport Height) ---------- */
   .marquee {
@@ -580,10 +597,10 @@
   .hud-metric { display: flex; flex-direction: column; line-height: 1.05; }
   .hud-metric.center { align-items: center; }
   .hud-lbl {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.9px;
-    color: #dfc9a6;
+    letter-spacing: 0.7px;
+    color: #e6d5b8;
     text-transform: uppercase;
   }
   .hud-val {
@@ -702,7 +719,7 @@
   .ability-name { font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 1.2px; color: #d9c9b2; }
   .ability-hud.ready[data-mode="jerry"] .ability-name { color: var(--sky); }
   .ability-hud.ready[data-mode="tom"]   .ability-name { color: var(--gold); }
-  .ability-key { font-size: 10px; font-weight: 700; color: #baa895; }
+  .ability-key { font-size: 11px; font-weight: 700; color: #cbb89d; }
   .ability-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 4px; }
   .ability-fill {
     height: 100%; width: 100%;
@@ -836,6 +853,9 @@
     touch-action: none;
     cursor: pointer;
     overflow: hidden;
+    font: inherit;
+    color: inherit;
+    appearance: none;
     transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
   }
   .deck-left.thumb-active {
@@ -849,14 +869,15 @@
     box-shadow: inset 0 0 18px rgba(255, 200, 60, 0.18);
   }
   .thumb-hint {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    color: rgba(242, 224, 196, 0.72);
+    letter-spacing: 0.3px;
+    color: rgba(242, 224, 196, 0.85);
     pointer-events: none;
-    line-height: 1;
-    white-space: nowrap;
+    line-height: 1.15;
+    text-align: center;
+    max-width: 100%;
+    white-space: normal;
   }
 
   /* Left Thumb Control: 360° Floating-Origin Analog Thumbstick */
@@ -951,6 +972,9 @@
   .mobile-action-btn .act-icon {
     font-size: 24px;
     line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
     z-index: 2;
   }
@@ -1022,7 +1046,7 @@
     .mobile-action-btn { width: 80px; height: 80px; }
     .mobile-action-btn .act-icon { font-size: 20px; }
     .mobile-action-btn .act-lbl { font-size: 15px; }
-    .thumb-hint { font-size: 9px; letter-spacing: 0.5px; }
+    .thumb-hint { font-size: 11px; letter-spacing: 0.3px; }
   }
 
   /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Thumb Zones, ZERO stage overlap!) */
@@ -1280,7 +1304,7 @@
   }
   .char-card .cbest {
     margin-top: 3px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--gold);
     background: rgba(0, 0, 0, 0.34);
@@ -1357,7 +1381,7 @@
     border-radius: 12px;
     padding: 8px 4px;
   }
-  .stat-tile .slbl { font-size: 10px; font-weight: 700; color: #d8c0a0; letter-spacing: 0.7px; }
+  .stat-tile .slbl { font-size: 12px; font-weight: 700; color: #dfd0b8; letter-spacing: 0.5px; }
   .stat-tile .sval { font-family: 'Bangers', cursive; font-size: clamp(1.35rem, 1rem + 1.4vw, 1.8rem); color: var(--gold); letter-spacing: 1px; }
   .record-badge {
     display: none;
@@ -1396,23 +1420,60 @@
   }
   .sound-meta { min-width: 0; flex: 1 1 auto; }
   .sound-name { font-size: 13px; font-weight: 700; color: var(--cream); }
-  .sound-src  { font-size: 11px; color: #ccb697; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sound-src  { font-size: 12px; color: #d6c3a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sound-src.custom { color: #7ef29d; }
   .sound-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .smini {
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--cream);
     background: rgba(255, 246, 224, 0.12);
     border: 1.5px solid rgba(255, 212, 71, 0.38);
     border-radius: 8px;
-    padding: 4px 9px;
+    padding: 4px 10px;
     cursor: pointer;
     white-space: nowrap;
   }
   .smini:hover { border-color: var(--gold); background: rgba(255, 212, 71, 0.2); }
   .smini.del { border-color: rgba(255, 107, 107, 0.45); color: #ff9c9c; }
+  .play-btn.danger-confirm {
+    background: linear-gradient(180deg, #b8293d 0%, #831726 100%);
+    color: #fff8eb;
+    border-color: #ff9c9c;
+  }
+  .studio-status {
+    min-height: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #7ef29d;
+  }
+
+  /* Respect user motion sensitivity preferences across ambient & feedback effects */
+  @media (prefers-reduced-motion: reduce) {
+    .hole-glow.on,
+    .hud-val.warn,
+    .objective-chip,
+    .record-badge,
+    .golden,
+    .peel svg {
+      animation: none !important;
+    }
+    .iris-wipe,
+    .levelup.show,
+    .overlay,
+    .char-card,
+    .char-card .pic,
+    .joy-zone,
+    .joy-knob,
+    .play-btn,
+    .qbtn,
+    .speedlines,
+    .danger {
+      transition: none !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 
   .footer-hint {
     width: 100%;
@@ -1443,18 +1504,36 @@
 </style>
 </head>
 <body>
-  <header class="marquee">
+  <header class="marquee" id="topHeader">
     <div class="brand">
       <h1>TOM <span>&amp;</span> JERRY</h1>
       <span class="tagline">Classic Hanna-Barbera Parlor Chase</span>
     </div>
     <div class="quick-bar">
-      <button class="qbtn" id="btnPause" aria-label="Pause and Settings" title="Pause &amp; Settings (P)"><span aria-hidden="true">❚❚</span><span class="qtxt">Pause</span></button>
-      <button class="qbtn" id="btnSide" aria-label="Switch Character" title="Switch Character"><span aria-hidden="true">↺</span><span class="qtxt">Switch</span></button>
-      <button class="qbtn active" id="btnSfx" aria-label="Toggle Sound Effects" title="Toggle Sound Effects (M)"><span aria-hidden="true">🔊</span><span class="qtxt">SFX</span></button>
-      <button class="qbtn active desktop-only-btn" id="btnMusic" aria-label="Toggle Chase Music" title="Toggle Chase Music"><span aria-hidden="true">🎵</span><span class="qtxt">Music</span></button>
-      <button class="qbtn desktop-only-btn" id="btnSounds" aria-label="Sound Studio" title="Cartoon Sound Studio &amp; Custom MP3 Clips"><span aria-hidden="true">🎙️</span><span class="qtxt">Sounds</span></button>
-      <button class="qbtn desktop-only-btn" id="btnDeck" aria-label="Toggle Touch Controls" title="Toggle Touch Controls"><span aria-hidden="true">🕹️</span><span class="qtxt">Pad</span></button>
+      <button class="qbtn" id="btnPause" type="button" aria-label="Pause and settings" title="Pause &amp; Settings (P)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <span class="qtxt">Pause</span>
+      </button>
+      <button class="qbtn" id="btnSide" type="button" aria-label="Switch character" title="Switch Character">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="qtxt">Switch</span>
+      </button>
+      <button class="qbtn active" id="btnSfx" type="button" aria-pressed="true" aria-label="Toggle sound effects" title="Toggle Sound Effects (M)">
+        <span class="ico-slot" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span>
+        <span class="qtxt">SFX</span>
+      </button>
+      <button class="qbtn active desktop-only-btn" id="btnMusic" type="button" aria-pressed="true" aria-label="Toggle chase music" title="Toggle Chase Music">
+        <span class="ico-slot" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+        <span class="qtxt">Music</span>
+      </button>
+      <button class="qbtn desktop-only-btn" id="btnSounds" type="button" aria-label="Sound studio" title="Cartoon Sound Studio &amp; Custom MP3 Clips">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span class="qtxt">Sounds</span>
+      </button>
+      <button class="qbtn desktop-only-btn" id="btnDeck" type="button" aria-pressed="false" aria-label="Toggle touch controls" title="Toggle Touch Controls">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+        <span class="qtxt">Pad</span>
+      </button>
     </div>
   </header>
 
@@ -1691,7 +1770,7 @@
             <div class="hud-pill">
               <div class="hud-metric center">
                 <span class="hud-lbl">Lives</span>
-                <span class="hud-val hearts" id="hudLives">♥♥♥</span>
+                <span class="hud-val hearts" id="hudLives" aria-label="3 of 3 lives"></span>
               </div>
             </div>
           </div>
@@ -1718,7 +1797,7 @@
     </div>
   </main>
 
-  <!-- ===== ERGONOMIC TWO-THUMB MOBILE CONTROLS (Full Left-Thumb Move Pad + Full Right-Thumb ⚡ Pad) ===== -->
+  <!-- ===== ERGONOMIC TWO-THUMB MOBILE CONTROLS (Full Left-Thumb Move Pad + Full Right-Thumb Boost Pad) ===== -->
   <section class="mobile-deck" id="mobileDeck" data-nav="stick" aria-label="Two-Thumb Game Controls">
     <div class="deck-left" id="deckLeft" role="application" aria-label="Left Thumb Move Pad">
       <div class="joy-zone" id="joyZone">
@@ -1735,113 +1814,137 @@
         <button class="right" data-dir="right" aria-label="Right" tabindex="-1">▶</button>
         <button class="down" data-dir="down" aria-label="Down" tabindex="-1">▼</button>
       </div>
-      <span class="thumb-hint" aria-hidden="true">LEFT THUMB · MOVE</span>
+      <span class="thumb-hint" aria-hidden="true">Left: Move</span>
     </div>
 
-    <div class="deck-right" id="deckRight" role="button" tabindex="0" aria-label="Right Thumb Speed Boost">
-      <button class="mobile-action-btn" id="mobileActionBtn" data-mode="jerry" tabindex="-1" aria-hidden="true">
+    <button type="button" class="deck-right" id="deckRight" aria-label="Right thumb speed boost">
+      <div class="mobile-action-btn" id="mobileActionBtn" data-mode="jerry" aria-hidden="true">
         <div class="act-cd-mask" id="actCdMask" aria-hidden="true"></div>
-        <span class="act-icon" aria-hidden="true">⚡</span>
+        <span class="act-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
         <span class="act-lbl" id="mobileActionLbl">SPEED</span>
-      </button>
-      <span class="thumb-hint" id="rightThumbHint" aria-hidden="true">RIGHT THUMB · TAP / HOLD</span>
-    </div>
+      </div>
+      <span class="thumb-hint" id="rightThumbHint" aria-hidden="true">Right: Tap / Hold</span>
+    </button>
   </section>
   </div>
 
-  <footer class="footer-hint">
-    <span><strong>Tip:</strong> Bait Tom into walls or banana peels for <strong>+25 SLAPSTICK</strong> &amp; dizzy stars!</span>
+  <footer class="footer-hint" id="footerHint">
+    <span><strong>Tip:</strong> Bait Tom into walls or banana peels for <strong>+25 Slapstick</strong> &amp; dizzy stars.</span>
     <span>·</span>
     <span><strong>Golden Cheese</strong> = +30 pts + instant Dash/Pounce refill</span>
   </footer>
 
   <!-- ===== MGM Title Card / Side Selection Overlay (Full-Viewport Responsive) ===== -->
-  <div class="overlay show" id="ovReady">
+  <div class="overlay show" id="ovReady" role="dialog" aria-modal="true" aria-labelledby="ovReadyTitle">
     <div class="mgm-card">
-      <div class="mgm-ribbon">★ Classic Parlor Chase Cartoon ★</div>
-      <div class="mgm-title">TOM <span>&amp;</span> JERRY</div>
+      <div class="mgm-ribbon">Classic parlor chase cartoon</div>
+      <div class="mgm-title" id="ovReadyTitle">TOM <span>&amp;</span> JERRY</div>
 
       <div class="pill-group-row">
-        <div class="diff-row" role="group" aria-label="Player Speed">
-          <button class="speed-btn" data-speed="normal">Normal</button>
-          <button class="speed-btn active" data-speed="fast">⚡ Fast</button>
-          <button class="speed-btn" data-speed="turbo">🔥 Turbo</button>
+        <div class="diff-row" role="group" aria-label="Player speed">
+          <button type="button" class="speed-btn" data-speed="normal" aria-pressed="false">Normal</button>
+          <button type="button" class="speed-btn active" data-speed="fast" aria-pressed="true">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Fast
+          </button>
+          <button type="button" class="speed-btn" data-speed="turbo" aria-pressed="false">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><path d="M18 14l-3 6"/></svg>
+            Turbo
+          </button>
         </div>
         <div class="diff-row" role="group" aria-label="Difficulty">
-          <button class="diff-btn" data-diff="chill">Chill</button>
-          <button class="diff-btn active" data-diff="classic">Classic</button>
-          <button class="diff-btn" data-diff="chaos">Chaos (1.5×)</button>
+          <button type="button" class="diff-btn" data-diff="chill" aria-pressed="false">Chill</button>
+          <button type="button" class="diff-btn active" data-diff="classic" aria-pressed="true">Classic</button>
+          <button type="button" class="diff-btn" data-diff="chaos" aria-pressed="false">Chaos (1.5×)</button>
         </div>
       </div>
 
       <div class="char-select">
-        <button class="char-card jerry" id="pickJerry">
+        <button type="button" class="char-card jerry" id="pickJerry">
           <div class="pic portrait-wrap" id="cardJerryPic"></div>
-          <div class="cname">PLAY AS JERRY</div>
-          <div class="crole">Snatch all cheese, trip Tom on peels &amp; dash home!</div>
+          <div class="cname">Play as Jerry</div>
+          <div class="crole">Snatch all cheese, trip Tom on peels &amp; dash home.</div>
           <div class="cbest" id="bestJerryTag">BEST: 0</div>
         </button>
-        <button class="char-card tom" id="pickTom">
+        <button type="button" class="char-card tom" id="pickTom">
           <div class="pic portrait-wrap" id="cardTomPic"></div>
-          <div class="cname">PLAY AS TOM</div>
-          <div class="crole">Time your pounce, dodge peels &amp; catch Jerry!</div>
+          <div class="cname">Play as Tom</div>
+          <div class="crole">Time your pounce, dodge peels &amp; catch Jerry.</div>
           <div class="cbest" id="bestTomTag">BEST: 0</div>
         </button>
       </div>
 
       <div class="keys-strip">
-        <span class="kitem">Left Thumb / <span class="kbd">WASD</span> / <span class="kbd">Arrows</span>: Move</span>
-        <span class="kitem">Right Thumb / <span class="kbd">Space</span>: Tap or Hold ⚡ Speed / Pounce</span>
+        <span class="kitem">Left thumb / <span class="kbd">WASD</span> / <span class="kbd">Arrows</span>: Move</span>
+        <span class="kitem">Right thumb / <span class="kbd">Space</span>: Tap or hold boost</span>
       </div>
     </div>
   </div>
 
   <!-- ===== Pause & Quick Settings Overlay ===== -->
-  <div class="overlay" id="ovPaused">
+  <div class="overlay" id="ovPaused" role="dialog" aria-modal="true" aria-labelledby="ovPausedTitle">
     <div class="mgm-card compact">
-      <div class="mgm-ribbon">Settings &amp; Pause</div>
-      <div class="mgm-title">PAUSED</div>
+      <div class="mgm-ribbon">Settings &amp; pause</div>
+      <div class="mgm-title" id="ovPausedTitle">PAUSED</div>
 
       <div class="settings-stack">
         <div class="setting-line">
-          <span class="setting-lbl">Run Speed</span>
-          <div class="diff-row" role="group" aria-label="Run Speed">
-            <button class="speed-btn" data-speed="normal">Normal</button>
-            <button class="speed-btn active" data-speed="fast">⚡ Fast</button>
-            <button class="speed-btn" data-speed="turbo">🔥 Turbo</button>
+          <span class="setting-lbl">Run speed</span>
+          <div class="diff-row" role="group" aria-label="Run speed">
+            <button type="button" class="speed-btn" data-speed="normal" aria-pressed="false">Normal</button>
+            <button type="button" class="speed-btn active" data-speed="fast" aria-pressed="true">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Fast
+            </button>
+            <button type="button" class="speed-btn" data-speed="turbo" aria-pressed="false">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><path d="M18 14l-3 6"/></svg>
+              Turbo
+            </button>
           </div>
         </div>
         <div class="setting-line">
-          <span class="setting-lbl">Touch Pad</span>
-          <div class="diff-row" role="group" aria-label="Touch Control Style">
-            <button class="speed-btn nav-mode-btn active" data-nav-pick="stick">🕹️ Stick</button>
-            <button class="speed-btn nav-mode-btn" data-nav-pick="dpad">✚ D-Pad</button>
+          <span class="setting-lbl">Touch pad</span>
+          <div class="diff-row" role="group" aria-label="Touch control style">
+            <button type="button" class="speed-btn nav-mode-btn active" data-nav-pick="stick" aria-pressed="true">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              Stick
+            </button>
+            <button type="button" class="speed-btn nav-mode-btn" data-nav-pick="dpad" aria-pressed="false">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+              D-Pad
+            </button>
           </div>
         </div>
         <div class="setting-line">
           <span class="setting-lbl">Audio</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="smini" id="pauseMusicBtn">🎵 Music: ON</button>
-            <button class="smini" id="pauseSoundsBtn">🎙️ Custom Clips</button>
+            <button type="button" class="smini" id="pauseMusicBtn" aria-pressed="true">Music: On</button>
+            <button type="button" class="smini" id="pauseSoundsBtn">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              Custom clips
+            </button>
           </div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="play-btn" id="btnResume">▶ RESUME</button>
-        <button class="play-btn secondary" id="btnRestartPause">↻ RESTART</button>
-        <button class="play-btn secondary" id="btnMenuPause">SWITCH</button>
+        <button type="button" class="play-btn" id="btnResume">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          Resume
+        </button>
+        <button type="button" class="play-btn secondary" id="btnRestartPause">Restart</button>
+        <button type="button" class="play-btn secondary" id="btnMenuPause">Switch side</button>
       </div>
     </div>
   </div>
 
   <!-- ===== Game Over Overlay ===== -->
-  <div class="overlay" id="ovOver">
+  <div class="overlay" id="ovOver" role="dialog" aria-modal="true" aria-labelledby="ovOverTitle">
     <div class="mgm-card compact">
-      <div class="mgm-ribbon">That's All, Folks!</div>
-      <div class="mgm-title over">GAME OVER</div>
+      <div class="mgm-ribbon">That's all, folks!</div>
+      <div class="mgm-title over" id="ovOverTitle">GAME OVER</div>
       <p id="overMsg" style="font-size:15px; font-weight:600; color:#f2e2c8;">Tom caught you too many times!</p>
-      <span class="record-badge" id="recordBadge">★ NEW HIGH SCORE! ★</span>
+      <span class="record-badge" id="recordBadge">New high score!</span>
       <div class="stats-grid">
         <div class="stat-tile"><div class="slbl">SCORE</div><div class="sval" id="stScore">0</div></div>
         <div class="stat-tile"><div class="slbl">BEST</div><div class="sval" id="stBest">0</div></div>
@@ -1849,25 +1952,26 @@
         <div class="stat-tile"><div class="slbl" id="stExtraLbl">STREAK</div><div class="sval" id="stExtra">0</div></div>
       </div>
       <div class="btn-row">
-        <button class="play-btn" id="btnAgain">↻ PLAY AGAIN</button>
-        <button class="play-btn secondary" id="btnSwitchOver">SWITCH SIDE</button>
+        <button type="button" class="play-btn" id="btnAgain">Play again</button>
+        <button type="button" class="play-btn secondary" id="btnSwitchOver">Switch side</button>
       </div>
     </div>
   </div>
 
   <!-- ===== Cartoon Sound Studio & Custom Audio Loader Overlay ===== -->
-  <div class="overlay" id="ovSounds">
+  <div class="overlay" id="ovSounds" role="dialog" aria-modal="true" aria-labelledby="ovSoundsTitle">
     <div class="mgm-card compact" style="max-width:520px;">
-      <div class="mgm-ribbon">★ Hanna-Barbera Foley &amp; Custom Clips ★</div>
-      <div class="mgm-title" style="font-size:clamp(1.7rem, 1.2rem + 2.5vw, 2.5rem);">SOUND STUDIO</div>
-      <p style="font-size:12.5px; color:#e6d3b6; line-height:1.35;">
-        Built-in vintage cartoon foley (Tom Yowl, Bongo Zip, Mouse Squeak, Slip &amp; Pizzicato Score). Want your own real <code>.mp3</code>/<code>.wav</code> clips? Upload them to any slot below!
+      <div class="mgm-ribbon">Hanna-Barbera foley &amp; custom clips</div>
+      <div class="mgm-title" id="ovSoundsTitle" style="font-size:clamp(1.7rem, 1.2rem + 2.5vw, 2.5rem);">SOUND STUDIO</div>
+      <p style="font-size:13px; color:#e6d3b6; line-height:1.4;">
+        Built-in cartoon foley plays automatically. Upload optional <code>.mp3</code> or <code>.wav</code> clips to replace any slot below.
       </p>
+      <div class="studio-status" id="studioStatus" role="status" aria-live="polite"></div>
       <div class="sound-list" id="soundList"></div>
       <input type="file" id="soundFileInput" accept="audio/*" style="display:none;" />
-      <div class="btn-row">
-        <button class="play-btn" id="btnSoundsClose">✓ DONE</button>
-        <button class="play-btn secondary" id="btnSoundsReset" style="font-size:18px; padding:8px 18px;">↺ RESET ALL</button>
+      <div class="btn-row" style="margin-top:4px; gap:16px;">
+        <button type="button" class="play-btn" id="btnSoundsClose">Done</button>
+        <button type="button" class="play-btn secondary" id="btnSoundsReset" style="font-size:18px; padding:8px 18px;">Reset all</button>
       </div>
     </div>
   </div>
@@ -2736,9 +2840,33 @@
   const mobileActionBtn = $('mobileActionBtn'), mobileActionLbl = $('mobileActionLbl'), actCdMask = $('actCdMask');
   const levelupEl = $('levelupEl'), lvMain = $('lvMain'), lvSub = $('lvSub');
   const ovReady = $('ovReady'), ovPaused = $('ovPaused'), ovOver = $('ovOver'), ovSounds = $('ovSounds');
-  const soundListEl = $('soundList'), soundFileInput = $('soundFileInput');
+  const soundListEl = $('soundList'), soundFileInput = $('soundFileInput'), studioStatusEl = $('studioStatus');
+  const topHeaderEl = $('topHeader'), playWorkspaceEl = $('playWorkspace'), footerHintEl = $('footerHint');
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const isReducedMotion = () => !!(reducedMotionQuery && reducedMotionQuery.matches);
+  const ICON_SVG = {
+    sfxOn: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+    sfxOff: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+    musicOn: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    musicOff: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+    play: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    upload: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    close: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  };
   let pendingSoundKey = null;
-  let resumeAfterSounds = false;
+  let returnToPauseAfterSounds = false;
+  let lastModalOpener = null;
+  let resetConfirmTimer = null;
+
+  function clearResetConfirm() {
+    if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
+    const btn = $('btnSoundsReset');
+    if (btn) {
+      btn.dataset.confirm = '0';
+      btn.classList.remove('danger-confirm');
+      btn.textContent = 'Reset all';
+    }
+  }
 
   function renderSoundStudio() {
     if (!soundListEl) return;
@@ -2751,9 +2879,9 @@
             <div class="sound-src${custom ? ' custom' : ''}">${custom ? 'Custom: ' + custom.name : 'Built-in: ' + slot.desc}</div>
           </div>
           <div class="sound-acts">
-            <button class="smini" data-preview="${slot.key}" title="Preview sound">▶ Test</button>
-            <button class="smini" data-upload="${slot.key}" title="Upload local MP3/WAV">📁 Upload</button>
-            ${custom ? `<button class="smini del" data-clear="${slot.key}" title="Reset to built-in">✕</button>` : ''}
+            <button type="button" class="smini" data-preview="${slot.key}" title="Preview sound">${ICON_SVG.play} Test</button>
+            <button type="button" class="smini" data-upload="${slot.key}" title="Upload local MP3 or WAV">${ICON_SVG.upload} Upload</button>
+            ${custom ? `<button type="button" class="smini del" data-clear="${slot.key}" aria-label="Reset ${slot.label} to built-in" title="Reset to built-in">${ICON_SVG.close}</button>` : ''}
           </div>
         </div>`;
     }).join('');
@@ -2786,26 +2914,74 @@
 
   soundFileInput.addEventListener('change', () => {
     const f = soundFileInput.files && soundFileInput.files[0];
-    if (f && pendingSoundKey) audio.setCustomClip(pendingSoundKey, f);
+    if (f && pendingSoundKey) {
+      audio.setCustomClip(pendingSoundKey, f);
+      if (studioStatusEl) studioStatusEl.textContent = 'Loaded custom clip: ' + f.name;
+    }
     pendingSoundKey = null;
   });
 
-  function openSoundStudio() {
-    resumeAfterSounds = (game.state === 'playing');
-    if (resumeAfterSounds) {
+  function setBackgroundInert(isOpen) {
+    [topHeaderEl, playWorkspaceEl, footerHintEl].forEach(el => {
+      if (!el) return;
+      if (isOpen) {
+        el.setAttribute('inert', '');
+        el.setAttribute('aria-hidden', 'true');
+      } else {
+        el.removeAttribute('inert');
+        el.removeAttribute('aria-hidden');
+      }
+    });
+  }
+
+  function getActiveOverlay() {
+    if (ovSounds.classList.contains('show')) return ovSounds;
+    if (ovOver.classList.contains('show')) return ovOver;
+    if (ovPaused.classList.contains('show')) return ovPaused;
+    if (ovReady.classList.contains('show')) return ovReady;
+    return null;
+  }
+
+  function syncOverlayA11y() {
+    const overlays = [ovReady, ovPaused, ovOver, ovSounds];
+    const active = getActiveOverlay();
+    overlays.forEach(ov => {
+      if (!ov) return;
+      const shown = ov === active;
+      ov.setAttribute('aria-hidden', shown ? 'false' : 'true');
+      if (shown) ov.removeAttribute('inert');
+      else ov.setAttribute('inert', '');
+    });
+    setBackgroundInert(!!active);
+  }
+
+  function openSoundStudio(fromPause = false) {
+    lastModalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    returnToPauseAfterSounds = !!fromPause;
+    if (game.state === 'playing') {
       game.state = 'paused';
       audio.stopMusic();
     }
+    if (studioStatusEl) studioStatusEl.textContent = '';
+    clearResetConfirm();
     renderSoundStudio();
     ovSounds.classList.add('show');
+    syncOverlayA11y();
+    setTimeout(() => { const el = $('btnSoundsClose'); if (el) el.focus(); }, 20);
   }
   function closeSoundStudio() {
+    clearResetConfirm();
     ovSounds.classList.remove('show');
-    if (resumeAfterSounds) {
-      resumeAfterSounds = false;
-      game.state = 'playing';
-      audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
+    if (returnToPauseAfterSounds) {
+      returnToPauseAfterSounds = false;
+      showOverlay('paused');
+      return;
     }
+    syncOverlayA11y();
+    if (lastModalOpener && document.body.contains(lastModalOpener) && !getActiveOverlay()) {
+      try { lastModalOpener.focus(); } catch (_) {}
+    }
+    lastModalOpener = null;
   }
   const irisWipe = $('irisWipe');
 
@@ -2910,11 +3086,16 @@
   }
 
   function triggerShake(dur = 0.32, mag = 6) {
+    if (isReducedMotion()) return;
     game.shakeT = Math.max(game.shakeT, dur);
     game.shakeMag = Math.max(game.shakeMag, mag);
   }
 
   function triggerIris(onMid) {
+    if (isReducedMotion()) {
+      if (onMid) onMid();
+      return;
+    }
     irisWipe.classList.remove('closing', 'opening');
     void irisWipe.offsetWidth;
     irisWipe.classList.add('closing');
@@ -2969,7 +3150,14 @@
     game.lastScore = game.score;
     hudBest.textContent = Math.max(game.score, getHigh(game.mode));
     hudLevelLbl.textContent = 'Level ' + game.level + (game.diff !== 'classic' ? ' · ' + DIFFS[game.diff].label : '');
-    hudLives.textContent = '♥'.repeat(Math.max(0, game.lives)) + '♡'.repeat(Math.max(0, 3 - game.lives));
+    const lvN = Math.max(0, Math.min(3, game.lives));
+    hudLives.setAttribute('aria-label', lvN + ' of 3 lives');
+    let heartsHtml = '';
+    for (let i = 0; i < 3; i++) {
+      const filled = i < lvN;
+      heartsHtml += `<svg class="ui-ico" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="opacity:${filled ? 1 : 0.35}" aria-hidden="true"><path d="M12 21s-6.7-4.4-9.2-8.2C1.2 10.2 2 6.8 4.8 5.4c2-.9 4.3-.3 5.7 1.3L12 8.4l1.5-1.7c1.4-1.6 3.7-2.2 5.7-1.3 2.8 1.4 3.6 4.8 2 7.4C18.7 16.6 12 21 12 21z"/></svg>`;
+    }
+    hudLives.innerHTML = heartsHtml;
 
     if (game.streak >= 2 && game.mode === 'jerry') {
       hudStreak.textContent = 'x' + Math.min(MAX_STREAK_MULT, game.streak) + ' STREAK!';
@@ -3085,6 +3273,11 @@
     ovReady.classList.toggle('show', which === 'ready');
     ovPaused.classList.toggle('show', which === 'paused');
     ovOver.classList.toggle('show', which === 'gameover');
+    syncOverlayA11y();
+    const focusMap = { ready: 'pickJerry', paused: 'btnResume', gameover: 'btnAgain' };
+    if (focusMap[which]) {
+      setTimeout(() => { const el = $(focusMap[which]); if (el) el.focus(); }, 20);
+    }
   }
 
   function startGame(side, skipIris = false) {
@@ -3113,7 +3306,9 @@
   }
 
   function togglePause() {
+    if (ovSounds.classList.contains('show')) { closeSoundStudio(); return; }
     if (game.state === 'playing') {
+      lastModalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       game.state = 'paused';
       ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
       resetJoystick(); clearDpad(); resetActionPad();
@@ -3122,6 +3317,10 @@
     } else if (game.state === 'paused') {
       game.state = 'playing';
       showOverlay('none');
+      if (lastModalOpener && document.body.contains(lastModalOpener)) {
+        try { lastModalOpener.focus(); } catch (_) {}
+      }
+      lastModalOpener = null;
       audio.startMusic(() => game.cheeseLeft === 0 || (game.mode === 'tom' && game.timer <= 10));
     }
   }
@@ -3656,7 +3855,7 @@
     // Danger vignette & speedlines
     const dangerInt = (isJerryMode && game.state === 'playing' && t.stunned <= 0) ? clamp((135 - dTJ) / 135, 0, 1) : 0;
     dangerEl.style.opacity = (dangerInt * 0.85).toFixed(2);
-    speedlines.classList.toggle('on', (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
+    speedlines.classList.toggle('on', !isReducedMotion() && (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
 
     // Pointer / Tap-to-Run waypoint marker
     if ((ptr.active || ptr.tapRun) && game.state === 'playing') {
@@ -3889,7 +4088,11 @@
   function setNavMode(nextMode) {
     mobileDeck.dataset.nav = nextMode;
     try { localStorage.setItem('tjNav', nextMode); } catch (_) {}
-    document.querySelectorAll('.nav-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.navPick === nextMode));
+    document.querySelectorAll('.nav-mode-btn').forEach(b => {
+      const active = b.dataset.navPick === nextMode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     resetJoystick();
     clearDpad();
   }
@@ -3927,26 +4130,47 @@
     if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); tryBurst(); }
   });
 
-  // ---- Keyboard ----
+  // ---- Keyboard + Modal Focus Trap ----
   window.addEventListener('keydown', (e) => {
+    const activeOv = getActiveOverlay();
+    if (e.code === 'Tab' && activeOv) {
+      const focusables = Array.from(activeOv.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"]), a[href], input:not([disabled])'))
+        .filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+      if (focusables.length > 0) {
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !activeOv.contains(document.activeElement))) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !activeOv.contains(document.activeElement))) {
+          e.preventDefault(); first.focus();
+        }
+      }
+      return;
+    }
+
     switch (e.code) {
       case 'ArrowUp': case 'KeyW': keys.up = true; e.preventDefault(); break;
       case 'ArrowDown': case 'KeyS': keys.down = true; e.preventDefault(); break;
       case 'ArrowLeft': case 'KeyA': keys.left = true; e.preventDefault(); break;
       case 'ArrowRight': case 'KeyD': keys.right = true; e.preventDefault(); break;
       case 'Space': case 'ShiftLeft': case 'ShiftRight':
-        if (!e.repeat) tryBurst();
-        e.preventDefault();
+        if (!activeOv && !e.repeat) tryBurst();
+        if (!activeOv) e.preventDefault();
         break;
-      case 'KeyP': case 'Escape':
-        if (game.state === 'playing' || game.state === 'paused') togglePause();
+      case 'Escape':
+        if (ovSounds.classList.contains('show')) { e.preventDefault(); closeSoundStudio(); }
+        else if (game.state === 'playing' || game.state === 'paused') { e.preventDefault(); togglePause(); }
+        break;
+      case 'KeyP':
+        if (!ovSounds.classList.contains('show') && (game.state === 'playing' || game.state === 'paused')) togglePause();
         break;
       case 'KeyM': $('btnSfx').click(); break;
       case 'KeyR':
-        if (game.state === 'playing' || game.state === 'paused' || game.state === 'gameover') startGame(game.mode, true);
+        if (!ovSounds.classList.contains('show') && (game.state === 'playing' || game.state === 'paused' || game.state === 'gameover')) startGame(game.mode, true);
         break;
       case 'Enter':
-        if (game.state === 'ready' || game.state === 'gameover') startGame(game.mode);
+        if ((game.state === 'ready' || game.state === 'gameover') && !(e.target instanceof HTMLElement && e.target.closest('button, [role="button"]'))) {
+          startGame(game.mode);
+        }
         break;
     }
   });
@@ -4011,7 +4235,11 @@
     if (!SPEED_PRESETS[spKey]) spKey = 'fast';
     game.speedPreset = spKey;
     try { localStorage.setItem('tjSpeed', spKey); } catch (_) {}
-    document.querySelectorAll('.speed-btn[data-speed]').forEach(b => b.classList.toggle('active', b.dataset.speed === spKey));
+    document.querySelectorAll('.speed-btn[data-speed]').forEach(b => {
+      const active = b.dataset.speed === spKey;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     const cfg = levelConfig(game.level, game.mode, game.diff, game.speedPreset);
     if (game.mode === 'tom') {
       game.aiCollect = cfg.aiCollect;
@@ -4028,8 +4256,12 @@
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       game.diff = btn.dataset.diff;
     });
   });
@@ -4037,16 +4269,21 @@
   function syncMusicBtns() {
     const btn = $('btnMusic');
     btn.classList.toggle('active', audio.musicOn);
-    btn.querySelector('span').textContent = audio.musicOn ? '🎵' : '🔕';
+    btn.setAttribute('aria-pressed', audio.musicOn ? 'true' : 'false');
+    const slot = btn.querySelector('.ico-slot');
+    if (slot) slot.innerHTML = audio.musicOn ? ICON_SVG.musicOn : ICON_SVG.musicOff;
     const pBtn = $('pauseMusicBtn');
-    if (pBtn) pBtn.textContent = audio.musicOn ? '🎵 Music: ON' : '🔕 Music: OFF';
+    if (pBtn) {
+      pBtn.innerHTML = (audio.musicOn ? ICON_SVG.musicOn : ICON_SVG.musicOff) + ' Music: ' + (audio.musicOn ? 'On' : 'Off');
+      pBtn.setAttribute('aria-pressed', audio.musicOn ? 'true' : 'false');
+    }
   }
+  syncMusicBtns();
   if ($('pauseMusicBtn')) $('pauseMusicBtn').addEventListener('click', () => $('btnMusic').click());
   if ($('pauseSoundsBtn')) {
     $('pauseSoundsBtn').addEventListener('click', () => {
       showOverlay('none');
-      openSoundStudio();
-      resumeAfterSounds = true;
+      openSoundStudio(true);
     });
   }
 
@@ -4064,7 +4301,9 @@
     audio.sfxOn = !audio.sfxOn;
     const btn = $('btnSfx');
     btn.classList.toggle('active', audio.sfxOn);
-    btn.querySelector('span').textContent = audio.sfxOn ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', audio.sfxOn ? 'true' : 'false');
+    const slot = btn.querySelector('.ico-slot');
+    if (slot) slot.innerHTML = audio.sfxOn ? ICON_SVG.sfxOn : ICON_SVG.sfxOff;
   });
   $('btnMusic').addEventListener('click', () => {
     audio.musicOn = !audio.musicOn;
@@ -4082,22 +4321,38 @@
       document.body.classList.remove('deck-on');
       document.body.classList.add('deck-off');
       $('btnDeck').classList.remove('active');
+      $('btnDeck').setAttribute('aria-pressed', 'false');
     } else {
       document.body.classList.remove('deck-off');
       document.body.classList.add('deck-on');
       $('btnDeck').classList.add('active');
+      $('btnDeck').setAttribute('aria-pressed', 'true');
     }
     setTimeout(fitStage, 30);
   });
-  $('btnSounds').addEventListener('click', openSoundStudio);
+  $('btnSounds').addEventListener('click', () => openSoundStudio(false));
   $('btnSoundsClose').addEventListener('click', closeSoundStudio);
-  $('btnSoundsReset').addEventListener('click', () => audio.clearAllCustomClips());
+  $('btnSoundsReset').addEventListener('click', () => {
+    const btn = $('btnSoundsReset');
+    if (btn.dataset.confirm !== '1') {
+      btn.dataset.confirm = '1';
+      btn.classList.add('danger-confirm');
+      btn.textContent = 'Confirm reset all?';
+      if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = setTimeout(clearResetConfirm, 3500);
+      return;
+    }
+    clearResetConfirm();
+    audio.clearAllCustomClips();
+    if (studioStatusEl) studioStatusEl.textContent = 'All sound slots restored to built-in foley.';
+  });
 
   /* =========================================================================
      9. BOOT & MAIN 60FPS LOOP
      ========================================================================= */
   initLevel(1, 'jerry');
   refreshTitleBests();
+  showOverlay('ready');
   let lastNow = null;
   function loop(now) {
     if (lastNow === null) lastNow = now;
