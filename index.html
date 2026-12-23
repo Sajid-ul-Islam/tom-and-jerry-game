@@ -192,7 +192,7 @@
     overflow: hidden;
     background: #e6d9bd;
     touch-action: none;
-    cursor: crosshair;
+    cursor: default;
   }
   .scene {
     position: absolute;
@@ -543,29 +543,6 @@
     will-change: transform, opacity;
   }
 
-  .pointer-target {
-    position: absolute;
-    left: 0; top: 0;
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    border: 3px solid rgba(255, 212, 71, 0.92);
-    box-shadow: 0 0 10px rgba(255, 212, 71, 0.55), inset 0 0 6px rgba(255, 212, 71, 0.35);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.14s;
-    z-index: 440;
-    will-change: transform;
-  }
-  .pointer-target::after {
-    content: "";
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--gold);
-    transform: translate(-50%, -50%);
-  }
-
   .danger {
     position: absolute;
     inset: 0;
@@ -714,43 +691,6 @@
     color: #fff6e6;
   }
 
-  /* Desktop Bottom-Right Ability Gauge */
-  .ability-hud {
-    position: absolute;
-    right: 14px;
-    bottom: 12px;
-    background: linear-gradient(180deg, rgba(36, 17, 25, 0.88) 0%, rgba(20, 10, 15, 0.92) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    padding: 6px 11px 7px;
-    min-width: 124px;
-    pointer-events: none;
-    z-index: 480;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .ability-hud.ready[data-mode="jerry"] {
-    border-color: var(--sky);
-    box-shadow: 0 0 14px rgba(121, 210, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35);
-  }
-  .ability-hud.ready[data-mode="tom"] {
-    border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(255, 212, 71, 0.48), 0 4px 10px rgba(0, 0, 0, 0.35);
-  }
-  .ability-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .ability-name { font-family: 'Bangers', cursive; font-size: 16px; letter-spacing: 1.2px; color: #d9c9b2; }
-  .ability-hud.ready[data-mode="jerry"] .ability-name { color: var(--sky); }
-  .ability-hud.ready[data-mode="tom"]   .ability-name { color: var(--gold); }
-  .ability-key { font-size: 11px; font-weight: 700; color: #cbb89d; }
-  .ability-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 4px; }
-  .ability-fill {
-    height: 100%; width: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #439aff, #95e1ff);
-    transition: width 0.05s linear;
-  }
-  .ability-hud[data-mode="tom"] .ability-fill { background: linear-gradient(90deg, #ff7940, #ffe066); }
-
   /* ---------- Level-Up Cartoon Banner ---------- */
   .levelup {
     position: absolute;
@@ -814,10 +754,10 @@
   }
 
   /* =========================================================================
-     ERGONOMIC TWO-THUMB MOBILE CONTROLS (Bottom-Outer Corner Pods + Landscape Side Rails)
+     TWO-THUMB GAME CONTROLS (Always On: Bottom Outer Corners + Landscape Side Rails)
      ========================================================================= */
   .mobile-deck {
-    display: none;
+    display: grid;
     container: deck / inline-size;
     width: 100%;
     max-width: 100%;
@@ -833,37 +773,31 @@
     touch-action: none;
     z-index: 30;
   }
-  body.deck-on .mobile-deck { display: grid; }
-  body.deck-on .footer-hint { display: none; }
-  body.deck-on .ability-hud { display: none; }
+  .footer-hint { display: none !important; }
 
-  /* Show two-thumb deck BY DEFAULT on all touch devices AND mobile portrait/landscape viewports */
   @media (any-pointer: coarse), (max-width: 820px), (max-height: 560px) and (orientation: landscape) {
-    body:not(.deck-off) .mobile-deck { display: grid; }
-    body:not(.deck-off) .footer-hint { display: none; }
-    body:not(.deck-off) .ability-hud { display: none; }
     .brand .tagline { display: none; }
     .qbtn .qtxt { display: none; }
     .qbtn { padding: 6px 11px; }
     .desktop-only-btn { display: none; }
   }
 
-  /* Portrait Two-Thumb Grip Comfort: keep fitStage height dynamic while resting stage higher */
+  /* Portrait Two-Thumb Grip Comfort: keep fitStage height dynamic while resting controls cleanly */
   @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 820px) {
-    body:not(.deck-off) .play-workspace {
+    .play-workspace {
       justify-content: flex-end;
       gap: 10px;
     }
-    body:not(.deck-off) .stage-shell {
+    .stage-shell {
       flex: 1 1 auto;
       align-items: center;
     }
-    body:not(.deck-off) .mobile-deck {
+    .mobile-deck {
       margin-bottom: clamp(6px, 2dvh, 16px);
     }
   }
 
-  /* Make HUD & touch pods fit narrow portrait screens cleanly edge-to-edge */
+  /* Make thumb pods fit narrow portrait screens cleanly edge-to-edge */
   @media (max-width: 500px) {
     .mobile-deck {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1036,51 +970,10 @@
   .mobile-action-btn.pressed,
   .mobile-action-btn:active { transform: translateY(3px) scale(0.94); }
 
-  /* Optional Slide-Across 8-Way D-Pad (selectable in Pause Settings) */
-  .dpad-alt {
-    display: none;
-    width: 118px;
-    height: 118px;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    gap: 4px;
-    flex-shrink: 0;
-    touch-action: none;
-    pointer-events: none;
-    position: relative;
-  }
-  .mobile-deck[data-nav="dpad"] .joy-zone { display: none; }
-  .mobile-deck[data-nav="dpad"] .dpad-alt { display: grid; }
-  .dpad-alt button {
-    min-block-size: 0;
-    min-inline-size: 0;
-    background: linear-gradient(180deg, #4b2330 0%, #2a111a 100%);
-    border: 2px solid rgba(255, 212, 71, 0.45);
-    border-radius: 11px;
-    color: var(--gold);
-    font-size: 17px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    box-shadow: 0 3px 0 #14070b;
-    transition: background 0.06s, color 0.06s, transform 0.06s;
-  }
-  .dpad-alt button.pressed {
-    background: var(--gold);
-    color: #241008;
-    transform: translateY(2px) scale(0.96);
-    box-shadow: 0 0 10px rgba(255, 212, 71, 0.65);
-  }
-  .dpad-alt .up    { grid-column: 2; grid-row: 1; }
-  .dpad-alt .left  { grid-column: 1; grid-row: 2; }
-  .dpad-alt .right { grid-column: 3; grid-row: 2; }
-  .dpad-alt .down  { grid-column: 2; grid-row: 3; }
-
-  /* Container query: scale two-thumb wells gracefully on ultra-narrow 320px containers so they NEVER collide! */
+  /* Container query: scale thumb controls gracefully on ultra-narrow 320px screens */
   @container deck (inline-size < 21.5rem) {
     .deck-left, .deck-right { min-height: 132px; padding: 8px 6px 6px; }
-    .joy-zone, .dpad-alt { width: 102px; height: 102px; }
+    .joy-zone { width: 102px; height: 102px; }
     .joy-knob { width: 42px; height: 42px; }
     .mobile-action-btn { width: 80px; height: 80px; }
     .mobile-action-btn .act-icon { font-size: 20px; }
@@ -1088,7 +981,7 @@
     .thumb-hint { font-size: 11px; letter-spacing: 0.3px; }
   }
 
-  /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Thumb Zones by Default, ZERO stage overlap!) */
+  /* Landscape Two-Thumb Handheld Gamepad Rails (Symmetric Left & Right Side Rails, ZERO stage overlap!) */
   @media (max-height: 560px) and (orientation: landscape) {
     body {
       padding:
@@ -1102,22 +995,17 @@
     .brand .tagline { display: none; }
     .qbtn .qtxt { display: none; }
     .desktop-only-btn { display: none; }
-    .play-workspace { max-width: none; }
-    body:not(.deck-off) .play-workspace,
-    body.deck-on .play-workspace {
+    .play-workspace {
+      max-width: none;
       display: grid;
       grid-template-columns: clamp(118px, 15.5vw, 146px) minmax(0, 1fr) clamp(118px, 15.5vw, 146px);
       align-items: stretch;
       gap: 8px;
     }
-    body:not(.deck-off) .stage-shell,
-    body.deck-on .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
-    body:not(.deck-off) .mobile-deck,
-    body.deck-on .mobile-deck { display: contents; }
-    body:not(.deck-off) .deck-left,
-    body:not(.deck-off) .deck-right,
-    body.deck-on .deck-left,
-    body.deck-on .deck-right {
+    .stage-shell { grid-column: 2; grid-row: 1; height: 100%; }
+    .mobile-deck { display: contents; }
+    .deck-left,
+    .deck-right {
       grid-row: 1;
       height: 100%;
       min-height: 0;
@@ -1125,18 +1013,11 @@
       padding: 10px 6px max(12px, env(safe-area-inset-bottom, 0px));
       background: linear-gradient(180deg, rgba(42, 19, 29, 0.45) 0%, rgba(20, 9, 14, 0.88) 100%);
     }
-    body:not(.deck-off) .deck-left,
-    body.deck-on .deck-left { grid-column: 1; }
-    body:not(.deck-off) .deck-right,
-    body.deck-on .deck-right { grid-column: 3; }
-    body:not(.deck-off) .joy-zone,
-    body:not(.deck-off) .dpad-alt,
-    body.deck-on .joy-zone,
-    body.deck-on .dpad-alt { width: 108px; height: 108px; }
-    body:not(.deck-off) .joy-knob,
-    body.deck-on .joy-knob { width: 45px; height: 45px; }
-    body:not(.deck-off) .mobile-action-btn,
-    body.deck-on .mobile-action-btn { width: 86px; height: 86px; }
+    .deck-left { grid-column: 1; }
+    .deck-right { grid-column: 3; }
+    .joy-zone { width: 108px; height: 108px; }
+    .joy-knob { width: 45px; height: 45px; }
+    .mobile-action-btn { width: 86px; height: 86px; }
   }
 
   /* =========================================================================
@@ -1554,10 +1435,6 @@
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         <span class="qtxt">Sounds</span>
       </button>
-      <button class="qbtn desktop-only-btn" id="btnDeck" type="button" aria-pressed="false" aria-label="Toggle touch controls" title="Toggle Touch Controls">
-        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
-        <span class="qtxt">Pad</span>
-      </button>
     </div>
   </header>
 
@@ -1759,7 +1636,6 @@
           <div class="guide-arrow" id="guideArrow" aria-hidden="true">
             <svg viewBox="0 0 28 28"><path d="M4 14 L22 4 L17 14 L22 24 Z" transform="rotate(180 14 14)" fill="#ffe055" stroke="#241006" stroke-width="2.6" stroke-linejoin="round"/></svg>
           </div>
-          <div class="pointer-target" id="pointerTarget"></div>
           <div class="speedlines" id="speedlines"></div>
           <div class="danger" id="danger"></div>
 
@@ -1799,15 +1675,6 @@
             </div>
           </div>
 
-          <!-- Desktop Bottom-Right Ability Gauge -->
-          <div class="ability-hud ready" id="abilityHud" data-mode="jerry">
-            <div class="ability-top">
-              <span class="ability-name" id="abilityName">DASH</span>
-              <span class="ability-key">SPACE / R-CLICK</span>
-            </div>
-            <div class="ability-bar"><div class="ability-fill" id="abilityFill"></div></div>
-          </div>
-
           <!-- Level-Up Banner -->
           <div class="levelup" id="levelupEl">
             <div class="lv-main" id="lvMain">LEVEL 2</div>
@@ -1821,22 +1688,15 @@
     </div>
   </main>
 
-  <!-- ===== ERGONOMIC TWO-THUMB MOBILE CONTROLS (Full Left-Thumb Move Pad + Full Right-Thumb Boost Pad) ===== -->
-  <section class="mobile-deck" id="mobileDeck" data-nav="stick" aria-label="Two-Thumb Game Controls">
-    <div class="deck-left" id="deckLeft" role="application" aria-label="Left Thumb Move Pad">
+  <!-- ===== TWO-THUMB GAME CONTROLS (Left Thumbstick + Right ⚡ Boost Pad) ===== -->
+  <section class="mobile-deck" id="mobileDeck" aria-label="Two-Thumb Game Controls">
+    <div class="deck-left" id="deckLeft" role="application" aria-label="Left Thumb Move Stick">
       <div class="joy-zone" id="joyZone">
         <span class="joy-arrow u" id="jaU" aria-hidden="true">▲</span>
         <span class="joy-arrow d" id="jaD" aria-hidden="true">▼</span>
         <span class="joy-arrow l" id="jaL" aria-hidden="true">◀</span>
         <span class="joy-arrow r" id="jaR" aria-hidden="true">▶</span>
         <div class="joy-knob" id="joyKnob" aria-hidden="true"></div>
-      </div>
-
-      <div class="dpad-alt" id="dpadAlt">
-        <button class="up" data-dir="up" aria-label="Up" tabindex="-1">▲</button>
-        <button class="left" data-dir="left" aria-label="Left" tabindex="-1">◀</button>
-        <button class="right" data-dir="right" aria-label="Right" tabindex="-1">▶</button>
-        <button class="down" data-dir="down" aria-label="Down" tabindex="-1">▼</button>
       </div>
       <span class="thumb-hint" aria-hidden="true">Left: Move</span>
     </div>
@@ -1899,8 +1759,8 @@
       </div>
 
       <div class="keys-strip">
-        <span class="kitem">Left thumb / <span class="kbd">WASD</span> / <span class="kbd">Arrows</span>: Move</span>
-        <span class="kitem">Right thumb / <span class="kbd">Space</span>: Tap or hold boost</span>
+        <span class="kitem">Left thumb: Move</span>
+        <span class="kitem">Right thumb: Tap or hold boost</span>
       </div>
     </div>
   </div>
@@ -1927,23 +1787,8 @@
           </div>
         </div>
         <div class="setting-line">
-          <span class="setting-lbl">Touch pad</span>
-          <div class="diff-row" role="group" aria-label="Touch control style">
-            <button type="button" class="speed-btn nav-mode-btn active" data-nav-pick="stick" aria-pressed="true">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              Stick
-            </button>
-            <button type="button" class="speed-btn nav-mode-btn" data-nav-pick="dpad" aria-pressed="false">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/></svg>
-              D-Pad
-            </button>
-            <button type="button" class="speed-btn nav-mode-btn" data-nav-pick="off" aria-pressed="false">Off</button>
-          </div>
-        </div>
-        <div class="setting-line">
-          <span class="setting-lbl">Controls &amp; audio</span>
+          <span class="setting-lbl">Audio</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="smini" id="pauseFollowBtn" aria-pressed="false">Cursor follow: Off</button>
             <button type="button" class="smini" id="pauseMusicBtn" aria-pressed="true">Music: On</button>
             <button type="button" class="smini" id="pauseSoundsBtn">
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -2877,11 +2722,10 @@
   const tomEl = $('tomEl'), tomInner = $('tomInner');
   const holeGlow = $('holeGlow'), holeBanner = $('holeBanner');
   const telegraphSvg = $('telegraphSvg'), telegraphLine = $('telegraphLine'), telegraphDot = $('telegraphDot');
-  const pointerTarget = $('pointerTarget'), guideArrow = $('guideArrow'), speedlines = $('speedlines'), dangerEl = $('danger');
+  const guideArrow = $('guideArrow'), speedlines = $('speedlines'), dangerEl = $('danger');
   const hudScore = $('hudScore'), hudBest = $('hudBest'), hudStreakWrap = $('hudStreakWrap'), hudStreak = $('hudStreak'), hudStreakFill = $('hudStreakFill');
   const hudLevelLbl = $('hudLevelLbl'), hudCheeseSlots = $('hudCheeseSlots');
   const hudTimerWrap = $('hudTimerWrap'), hudTimer = $('hudTimer'), hudLives = $('hudLives'), hudLivesLbl = $('hudLivesLbl');
-  const abilityHud = $('abilityHud'), abilityName = $('abilityName'), abilityFill = $('abilityFill');
   const mobileDeck = $('mobileDeck'), deckLeft = $('deckLeft'), deckRight = $('deckRight');
   const joyZone = $('joyZone'), joyKnob = $('joyKnob');
   const jaU = $('jaU'), jaD = $('jaD'), jaL = $('jaL'), jaR = $('jaR');
@@ -3064,7 +2908,6 @@
     mode: 'jerry',
     diff: 'classic',
     speedPreset: localStorage.getItem('tjSpeed') || 'fast',
-    mouseFollow: localStorage.getItem('tjFollow') === '1',
     level: 1,
     score: 0,
     lastScore: 0,
@@ -3108,8 +2951,6 @@
   const keys = { up: false, down: false, left: false, right: false };
   const joy = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0, anchorX: 0, anchorY: 0, maxR: 36, offsetX: 0, offsetY: 0 };
   const actionPad = { active: false, pointerId: null };
-  // Unified stage pointer: smooth hold-drag OR quick tap-to-run (isolated by pointerId for multi-touch!)
-  const ptr = { active: false, pointerId: null, tapRun: false, hoverActive: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
 
   function spawnParticles(x, y, count, colors, speed, starMode = false) {
     for (let i = 0; i < count; i++) {
@@ -3267,8 +3108,6 @@
     }
 
     const burstWord = game.mode === 'tom' ? 'POUNCE' : 'SPEED';
-    abilityName.textContent = burstWord;
-    abilityHud.dataset.mode = game.mode;
     mobileActionBtn.dataset.mode = game.mode;
     mobileActionLbl.textContent = burstWord;
     const actionAria = game.mode === 'tom' ? 'Right Thumb Pounce' : 'Right Thumb Speed Boost';
@@ -3366,8 +3205,6 @@
 
     game.particles = [];
     game.popups = [];
-    ptr.active = false;
-    ptr.tapRun = false;
     rebuildPropsDOM();
     syncHud();
   }
@@ -3413,8 +3250,7 @@
     if (game.state === 'playing') {
       lastModalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       game.state = 'paused';
-      ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
-      resetJoystick(); clearDpad(); resetActionPad();
+      resetJoystick(); resetActionPad();
       audio.stopMusic();
       showOverlay('paused');
     } else if (game.state === 'paused') {
@@ -3430,8 +3266,7 @@
 
   function openMenu() {
     game.state = 'ready';
-    ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
-    resetJoystick(); clearDpad(); resetActionPad();
+    resetJoystick(); resetActionPad();
     audio.stopMusic();
     refreshTitleBests();
     showOverlay('ready');
@@ -3473,8 +3308,7 @@
     if (game.lives <= 0) {
       const isNewRecord = setHigh(game.mode, game.score);
       game.state = 'gameover';
-      ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
-      resetJoystick(); clearDpad(); resetActionPad();
+      resetJoystick(); resetActionPad();
       audio.stopMusic();
       audio.play('over');
       syncHud();
@@ -3633,7 +3467,7 @@
       }
     }
 
-    // Unified Movement Vector: Keyboard / Slide D-Pad -> 360° Joystick -> Stage Hold-Drag / Tap-to-Run / Cursor Follow
+    // Unified Movement Vector: Left-Thumb 360° Joystick (+ optional keyboard fallback)
     const presetMul = (SPEED_PRESETS[game.speedPreset] || SPEED_PRESETS.fast).mul;
     const boostMul = game.boostT > 0 ? 1.32 : 1.0;
     let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
@@ -3642,10 +3476,8 @@
     let speedFactor = 1;
     if (mag > 0) {
       dx /= mag; dy /= mag;
-      ptr.tapRun = false;
     } else if (joy.active && joy.mag > 0.07) {
       dx = joy.dx; dy = joy.dy; mag = 1;
-      ptr.tapRun = false;
       speedFactor = joy.mag < 0.16 ? 0.84 + (joy.mag / 0.16) * 0.16 : 1.0;
     }
 
@@ -3653,11 +3485,6 @@
       if (j.dashing > 0) j.dashing = Math.max(0, j.dashing - dt);
       if (j.dashCd > 0) j.dashCd = Math.max(0, j.dashCd - dt);
       if (actionPad.active && j.dashCd <= 0 && j.dashing <= 0) tryBurst();
-      if (mag === 0 && (ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive))) {
-        const pdx = ptr.x - j.x, pdy = ptr.y - j.y, pm = Math.hypot(pdx, pdy);
-        if (pm > 10) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
-        else if (ptr.tapRun) { ptr.tapRun = false; }
-      }
       const sp = (j.dashing > 0 ? JERRY_DASH : JERRY_SPEED) * presetMul * boostMul * (j.dashing > 0 ? 1 : speedFactor);
       j.moving = mag > 0;
       j.vx = dx * sp; j.vy = dy * sp;
@@ -3676,11 +3503,6 @@
         t.moving = false;
         t.vx = 0; t.vy = 0;
       } else {
-        if (mag === 0 && (ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive))) {
-          const pdx = ptr.x - t.x, pdy = ptr.y - t.y, pm = Math.hypot(pdx, pdy);
-          if (pm > 12) { dx = pdx / pm; dy = pdy / pm; mag = 1; speedFactor = 1; }
-          else if (ptr.tapRun) { ptr.tapRun = false; }
-        }
         const sp = (t.pouncing > 0 ? TOM_POUNCE_SPD : TOM_WALK) * presetMul * boostMul * (t.pouncing > 0 ? 1 : speedFactor);
         t.moving = mag > 0;
         t.vx = dx * sp; t.vy = dy * sp;
@@ -4023,14 +3845,6 @@
     dangerEl.style.opacity = (dangerInt * 0.85).toFixed(2);
     speedlines.classList.toggle('on', !isReducedMotion() && (isJerryMode ? j.dashing > 0 : t.pouncing > 0) && game.state === 'playing');
 
-    // Pointer / Tap-to-Run waypoint marker
-    if ((ptr.active || ptr.tapRun || (game.mouseFollow && ptr.hoverActive)) && game.state === 'playing') {
-      pointerTarget.style.opacity = '1';
-      pointerTarget.style.transform = `translate(${ptr.x}px, ${ptr.y}px) translate(-50%, -50%)`;
-    } else {
-      pointerTarget.style.opacity = '0';
-    }
-
     // Live Combo Streak decay bar
     if (hudStreakFill && game.streak >= 2 && game.streakT > 0) {
       hudStreakFill.style.width = (clamp(game.streakT / STREAK_WINDOW, 0, 1) * 100).toFixed(0) + '%';
@@ -4053,13 +3867,11 @@
       guideArrow.classList.remove('on');
     }
 
-    // Ability cooldown (Desktop bar + Clean Mobile Button Fill)
+    // Right-Thumb Boost Cooldown Fill
     const cdMax = isJerryMode ? DASH_CD : TOM_POUNCE_CD;
     const cd = isJerryMode ? j.dashCd : t.pounceCd;
     const ratio = cd > 0 ? clamp(1 - cd / cdMax, 0, 1) : 1;
     const isReady = cd <= 0;
-    abilityFill.style.width = (ratio * 100).toFixed(0) + '%';
-    abilityHud.classList.toggle('ready', isReady);
 
     if (actCdMask) actCdMask.style.height = ((1 - ratio) * 100).toFixed(0) + '%';
     mobileActionBtn.classList.toggle('cooling', !isReady);
@@ -4115,16 +3927,7 @@
   if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageShell);
   fitStage();
 
-  // ---- Ergonomic Left-Thumb Pad: Full-Zone Floating-Origin 360° Joystick OR 8-Way Slide D-Pad ----
-  const dpadAlt = $('dpadAlt');
-  const dpadBtns = {
-    up:    dpadAlt.querySelector('.up'),
-    down:  dpadAlt.querySelector('.down'),
-    left:  dpadAlt.querySelector('.left'),
-    right: dpadAlt.querySelector('.right')
-  };
-  const dpadState = { active: false, pointerId: null };
-
+  // ---- Left-Thumb 360° Floating-Origin Analog Joystick & Right-Thumb Boost Pad ----
   function updateJoystickFromPointer(clientX, clientY) {
     const maxR = joy.maxR || 36;
     const rawX = clientX - joy.anchorX;
@@ -4156,50 +3959,12 @@
     jaU.classList.remove('lit'); jaD.classList.remove('lit');
     jaL.classList.remove('lit'); jaR.classList.remove('lit');
   }
-  function clearDpad() {
-    dpadState.active = false;
-    dpadState.pointerId = null;
-    keys.up = keys.down = keys.left = keys.right = false;
-    if (deckLeft) deckLeft.classList.remove('thumb-active');
-    Object.values(dpadBtns).forEach(b => b && b.classList.remove('pressed'));
-  }
-  function updateDpadFromPointer(clientX, clientY) {
-    const r = dpadAlt.getBoundingClientRect();
-    const dx = clientX - (r.left + r.width / 2);
-    const dy = clientY - (r.top + r.height / 2);
-    const dead = r.width * 0.11;
-    const distC = Math.hypot(dx, dy);
-    let u = false, d = false, l = false, ri = false;
-    if (distC > dead) {
-      const ang = Math.atan2(dy, dx);
-      const c = Math.cos(ang), s = Math.sin(ang);
-      ri = c > 0.38;
-      l  = c < -0.38;
-      d  = s > 0.38;
-      u  = s < -0.38;
-    }
-    const changed = (u !== keys.up || d !== keys.down || l !== keys.left || ri !== keys.right);
-    keys.up = u; keys.down = d; keys.left = l; keys.right = ri;
-    if (changed && (u || d || l || ri)) haptic(5);
-    dpadBtns.up.classList.toggle('pressed', u);
-    dpadBtns.down.classList.toggle('pressed', d);
-    dpadBtns.left.classList.toggle('pressed', l);
-    dpadBtns.right.classList.toggle('pressed', ri);
-  }
 
   deckLeft.addEventListener('pointerdown', (e) => {
-    if (joy.active || dpadState.active) return;
+    if (joy.active) return;
     e.preventDefault();
-    ptr.active = false; ptr.pointerId = null; ptr.tapRun = false;
     deckLeft.classList.add('thumb-active');
     if (deckLeft.setPointerCapture) { try { deckLeft.setPointerCapture(e.pointerId); } catch (_) {} }
-
-    if (mobileDeck.dataset.nav === 'dpad') {
-      dpadState.active = true;
-      dpadState.pointerId = e.pointerId;
-      updateDpadFromPointer(e.clientX, e.clientY);
-      return;
-    }
 
     // Floating-Origin Left-Thumb Stick:
     // - Touching inside the visible stick circle steers immediately relative to stick center.
@@ -4236,46 +4001,15 @@
     if (joy.active && e.pointerId === joy.pointerId) {
       e.preventDefault();
       updateJoystickFromPointer(e.clientX, e.clientY);
-    } else if (dpadState.active && e.pointerId === dpadState.pointerId) {
-      e.preventDefault();
-      updateDpadFromPointer(e.clientX, e.clientY);
     }
   });
   const endLeftThumb = (e) => {
     if (joy.active && (!e || e.pointerId === joy.pointerId)) resetJoystick();
-    if (dpadState.active && (!e || e.pointerId === dpadState.pointerId)) clearDpad();
   };
   deckLeft.addEventListener('pointerup', endLeftThumb);
   deckLeft.addEventListener('pointercancel', endLeftThumb);
-  deckLeft.addEventListener('lostpointercapture', () => { resetJoystick(); clearDpad(); });
+  deckLeft.addEventListener('lostpointercapture', resetJoystick);
   deckLeft.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  // ---- Mobile Deck Nav Switcher (Stick vs Slide D-Pad) & Ergonomic Right-Thumb Pad ----
-  function setNavMode(nextMode) {
-    if (nextMode === 'off') {
-      document.body.classList.remove('deck-on');
-      document.body.classList.add('deck-off');
-      $('btnDeck').classList.remove('active');
-      $('btnDeck').setAttribute('aria-pressed', 'false');
-    } else {
-      mobileDeck.dataset.nav = nextMode;
-      document.body.classList.remove('deck-off');
-      try { localStorage.setItem('tjNav', nextMode); } catch (_) {}
-    }
-    document.querySelectorAll('.nav-mode-btn').forEach(b => {
-      const active = b.dataset.navPick === nextMode;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    resetJoystick();
-    clearDpad();
-    setTimeout(fitStage, 30);
-  }
-  document.querySelectorAll('.nav-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => setNavMode(btn.dataset.navPick));
-  });
-  const savedNav = localStorage.getItem('tjNav');
-  if (savedNav === 'dpad' || savedNav === 'stick') setNavMode(savedNav);
 
   // Right-Thumb Pad: Touch ANYWHERE in the Right Thumb Well to tap OR hold ⚡ SPEED / POUNCE while left thumb steers!
   function resetActionPad() {
@@ -4358,59 +4092,6 @@
     }
   });
 
-  // ---- Direct Stage Steering: Smooth Hold-Drag OR Quick Tap-to-Run (NO accidental double-tap burst!) ----
-  function toStagePos(e) {
-    const r = stageEl.getBoundingClientRect();
-    const sc = r.width / STAGE_W || 1;
-    return { x: clamp((e.clientX - r.left) / sc, PLAY.x0, PLAY.x1), y: clamp((e.clientY - r.top) / sc, PLAY.y0, PLAY.y1) };
-  }
-  stageEl.addEventListener('contextmenu', (e) => {
-    if (game.state === 'playing') { e.preventDefault(); tryBurst(); }
-  });
-  stageEl.addEventListener('pointerdown', (e) => {
-    if (game.state !== 'playing') return;
-    if (e.button === 2) { e.preventDefault(); tryBurst(); return; }
-    // Ignore stray touches on stage while actively steering with two-thumb pad or another finger
-    if (joy.active || dpadState.active || ptr.active) return;
-    const p = toStagePos(e);
-    ptr.active = true;
-    ptr.pointerId = e.pointerId;
-    ptr.tapRun = false;
-    ptr.x = p.x; ptr.y = p.y;
-    ptr.startX = p.x; ptr.startY = p.y;
-    ptr.downTime = performance.now();
-    ptr.moved = false;
-    if (stageEl.setPointerCapture) { try { stageEl.setPointerCapture(e.pointerId); } catch (_) {} }
-    e.preventDefault();
-  });
-  stageEl.addEventListener('pointermove', (e) => {
-    if (ptr.active && e.pointerId === ptr.pointerId) {
-      const p = toStagePos(e);
-      ptr.x = p.x; ptr.y = p.y;
-      if (dist(p.x, p.y, ptr.startX, ptr.startY) > 16) ptr.moved = true;
-      e.preventDefault();
-    } else if (game.mouseFollow && game.state === 'playing' && e.pointerType === 'mouse' && !joy.active && !dpadState.active) {
-      const p = toStagePos(e);
-      ptr.hoverActive = true;
-      ptr.x = p.x; ptr.y = p.y;
-    }
-  });
-  stageEl.addEventListener('pointerleave', () => { ptr.hoverActive = false; });
-  const endPtr = (e) => {
-    if (!ptr.active || (e && e.pointerId !== undefined && e.pointerId !== ptr.pointerId)) return;
-    ptr.active = false;
-    ptr.pointerId = null;
-    // Quick clean tap (<240ms, minimal drag) smoothly runs right to the tapped cheese/spot!
-    if (e && e.type === 'pointerup' && !ptr.moved && (performance.now() - ptr.downTime) < 240) {
-      ptr.tapRun = true;
-    }
-  };
-  stageEl.addEventListener('pointerup', endPtr);
-  stageEl.addEventListener('pointercancel', (e) => {
-    if (!ptr.active || e.pointerId === ptr.pointerId) { ptr.active = false; ptr.pointerId = null; }
-  });
-  stageEl.addEventListener('lostpointercapture', () => { ptr.active = false; ptr.pointerId = null; });
-
   // ---- Menu, Speed Preset, Difficulty & Header Controls ----
   function applySpeedPreset(spKey) {
     if (!SPEED_PRESETS[spKey]) spKey = 'fast';
@@ -4446,23 +4127,6 @@
       game.diff = btn.dataset.diff;
     });
   });
-
-  function syncFollowBtn() {
-    const fBtn = $('pauseFollowBtn');
-    if (fBtn) {
-      fBtn.textContent = 'Cursor follow: ' + (game.mouseFollow ? 'On' : 'Off');
-      fBtn.setAttribute('aria-pressed', game.mouseFollow ? 'true' : 'false');
-    }
-  }
-  syncFollowBtn();
-  if ($('pauseFollowBtn')) {
-    $('pauseFollowBtn').addEventListener('click', () => {
-      game.mouseFollow = !game.mouseFollow;
-      ptr.hoverActive = false;
-      try { localStorage.setItem('tjFollow', game.mouseFollow ? '1' : '0'); } catch (_) {}
-      syncFollowBtn();
-    });
-  }
 
   function syncMusicBtns() {
     const btn = $('btnMusic');
@@ -4512,21 +4176,6 @@
     } else {
       audio.stopMusic();
     }
-  });
-  $('btnDeck').addEventListener('click', () => {
-    const isCurrentlyShown = getComputedStyle(mobileDeck).display !== 'none';
-    if (isCurrentlyShown) {
-      document.body.classList.remove('deck-on');
-      document.body.classList.add('deck-off');
-      $('btnDeck').classList.remove('active');
-      $('btnDeck').setAttribute('aria-pressed', 'false');
-    } else {
-      document.body.classList.remove('deck-off');
-      document.body.classList.add('deck-on');
-      $('btnDeck').classList.add('active');
-      $('btnDeck').setAttribute('aria-pressed', 'true');
-    }
-    setTimeout(fitStage, 30);
   });
   $('btnSounds').addEventListener('click', () => openSoundStudio(false));
   $('btnSoundsClose').addEventListener('click', closeSoundStudio);
