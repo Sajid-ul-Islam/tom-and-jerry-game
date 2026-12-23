@@ -1496,6 +1496,95 @@
     flex-shrink: 0;
   }
 
+  /* =========================================================================
+     SCREEN FIT MODES (Normal / Max / Wide) — maximize playable stage area
+     ========================================================================= */
+  body[data-screen="max"] {
+    padding:
+      max(2px, env(safe-area-inset-top, 0px))
+      max(4px, env(safe-area-inset-right, 0px))
+      max(2px, env(safe-area-inset-bottom, 0px))
+      max(4px, env(safe-area-inset-left, 0px));
+    gap: 2px;
+  }
+  body[data-screen="max"] .marquee {
+    max-width: none;
+    padding: 0 2px;
+  }
+  body[data-screen="max"] .brand h1 { font-size: clamp(1rem, 2.2vw, 1.45rem); }
+  body[data-screen="max"] .brand .tagline { display: none; }
+  body[data-screen="max"] .play-workspace { max-width: none; gap: 4px; }
+  body[data-screen="max"] .footer-hint { display: none !important; }
+  body[data-screen="max"] .mobile-deck {
+    min-height: clamp(148px, 19dvh, 190px);
+    padding: 2px 2px max(4px, env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  body[data-screen="max"] .deck-left { padding: 6px 6px; gap: 4px; }
+  body[data-screen="max"] .thumb-hint { display: none; }
+  body[data-screen="max"] .mobile-action-btn .act-sub { display: none; }
+
+  body[data-screen="wide"] {
+    padding: 0;
+    gap: 0;
+  }
+  body[data-screen="wide"] .marquee {
+    position: fixed;
+    top: max(6px, env(safe-area-inset-top, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    left: auto;
+    width: auto;
+    max-width: calc(100vw - 16px);
+    padding: 0;
+    z-index: 60;
+    pointer-events: none;
+  }
+  body[data-screen="wide"] .marquee .brand { display: none; }
+  body[data-screen="wide"] .marquee .quick-bar {
+    pointer-events: auto;
+    background: rgba(24, 9, 15, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 212, 71, 0.35);
+    border-radius: 999px;
+    padding: 3px 6px;
+    box-sizing: border-box;
+  }
+  body[data-screen="wide"] .play-workspace {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+  }
+  body[data-screen="wide"] .footer-hint { display: none !important; }
+  body[data-screen="wide"] .mobile-deck {
+    min-height: clamp(142px, 18dvh, 178px);
+    padding: 2px 4px max(4px, env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  body[data-screen="wide"] .deck-left { padding: 6px 4px; gap: 2px; border-radius: 16px; }
+  body[data-screen="wide"] .mobile-action-btn { border-radius: 16px; padding: 6px 4px; gap: 2px; }
+  body[data-screen="wide"] .thumb-hint,
+  body[data-screen="wide"] .mobile-action-btn .act-sub { display: none; }
+
+  @media (max-height: 560px) and (orientation: landscape) {
+    body[data-screen="max"] .play-workspace,
+    body[data-screen="wide"] .play-workspace {
+      grid-template-columns: clamp(60px, 8.2vw, 76px) clamp(92px, 11.8vw, 102px) minmax(0, 1fr) clamp(92px, 11.8vw, 102px) clamp(60px, 8.2vw, 76px);
+      gap: 4px;
+    }
+    body[data-screen="max"] .deck-left,
+    body[data-screen="max"] .deck-right-pad,
+    body[data-screen="max"] .mobile-action-btn,
+    body[data-screen="wide"] .deck-left,
+    body[data-screen="wide"] .deck-right-pad,
+    body[data-screen="wide"] .mobile-action-btn {
+      height: clamp(154px, 50dvh, 192px);
+    }
+    body[data-screen="wide"] .marquee .quick-bar {
+      padding: 2px 4px;
+    }
+  }
+
   /* On mobile/compact screens, keep top bar super clean: only Pause/Settings, Switch & Sound!
      Secondary items (Music, Custom Sounds, Stick/D-Pad, Speed) live inside Pause/Settings modal. */
   @media (max-width: 720px) {
@@ -1536,6 +1625,14 @@
       <button class="qbtn desktop-only-btn" id="btnSounds" type="button" aria-label="Sound studio" title="Cartoon Sound Studio &amp; Custom MP3 Clips">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         <span class="qtxt">Sounds</span>
+      </button>
+      <button class="qbtn" id="btnScreenFit" type="button" aria-pressed="false" aria-label="Adjust screen size mode" title="Adjust Screen Size: Normal / Max / Full">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="8 10 8 8 10 8"/><polyline points="16 14 16 16 14 16"/><line x1="8" y1="8" x2="11" y2="11"/><line x1="16" y1="16" x2="13" y2="13"/></svg>
+        <span class="qtxt" id="screenFitLbl">Fit</span>
+      </button>
+      <button class="qbtn" id="btnFullscreen" type="button" aria-pressed="false" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+        <span class="ico-slot" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
+        <span class="qtxt">Full</span>
       </button>
     </div>
   </header>
@@ -1919,6 +2016,15 @@
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><path d="M18 14l-3 6"/></svg>
               Turbo
             </button>
+          </div>
+        </div>
+        <div class="setting-line">
+          <span class="setting-lbl">Screen</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" role="group" aria-label="Screen size">
+            <button type="button" class="smini screen-btn" data-screen="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="smini screen-btn" data-screen="max" aria-pressed="false">Max</button>
+            <button type="button" class="smini screen-btn" data-screen="wide" aria-pressed="false">Edge</button>
+            <button type="button" class="smini" id="pauseFullscreenBtn" aria-pressed="false">Fullscreen</button>
           </div>
         </div>
         <div class="setting-line">
@@ -2881,7 +2987,9 @@
     musicOff: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
     play: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
     upload: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
-    close: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    close: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    fullOn: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+    fullOff: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
   };
   let pendingSoundKey = null;
   let returnToPauseAfterSounds = false;
@@ -4079,7 +4187,9 @@
     const sw = stageShell.clientWidth;
     const sh = stageShell.clientHeight;
     if (!sw || !sh) return;
-    const scale = Math.min(sw / STAGE_W, sh / STAGE_H, 1.35);
+    const mode = document.body.dataset.screen || 'normal';
+    const maxScale = mode === 'normal' ? 1.55 : 2.35;
+    const scale = Math.min(sw / STAGE_W, sh / STAGE_H, maxScale);
     stageEl.style.transform = `scale(${scale})`;
     gameWrap.style.width = Math.floor(STAGE_W * scale) + 'px';
     gameWrap.style.height = Math.floor(STAGE_H * scale) + 'px';
@@ -4324,6 +4434,9 @@
         if (!ovSounds.classList.contains('show') && (game.state === 'playing' || game.state === 'paused')) togglePause();
         break;
       case 'KeyM': $('btnSfx').click(); break;
+      case 'KeyF':
+        if (!ovSounds.classList.contains('show')) toggleFullscreen();
+        break;
       case 'KeyR':
         if (!ovSounds.classList.contains('show') && (game.state === 'playing' || game.state === 'paused' || game.state === 'gameover')) startGame(game.mode, true);
         break;
@@ -4430,6 +4543,85 @@
   });
   $('btnSounds').addEventListener('click', () => openSoundStudio(false));
   $('btnSoundsClose').addEventListener('click', closeSoundStudio);
+
+  // ---- Screen Size Adjustment (Normal / Max / Edge) & Browser Fullscreen ----
+  const SCREEN_MODES = ['normal', 'max', 'wide'];
+  const SCREEN_LABELS = { normal: 'Fit', max: 'Max', wide: 'Edge' };
+  const btnScreenFit = $('btnScreenFit');
+  const screenFitLbl = $('screenFitLbl');
+  const btnFullscreen = $('btnFullscreen');
+  const pauseFullscreenBtn = $('pauseFullscreenBtn');
+
+  function applyScreenMode(mode) {
+    const next = SCREEN_MODES.includes(mode) ? mode : 'normal';
+    document.body.dataset.screen = next;
+    try { localStorage.setItem('tjScreenMode', next); } catch (_) {}
+    if (screenFitLbl) screenFitLbl.textContent = SCREEN_LABELS[next];
+    if (btnScreenFit) {
+      btnScreenFit.classList.toggle('active', next !== 'normal');
+      btnScreenFit.setAttribute('aria-pressed', next !== 'normal' ? 'true' : 'false');
+      btnScreenFit.setAttribute('aria-label', `Screen mode: ${SCREEN_LABELS[next]}. Click to adjust.`);
+      btnScreenFit.title = `Screen Size: ${SCREEN_LABELS[next]} (Normal / Max / Edge)`;
+    }
+    document.querySelectorAll('.screen-btn[data-screen]').forEach(b => {
+      const on = b.dataset.screen === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    requestAnimationFrame(() => { fitStage(); setTimeout(fitStage, 80); });
+  }
+  if (btnScreenFit) {
+    btnScreenFit.addEventListener('click', () => {
+      const cur = document.body.dataset.screen || 'normal';
+      const idx = (SCREEN_MODES.indexOf(cur) + 1) % SCREEN_MODES.length;
+      applyScreenMode(SCREEN_MODES[idx]);
+    });
+  }
+  document.querySelectorAll('.screen-btn[data-screen]').forEach(b => {
+    b.addEventListener('click', () => applyScreenMode(b.dataset.screen));
+  });
+  let savedScreen = 'normal';
+  try { savedScreen = localStorage.getItem('tjScreenMode') || 'normal'; } catch (_) {}
+  applyScreenMode(savedScreen);
+
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function syncFullscreenUi() {
+    const fs = isFullscreenActive();
+    if (btnFullscreen) {
+      btnFullscreen.classList.toggle('active', fs);
+      btnFullscreen.setAttribute('aria-pressed', fs ? 'true' : 'false');
+      btnFullscreen.setAttribute('aria-label', fs ? 'Exit fullscreen' : 'Enter fullscreen');
+      const slot = btnFullscreen.querySelector('.ico-slot');
+      if (slot) slot.innerHTML = fs ? ICON_SVG.fullOn : ICON_SVG.fullOff;
+    }
+    if (pauseFullscreenBtn) {
+      pauseFullscreenBtn.textContent = fs ? 'Exit Fullscreen' : 'Fullscreen';
+      pauseFullscreenBtn.setAttribute('aria-pressed', fs ? 'true' : 'false');
+    }
+    setTimeout(fitStage, 100);
+  }
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    if (isFullscreenActive()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) { try { Promise.resolve(exit.call(document)).catch(() => {}); } catch (_) {} }
+    } else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) { try { Promise.resolve(req.call(el)).catch(() => {}); } catch (_) {} }
+    }
+  }
+  const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsSupported) {
+    if (btnFullscreen) btnFullscreen.style.display = 'none';
+    if (pauseFullscreenBtn) pauseFullscreenBtn.style.display = 'none';
+  }
+  if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
+  if (pauseFullscreenBtn) pauseFullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreenUi);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+  syncFullscreenUi();
   $('btnSoundsReset').addEventListener('click', () => {
     const btn = $('btnSoundsReset');
     if (btn.dataset.confirm !== '1') {
