@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <style>
   :root {
     --ink: #111214;
@@ -207,7 +208,20 @@
     height: 495px;
     display: block;
     pointer-events: none;
+    transition: opacity 0.28s ease;
   }
+  .three-bg {
+    position: absolute;
+    inset: 0;
+    width: 880px;
+    height: 495px;
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .stage.three-on .bg-svg { opacity: 0; }
+  .stage.three-on .three-bg { opacity: 1; }
 
   /* ---------- Animated Hanna-Barbera Parlor Background ---------- */
   @keyframes cloudDriftA {
@@ -1843,6 +1857,10 @@
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         <span class="qtxt">Sounds</span>
       </button>
+      <button class="qbtn" id="btn3d" type="button" aria-pressed="true" aria-label="Toggle 2.5D Three.js scene" title="Toggle Hybrid 2.5D Three.js Parlor">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+        <span class="qtxt" id="lbl3d">2.5D</span>
+      </button>
       <button class="qbtn" id="btnScreenFit" type="button" aria-pressed="false" aria-label="Adjust screen size mode" title="Adjust Screen Size: Normal / Max / Full">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="8 10 8 8 10 8"/><polyline points="16 14 16 16 14 16"/><line x1="8" y1="8" x2="11" y2="11"/><line x1="16" y1="16" x2="13" y2="13"/></svg>
         <span class="qtxt" id="screenFitLbl">Fit</span>
@@ -2073,6 +2091,7 @@
               <path d="M-19 5 L19 5 L23 10 L-23 10 Z" fill="none" stroke="#f0c869" stroke-width="1.4" />
             </g>
           </svg>
+          <canvas class="three-bg" id="threeCanvas" width="880" height="495" aria-hidden="true"></canvas>
 
           <div class="hole-glow" id="holeGlow"></div>
           <div class="hole-banner" id="holeBanner">RUN HOME!</div>
@@ -3467,6 +3486,7 @@
   const stagePtr = { active: false, pointerId: null, tapRun: false, x: 0, y: 0, startX: 0, startY: 0, downTime: 0, moved: false };
 
   function spawnParticles(x, y, count, colors, speed, starMode = false) {
+    if (window.__tjThreeBurst) window.__tjThreeBurst(x, y, count, colors, speed, starMode);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = (speed || 130) * (0.45 + Math.random() * 0.75);
@@ -4914,6 +4934,454 @@
   });
 
   /* =========================================================================
+     8B. HYBRID 2.5D THREE.JS PARLOR (Auto-fallback to SVG if offline/no WebGL)
+     ========================================================================= */
+  const threeCanvas = $('threeCanvas');
+  const btn3d = $('btn3d');
+  const lbl3d = $('lbl3d');
+
+  const threeParlor = (() => {
+    const noop = { active: false, enabled: false, setEnabled() {}, update() {}, burst() {} };
+    if (!threeCanvas || typeof THREE === 'undefined') return noop;
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, alpha: false, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(STAGE_W, STAGE_H, false);
+      renderer.setClearColor(0xdfd7ba, 1);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xe8d9b8, 0.00022);
+
+      // Mild perspective camera calibrated so z=0 maps 1:1 to 880x495 stage coords
+      const FOV = 24;
+      const CAM_Z = (STAGE_H / 2) / Math.tan((FOV * Math.PI / 180) / 2);
+      const camera = new THREE.PerspectiveCamera(FOV, STAGE_W / STAGE_H, 10, 4000);
+      camera.position.set(STAGE_W / 2, STAGE_H / 2, CAM_Z);
+      camera.lookAt(STAGE_W / 2, STAGE_H / 2, 0);
+
+      const sx = (x) => x;
+      const sy = (y) => STAGE_H - y;
+
+      // ---- Procedural Cartoon Textures ----
+      function makeWallTex() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = '#dfd7ba'; g.fillRect(0, 0, 256, 128);
+        g.fillStyle = 'rgba(214,204,169,0.58)';
+        for (let x = 0; x < 256; x += 44) g.fillRect(x, 0, 22, 128);
+        g.fillStyle = 'rgba(199,188,150,0.6)';
+        for (let y = 16; y < 128; y += 36) {
+          for (let x = 11; x < 256; x += 44) {
+            g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 4, y); g.lineTo(x, y + 6); g.lineTo(x - 4, y); g.closePath(); g.fill();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3.5, 1.05);
+        return tex;
+      }
+
+      function makeFloorTex() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        const gr = g.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#c99557'); gr.addColorStop(0.5, '#bb8446'); gr.addColorStop(1, '#9e6b34');
+        g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+        g.strokeStyle = 'rgba(92,51,18,0.3)'; g.lineWidth = 2;
+        for (let y = 0; y < 512; y += 64) {
+          g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+          const off = (y / 64) % 2 === 0 ? 110 : 230;
+          for (let x = off; x < 512; x += 220) {
+            g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke();
+          }
+          g.fillStyle = 'rgba(255,220,165,0.06)';
+          g.fillRect(0, y + 4, 512, 16);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 1);
+        return tex;
+      }
+
+      function makeRugTex() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        const cx = 256, cy = 128;
+        const rings = [
+          [246, 114, '#9c2c34', '#471319', 4],
+          [206, 92,  '#b83b42', '#6c1c23', 3],
+          [166, 72,  '#2f6b6c', '#e8bf5a', 6],
+          [126, 52,  '#d9534f', '#f5deb3', 4],
+          [78,  30,  '#e8bf5a', null, 0],
+          [46,  17,  '#9c2c34', null, 0]
+        ];
+        rings.forEach(([rx, ry, fill, stroke, sw]) => {
+          g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          g.fillStyle = fill; g.fill();
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = sw; g.stroke(); }
+        });
+        g.save();
+        g.strokeStyle = '#e8bf5a'; g.lineWidth = 10; g.setLineDash([18, 8]);
+        g.beginPath(); g.ellipse(cx, cy, 224, 102, 0, 0, Math.PI * 2); g.stroke();
+        g.restore();
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeGlowTex(inner, outer) {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const g = c.getContext('2d');
+        const rg = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        rg.addColorStop(0, inner); rg.addColorStop(1, outer);
+        g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // ---- Lighting ----
+      scene.add(new THREE.AmbientLight(0xfff4df, 0.88));
+      const keyLight = new THREE.DirectionalLight(0xfff0c4, 0.95);
+      keyLight.position.set(440, 620, 420);
+      scene.add(keyLight);
+
+      const holeLight = new THREE.PointLight(0xffbe55, 2.2, 220, 1.5);
+      holeLight.position.set(sx(96), sy(118), 26);
+      scene.add(holeLight);
+
+      const chaseLight = new THREE.PointLight(0xffe6a6, 0.7, 320, 1.6);
+      chaseLight.position.set(440, 200, 65);
+      scene.add(chaseLight);
+
+      // ---- Parlor Wall (z = -20) & Wainscot & Baseboard ----
+      const wallMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(980, 180),
+        new THREE.MeshLambertMaterial({ map: makeWallTex() })
+      );
+      wallMesh.position.set(440, sy(68), -20);
+      scene.add(wallMesh);
+
+      const wainscot = new THREE.Mesh(
+        new THREE.BoxGeometry(980, 46, 8),
+        new THREE.MeshLambertMaterial({ color: 0xd6be96 })
+      );
+      wainscot.position.set(440, sy(108), -16);
+      scene.add(wainscot);
+
+      const chairRail = new THREE.Mesh(
+        new THREE.BoxGeometry(980, 7, 14),
+        new THREE.MeshLambertMaterial({ color: 0xc29860 })
+      );
+      chairRail.position.set(440, sy(84), -12);
+      scene.add(chairRail);
+
+      const baseboard = new THREE.Mesh(
+        new THREE.BoxGeometry(980, 16, 12),
+        new THREE.MeshLambertMaterial({ color: 0x9c6936 })
+      );
+      baseboard.position.set(440, sy(132), -10);
+      scene.add(baseboard);
+
+      // ---- Hardwood Floor (z = -14) ----
+      const floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1020, 410),
+        new THREE.MeshLambertMaterial({ map: makeFloorTex() })
+      );
+      floorMesh.position.set(440, sy(318), -14);
+      scene.add(floorMesh);
+
+      // ---- Raised Braided Parlor Rug (z = -10) ----
+      const rugMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(498, 212),
+        new THREE.MeshBasicMaterial({ map: makeRugTex(), transparent: true })
+      );
+      rugMesh.position.set(sx(462), sy(326), -10);
+      scene.add(rugMesh);
+
+      // ---- Framed Paintings (Left Landscape & Right Bone Portrait) ----
+      function addPainting(x, y, w, h, drawFn) {
+        const g = new THREE.Group();
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, h, 8), new THREE.MeshLambertMaterial({ color: 0x8b5526 }));
+        const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+        drawFn(c.getContext('2d'));
+        const art = new THREE.Mesh(new THREE.PlaneGeometry(w - 14, h - 14), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+        art.position.z = 4.6;
+        g.add(frame, art);
+        g.position.set(sx(x), sy(y), -12);
+        scene.add(g);
+      }
+      addPainting(238, 45, 76, 58, (g) => {
+        g.fillStyle = '#9cd3eb'; g.fillRect(0, 0, 128, 56);
+        g.fillStyle = '#87b865'; g.fillRect(0, 56, 128, 40);
+        g.fillStyle = '#ffe066'; g.beginPath(); g.arc(92, 24, 13, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#639649'; g.beginPath(); g.moveTo(0, 62); g.quadraticCurveTo(38, 32, 74, 58); g.quadraticCurveTo(100, 36, 128, 58); g.lineTo(128, 96); g.lineTo(0, 96); g.closePath(); g.fill();
+      });
+      addPainting(646, 45, 68, 58, (g) => {
+        g.fillStyle = '#2e4a59'; g.fillRect(0, 0, 128, 96);
+        g.fillStyle = '#3e6275'; g.beginPath(); g.ellipse(64, 48, 44, 32, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#fdf5df'; g.lineWidth = 14; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(38, 48); g.lineTo(90, 48); g.stroke();
+        g.fillStyle = '#fdf5df';
+        [[36, 41], [36, 55], [92, 41], [92, 55]].forEach(([bx, by]) => { g.beginPath(); g.arc(bx, by, 9, 0, Math.PI * 2); g.fill(); });
+      });
+
+      // ---- 3D Ticking Wall Clock ----
+      const clockGrp = new THREE.Group();
+      clockGrp.position.set(sx(768), sy(46), -11);
+      const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 8, 28), new THREE.MeshLambertMaterial({ color: 0x9c5c2d }));
+      clockRim.rotation.x = Math.PI / 2;
+      const clockFace = new THREE.Mesh(new THREE.CircleGeometry(18, 28), new THREE.MeshBasicMaterial({ color: 0xfdf5df }));
+      clockFace.position.z = 4.6;
+      const secHand = new THREE.Mesh(new THREE.BoxGeometry(1.8, 13, 1), new THREE.MeshBasicMaterial({ color: 0xb8293d }));
+      secHand.geometry.translate(0, 6.5, 0); secHand.position.z = 5.4;
+      const minHand = new THREE.Mesh(new THREE.BoxGeometry(2.6, 10, 1), new THREE.MeshBasicMaterial({ color: 0x241208 }));
+      minHand.geometry.translate(0, 5, 0); minHand.position.z = 5.2;
+      clockGrp.add(clockRim, clockFace, minHand, secHand);
+      scene.add(clockGrp);
+
+      // ---- Sunlit Window with Animated Drifting Clouds & Swaying Curtains ----
+      const winGrp = new THREE.Group();
+      winGrp.position.set(sx(440), sy(59), -14);
+      const skyC = document.createElement('canvas'); skyC.width = 256; skyC.height = 128;
+      const skyCtx = skyC.getContext('2d');
+      const skyTex = new THREE.CanvasTexture(skyC);
+      const skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(144, 86), new THREE.MeshBasicMaterial({ map: skyTex }));
+      skyMesh.position.z = -1;
+      const winFrameMat = new THREE.MeshLambertMaterial({ color: 0x6c4120 });
+      const winTop = new THREE.Mesh(new THREE.BoxGeometry(156, 7, 10), winFrameMat); winTop.position.set(0, 43, 2);
+      const winBot = new THREE.Mesh(new THREE.BoxGeometry(162, 10, 16), new THREE.MeshLambertMaterial({ color: 0x8a562c })); winBot.position.set(0, -43, 5);
+      const winL = new THREE.Mesh(new THREE.BoxGeometry(7, 92, 10), winFrameMat); winL.position.set(-72, 0, 2);
+      const winR = new THREE.Mesh(new THREE.BoxGeometry(7, 92, 10), winFrameMat); winR.position.set(72, 0, 2);
+      const mulV = new THREE.Mesh(new THREE.BoxGeometry(5, 86, 6), winFrameMat); mulV.position.set(0, 0, 1);
+      const mulH = new THREE.Mesh(new THREE.BoxGeometry(144, 5, 6), winFrameMat); mulH.position.set(0, 0, 1);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 196, 12), new THREE.MeshLambertMaterial({ color: 0xd9a13b }));
+      rod.rotation.z = Math.PI / 2; rod.position.set(0, 49, 10);
+      const drapeMat = new THREE.MeshLambertMaterial({ color: 0xb22b3e });
+      const drapeL = new THREE.Mesh(new THREE.BoxGeometry(36, 102, 10), drapeMat); drapeL.position.set(-68, -2, 8);
+      const drapeR = new THREE.Mesh(new THREE.BoxGeometry(36, 102, 10), drapeMat); drapeR.position.set(68, -2, 8);
+      winGrp.add(skyMesh, winTop, winBot, winL, winR, mulV, mulH, rod, drapeL, drapeR);
+      scene.add(winGrp);
+
+      function drawSky(t) {
+        const gr = skyCtx.createLinearGradient(0, 0, 0, 128);
+        gr.addColorStop(0, '#7cc9f2'); gr.addColorStop(1, '#dcf3ff');
+        skyCtx.fillStyle = gr; skyCtx.fillRect(0, 0, 256, 128);
+        skyCtx.fillStyle = 'rgba(255,255,255,0.9)';
+        const c1 = ((t * 14) % 340) - 60;
+        const c2 = 280 - ((t * 9) % 340);
+        [[c1, 46, 30, 14], [c1 + 22, 42, 22, 16], [c2, 78, 26, 12], [c2 + 18, 74, 18, 13]].forEach(([x, y, rx, ry]) => {
+          skyCtx.beginPath(); skyCtx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); skyCtx.fill();
+        });
+        skyTex.needsUpdate = true;
+      }
+      drawSky(0);
+
+      // ---- 3D Volumetric Sunbeam ----
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0xfff3b8, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(72, 185, 420, 24, 1, true), beamMat);
+      beamMesh.position.set(sx(462), sy(298), 4);
+      beamMesh.rotation.z = -0.09;
+      scene.add(beamMesh);
+
+      // ---- 3D Arched Mousehole with Flickering Warm Glow ----
+      const holeGrp = new THREE.Group();
+      holeGrp.position.set(sx(96), sy(132), -8);
+      const archOuter = new THREE.Mesh(new THREE.CylinderGeometry(36, 36, 10, 24, 1, false, 0, Math.PI), new THREE.MeshLambertMaterial({ color: 0x7c4e24 }));
+      archOuter.rotation.z = Math.PI / 2; archOuter.rotation.y = Math.PI / 2;
+      const holeDark = new THREE.Mesh(new THREE.CircleGeometry(28, 24), new THREE.MeshBasicMaterial({ color: 0x12090a }));
+      holeDark.position.set(0, -1, 5.5);
+      const holeGlowSprite = new THREE.Mesh(
+        new THREE.PlaneGeometry(58, 52),
+        new THREE.MeshBasicMaterial({ map: makeGlowTex('rgba(255,204,92,0.75)', 'rgba(255,140,40,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      holeGlowSprite.position.set(0, 2, 7);
+      const holeMat = new THREE.MeshLambertMaterial({ color: 0xc75038 });
+      const welcomeMat = new THREE.Mesh(new THREE.BoxGeometry(52, 8, 12), holeMat);
+      welcomeMat.position.set(0, -10, 8);
+      holeGrp.add(archOuter, holeDark, holeGlowSprite, welcomeMat);
+      scene.add(holeGrp);
+
+      // ---- 3D Potted Parlor Fern (Top-Right) ----
+      const fernGrp = new THREE.Group();
+      fernGrp.position.set(sx(846), sy(124), -2);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(14, 10, 24, 12), new THREE.MeshLambertMaterial({ color: 0xb85a3a }));
+      const fronds = [];
+      [-0.45, 0, 0.45, -0.22, 0.25].forEach((ang, i) => {
+        const f = new THREE.Mesh(
+          new THREE.ConeGeometry(7, 38 + (i % 2) * 10, 5),
+          new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0x569f4b : 0x6db95b })
+        );
+        f.geometry.translate(0, 20, 0);
+        f.position.y = 10; f.rotation.z = ang;
+        fernGrp.add(f); fronds.push(f);
+      });
+      fernGrp.add(pot);
+      scene.add(fernGrp);
+
+      // ---- 3D Ambient Floating Dust Motes ----
+      const MOTE_N = 56;
+      const motePos = new Float32Array(MOTE_N * 3);
+      const moteVel = new Float32Array(MOTE_N);
+      for (let i = 0; i < MOTE_N; i++) {
+        motePos[i * 3]     = 290 + Math.random() * 360;
+        motePos[i * 3 + 1] = 20 + Math.random() * 400;
+        motePos[i * 3 + 2] = 6 + Math.random() * 32;
+        moteVel[i] = 10 + Math.random() * 18;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+      const motePts = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+        color: 0xfff8cc, size: 5.5, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      scene.add(motePts);
+
+      // ---- Subtle Dynamic Ground Halos under Tom & Jerry ----
+      const haloTex = makeGlowTex('rgba(255,220,120,0.45)', 'rgba(255,220,120,0)');
+      const jShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(66, 26),
+        new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0.55 })
+      );
+      jShadow.position.z = -8;
+      const tShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(92, 34),
+        new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0.45 })
+      );
+      tShadow.position.z = -8;
+      scene.add(jShadow, tShadow);
+
+      // ---- 3D Burst Sparkles Pool ----
+      const SPARK_MAX = 72;
+      const sparkPos = new Float32Array(SPARK_MAX * 3);
+      const sparkCol = new Float32Array(SPARK_MAX * 3);
+      const sparks = [];
+      for (let i = 0; i < SPARK_MAX; i++) {
+        sparks.push({ life: 0, max: 0.6, vx: 0, vy: 0, vz: 0 });
+        sparkPos[i * 3 + 2] = -9999;
+      }
+      const sparkGeo = new THREE.BufferGeometry();
+      sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+      sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
+      const sparkPts = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+        size: 11, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      scene.add(sparkPts);
+      let sparkCursor = 0;
+
+      function burst(x, y, count, colors, speed) {
+        if (!state.enabled) return;
+        const n = Math.min(count || 10, 18);
+        for (let i = 0; i < n; i++) {
+          const idx = sparkCursor % SPARK_MAX;
+          sparkCursor++;
+          const sp = sparks[idx];
+          const a = Math.random() * Math.PI * 2;
+          const spd = (speed || 140) * (0.45 + Math.random() * 0.75);
+          sp.vx = Math.cos(a) * spd;
+          sp.vy = -Math.sin(a) * spd + 50;
+          sp.vz = 30 + Math.random() * 90;
+          sp.max = 0.45 + Math.random() * 0.35;
+          sp.life = sp.max;
+          sparkPos[idx * 3] = sx(x);
+          sparkPos[idx * 3 + 1] = sy(y);
+          sparkPos[idx * 3 + 2] = 16;
+          const col = new THREE.Color((colors && colors[i % colors.length]) || '#ffd447');
+          sparkCol[idx * 3] = col.r; sparkCol[idx * 3 + 1] = col.g; sparkCol[idx * 3 + 2] = col.b;
+        }
+      }
+
+      const state = { active: true, enabled: true, t: 0, skyTimer: 0 };
+
+      function syncUi() {
+        stageEl.classList.toggle('three-on', state.enabled);
+        if (btn3d) {
+          btn3d.classList.toggle('active', state.enabled);
+          btn3d.setAttribute('aria-pressed', state.enabled ? 'true' : 'false');
+        }
+        if (lbl3d) lbl3d.textContent = state.enabled ? '2.5D' : '2D';
+      }
+
+      function setEnabled(on) {
+        state.enabled = !!on;
+        try { localStorage.setItem('tj3dOn', state.enabled ? '1' : '0'); } catch (_) {}
+        syncUi();
+      }
+
+      let saved3d = true;
+      try { const v = localStorage.getItem('tj3dOn'); if (v === '0') saved3d = false; } catch (_) {}
+      state.enabled = saved3d;
+      syncUi();
+
+      function update(dt) {
+        if (!state.enabled) return;
+        state.t += dt;
+        state.skyTimer += dt;
+        if (state.skyTimer > 0.08) { drawSky(state.t); state.skyTimer = 0; }
+
+        // Gentle 2.5D parallax tracking midpoint of Tom & Jerry
+        const mx = (game.jerry.x + game.tom.x) * 0.5;
+        const my = (game.jerry.y + game.tom.y) * 0.5;
+        const targetCx = 440 + (mx - 440) * 0.032;
+        const targetCy = sy(247.5) + (sy(my) - sy(247.5)) * 0.022;
+        camera.position.x += (targetCx - camera.position.x) * Math.min(1, dt * 4.5);
+        camera.position.y += (targetCy - camera.position.y) * Math.min(1, dt * 4.5);
+        camera.lookAt(440, sy(247.5), 0);
+
+        // Animate curtains, clock, sunbeam, lantern, fern
+        drapeL.rotation.z = Math.sin(state.t * 1.1) * 0.022;
+        drapeR.rotation.z = -Math.sin(state.t * 1.0 + 0.8) * 0.022;
+        secHand.rotation.z = -Math.floor(state.t) * (Math.PI * 2 / 60);
+        minHand.rotation.z = -state.t * (Math.PI * 2 / 3600);
+        beamMat.opacity = 0.13 + Math.sin(state.t * 1.2) * 0.03;
+        holeLight.intensity = 1.9 + Math.sin(state.t * 3.1) * 0.45;
+        holeGlowSprite.scale.setScalar(0.95 + Math.sin(state.t * 2.8) * 0.08);
+        fronds.forEach((f, i) => { f.rotation.z = [-0.45, 0, 0.45, -0.22, 0.25][i] + Math.sin(state.t * 1.5 + i) * 0.05; });
+
+        // Dynamic light & subtle shadows following characters
+        jShadow.position.set(sx(game.jerry.x), sy(game.jerry.y + 4), -8);
+        tShadow.position.set(sx(game.tom.x), sy(game.tom.y + 6), -8);
+        chaseLight.position.set(sx(mx), sy(my), 72);
+
+        // Floating dust motes
+        for (let i = 0; i < MOTE_N; i++) {
+          motePos[i * 3 + 1] += moteVel[i] * dt;
+          motePos[i * 3] += Math.sin(state.t * 0.8 + i) * 6 * dt;
+          if (motePos[i * 3 + 1] > 420) motePos[i * 3 + 1] = 20;
+        }
+        moteGeo.attributes.position.needsUpdate = true;
+
+        // 3D Sparkles physics
+        for (let i = 0; i < SPARK_MAX; i++) {
+          const sp = sparks[i];
+          if (sp.life > 0) {
+            sp.life -= dt;
+            sp.vy -= 260 * dt;
+            sparkPos[i * 3]     += sp.vx * dt;
+            sparkPos[i * 3 + 1] += sp.vy * dt;
+            sparkPos[i * 3 + 2] += sp.vz * dt;
+            if (sp.life <= 0) sparkPos[i * 3 + 2] = -9999;
+          }
+        }
+        sparkGeo.attributes.position.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      window.__tjThreeBurst = burst;
+      return { active: true, get enabled() { return state.enabled; }, setEnabled, update, burst };
+    } catch (err) {
+      console.warn('Three.js parlor fallback to SVG:', err);
+      return noop;
+    }
+  })();
+
+  if (btn3d) {
+    if (!threeParlor.active) {
+      btn3d.style.display = 'none';
+    } else {
+      btn3d.addEventListener('click', () => threeParlor.setEnabled(!threeParlor.enabled));
+    }
+  }
+
+  /* =========================================================================
      9. BOOT & MAIN 60FPS LOOP
      ========================================================================= */
   initLevel(1, 'jerry');
@@ -4926,6 +5394,7 @@
     lastNow = now;
     step(dt);
     render();
+    threeParlor.update(dt);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
