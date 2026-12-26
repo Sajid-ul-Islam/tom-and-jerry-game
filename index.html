@@ -912,15 +912,69 @@
     .desktop-only-btn { display: none; }
   }
 
+  /* Portrait-only Objective Banner (uses vertical space cleanly, never stretches stage!) */
+  .portrait-banner {
+    display: none;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(48, 19, 30, 0.86) 0%, rgba(24, 9, 15, 0.92) 100%);
+    border: 1.5px solid rgba(255, 212, 71, 0.34);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .portrait-banner .pb-role {
+    font-family: 'Bangers', cursive;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .portrait-banner .pb-goal {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f6e7cb;
+    text-align: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .portrait-banner .pb-chip {
+    font-size: 11px;
+    font-weight: 700;
+    color: #241008;
+    background: linear-gradient(180deg, #ffe270 0%, #f0b122 100%);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
   @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 820px) {
     .play-workspace {
       justify-content: space-between;
-      padding-top: clamp(6px, 2dvh, 18px);
-      gap: 10px;
+      padding: clamp(4px, 1.4dvh, 12px) 0 0;
+      gap: clamp(8px, 1.8dvh, 14px);
+    }
+    .portrait-banner { display: flex; }
+    .stage-shell {
+      flex: 1 1 auto;
+      padding: 0;
     }
     .mobile-deck {
+      min-height: clamp(216px, 31dvh, 286px);
       padding: 4px 4px max(10px, env(safe-area-inset-bottom, 0px));
       gap: 6px;
+    }
+    .deck-left .push-pad,
+    .deck-right-pad .push-pad {
+      grid-template-columns: repeat(2, clamp(46px, 6.6dvh, 64px));
+      grid-template-rows: repeat(3, clamp(46px, 6.6dvh, 64px));
     }
   }
 
@@ -1873,6 +1927,11 @@
   </header>
 
   <div class="play-workspace" id="playWorkspace">
+  <div class="portrait-banner" id="portraitBanner" aria-live="polite">
+    <span class="pb-role" id="pbRole">JERRY</span>
+    <span class="pb-goal" id="pbGoal">Collect cheese &amp; reach the mousehole!</span>
+    <span class="pb-chip" id="pbSpeed">FAST</span>
+  </div>
   <main class="stage-shell" id="stageShell">
     <div class="game-wrap" id="gameWrap">
       <div class="stage" id="stage">
@@ -3614,6 +3673,18 @@
         ? '<span><strong>Tip:</strong> Cut off Jerry\'s path &amp; press <strong>Space</strong> / <strong>Right-Click</strong> to Pounce. Avoid peels.</span><span>·</span><span><strong>Fast Catch</strong> = Time bonus + Milk Saucer speed boost</span>'
         : '<span><strong>Tip:</strong> Bait Tom into walls, ottomans, or peels for <strong>+25 Slapstick</strong>.</span><span>·</span><span><strong>Golden Cheese &amp; Milk Saucer</strong> boost your escape</span>';
     }
+    const pbRole = $('pbRole'), pbGoal = $('pbGoal'), pbSpeed = $('pbSpeed');
+    if (pbRole) pbRole.textContent = isTom ? 'TOM' : 'JERRY';
+    if (pbGoal) {
+      if (game.cheeseLeft === 0) {
+        pbGoal.textContent = isTom ? 'Block the mousehole!' : 'Run to the mousehole!';
+      } else {
+        pbGoal.textContent = isTom
+          ? `Catch Jerry! (${game.cheeseLeft} cheese left)`
+          : `${game.cheeseLeft} cheese left · Dodge Tom!`;
+      }
+    }
+    if (pbSpeed) pbSpeed.textContent = (game.speedPreset || 'fast').toUpperCase();
 
     if (game.streak >= 2 && game.mode === 'jerry') {
       hudStreak.textContent = 'x' + Math.min(MAX_STREAK_MULT, game.streak) + ' STREAK!';
@@ -4475,17 +4546,20 @@
     if (!sw || !sh) return;
     const mode = document.body.dataset.screen || 'normal';
     const isFs = document.body.classList.contains('is-fullscreen');
-    if (isFs || mode === 'wide') {
-      const sx = sw / STAGE_W;
-      const sy = sh / STAGE_H;
+    const sx = sw / STAGE_W;
+    const sy = sh / STAGE_H;
+    const isPortrait = sh > sw;
+    const aspectMismatch = Math.max(sx / sy, sy / sx);
+    // Only fill non-uniformly on landscape/desktop close to 16:9; NEVER stretch Tom & Jerry in portrait!
+    if ((isFs || mode === 'wide') && !isPortrait && aspectMismatch <= 1.28) {
       stageEl.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
       gameWrap.style.width = sw + 'px';
       gameWrap.style.height = sh + 'px';
       return;
     }
     const maxScale = mode === 'normal' ? 1.55 : 2.35;
-    const scale = Math.min(sw / STAGE_W, sh / STAGE_H, maxScale);
-    stageEl.style.transform = `scale(${scale})`;
+    const scale = Math.min(sx, sy, maxScale);
+    stageEl.style.transform = `scale(${scale.toFixed(4)})`;
     gameWrap.style.width = Math.floor(STAGE_W * scale) + 'px';
     gameWrap.style.height = Math.floor(STAGE_H * scale) + 'px';
   }
