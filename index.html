@@ -955,6 +955,68 @@
     white-space: nowrap;
   }
 
+  /* One-Handed Portrait Mode (1H Left / 1H Right) — full 4-way pad + boost together */
+  .pb-hand {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(255, 212, 71, 0.14);
+    border: 1px solid rgba(255, 212, 71, 0.48);
+    border-radius: 999px;
+    padding: 3px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pb-hand:active { transform: scale(0.96); }
+
+  /* Subtle diagonal corner slide hints on split pads */
+  .push-btn.diag-hint {
+    background: rgba(255, 212, 71, 0.08);
+    border: 1.5px dashed rgba(255, 212, 71, 0.34);
+    box-shadow: none;
+    color: rgba(255, 212, 71, 0.62);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .push-btn.diag-hint.pressed {
+    background: linear-gradient(180deg, #ffe270 0%, #eeb022 100%);
+    color: #241008;
+    border: 2px solid #241008;
+  }
+  .deck-left .push-btn.diag-ul { grid-column: 1; grid-row: 1; }
+  .deck-left .push-btn.diag-dl { grid-column: 1; grid-row: 3; }
+  .deck-right-pad .push-btn.diag-ur { grid-column: 2; grid-row: 1; }
+  .deck-right-pad .push-btn.diag-dr { grid-column: 2; grid-row: 3; }
+
+  @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 820px) {
+    body[data-hand="one-left"] .mobile-deck {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    }
+    body[data-hand="one-right"] .mobile-deck {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+    }
+    body[data-hand="one-left"] .deck-right-pad,
+    body[data-hand="one-right"] .deck-right-pad { display: none; }
+    body[data-hand="one-left"] .deck-left { grid-column: 1; }
+    body[data-hand="one-left"] .deck-right { grid-column: 2; }
+    body[data-hand="one-right"] .deck-right { grid-column: 1; }
+    body[data-hand="one-right"] .deck-left { grid-column: 2; }
+    body[data-hand="one-left"] .deck-left .push-pad,
+    body[data-hand="one-right"] .deck-left .push-pad {
+      grid-template-columns: repeat(3, clamp(46px, 6.6dvh, 62px));
+      grid-template-rows: repeat(3, clamp(46px, 6.6dvh, 62px));
+    }
+    body[data-hand="one-left"] .deck-left .push-btn.right,
+    body[data-hand="one-right"] .deck-left .push-btn.right { display: flex; }
+    body[data-hand="one-left"] .deck-left .diag-hint,
+    body[data-hand="one-right"] .deck-left .diag-hint { display: none; }
+  }
+
+  @media (max-height: 560px) and (orientation: landscape) {
+    .push-btn.diag-hint { display: none; }
+  }
+
   @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 820px) {
     .play-workspace {
       justify-content: space-between;
@@ -1930,6 +1992,7 @@
   <div class="portrait-banner" id="portraitBanner" aria-live="polite">
     <span class="pb-role" id="pbRole">JERRY</span>
     <span class="pb-goal" id="pbGoal">Collect cheese &amp; reach the mousehole!</span>
+    <button type="button" class="pb-hand" id="btnHandMode" aria-label="Switch thumb layout">Split</button>
     <span class="pb-chip" id="pbSpeed">FAST</span>
   </div>
   <main class="stage-shell" id="stageShell">
@@ -2245,6 +2308,7 @@
 
     <div class="deck-left" id="deckLeft" role="group" aria-label="Move push buttons">
       <div class="push-pad" id="pushPad">
+        <button type="button" class="push-btn diag-hint diag-ul" data-diag="up,left" aria-label="Move up-left">↖</button>
         <button type="button" class="push-btn up" data-dir="up" aria-label="Move up">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
@@ -2254,6 +2318,7 @@
         <button type="button" class="push-btn right" data-dir="right" aria-label="Move right">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
+        <button type="button" class="push-btn diag-hint diag-dl" data-diag="down,left" aria-label="Move down-left">↙</button>
         <button type="button" class="push-btn down" data-dir="down" aria-label="Move down">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -2266,12 +2331,14 @@
         <button type="button" class="push-btn up" data-dir="up" aria-label="Move up">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
+        <button type="button" class="push-btn diag-hint diag-ur" data-diag="up,right" aria-label="Move up-right">↗</button>
         <button type="button" class="push-btn right" data-dir="right" aria-label="Move right">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
         <button type="button" class="push-btn down" data-dir="down" aria-label="Move down">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
+        <button type="button" class="push-btn diag-hint diag-dr" data-diag="down,right" aria-label="Move down-right">↘</button>
       </div>
       <span class="thumb-hint" aria-hidden="true">Move</span>
     </div>
@@ -2369,6 +2436,14 @@
             <button type="button" class="smini screen-btn" data-screen="max" aria-pressed="false">Max</button>
             <button type="button" class="smini screen-btn" data-screen="wide" aria-pressed="false">Edge</button>
             <button type="button" class="smini" id="pauseFullscreenBtn" aria-pressed="false">Fullscreen</button>
+          </div>
+        </div>
+        <div class="setting-line">
+          <span class="setting-lbl">Controls</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" role="group" aria-label="Mobile thumb layout">
+            <button type="button" class="smini hand-btn" data-hand="split" aria-pressed="true">Split</button>
+            <button type="button" class="smini hand-btn" data-hand="one-left" aria-pressed="false">1H Left</button>
+            <button type="button" class="smini hand-btn" data-hand="one-right" aria-pressed="false">1H Right</button>
           </div>
         </div>
         <div class="setting-line">
@@ -4579,7 +4654,13 @@
   function syncPushVisuals() {
     allPushBtns.forEach(btn => {
       const dir = btn.dataset.dir;
-      btn.classList.toggle('pressed', !!(dir && pushKeys[dir]));
+      const diag = btn.dataset.diag;
+      if (dir) {
+        btn.classList.toggle('pressed', !!pushKeys[dir]);
+      } else if (diag) {
+        const parts = diag.split(',');
+        btn.classList.toggle('pressed', parts.every(p => pushKeys[p]));
+      }
     });
   }
   function recomputePushKeys() {
@@ -4615,7 +4696,8 @@
       if (d < bestDist) { bestDist = d; best = b; }
     }
     const out = { up: false, down: false, left: false, right: false, wrap: pad.parentElement };
-    if (btns.length === 4) {
+    const cardinals = btns.filter(b => b.dataset.dir);
+    if (cardinals.length === 4) {
       const r = pad.getBoundingClientRect();
       const dx = clientX - (r.left + r.width / 2);
       const dy = clientY - (r.top + r.height / 2);
@@ -4627,8 +4709,12 @@
         out.down  = s > 0.38;
         out.up    = s < -0.38;
       }
-    } else if (best && best.dataset.dir && bestDist < 72) {
-      out[best.dataset.dir] = true;
+    } else if (best && bestDist < 72) {
+      if (best.dataset.diag) {
+        best.dataset.diag.split(',').forEach(d => { out[d] = true; });
+      } else if (best.dataset.dir) {
+        out[best.dataset.dir] = true;
+      }
     }
     return out;
   }
@@ -4640,7 +4726,11 @@
       wrap.classList.add('thumb-active');
       if (wrap.setPointerCapture) { try { wrap.setPointerCapture(e.pointerId); } catch (_) {} }
       const directBtn = e.target instanceof HTMLElement ? e.target.closest('.push-btn') : null;
-      if (directBtn && directBtn.dataset.dir) {
+      if (directBtn && directBtn.dataset.diag) {
+        const entry = { up: false, down: false, left: false, right: false, wrap };
+        directBtn.dataset.diag.split(',').forEach(d => { entry[d] = true; });
+        activePushPointers.set(e.pointerId, entry);
+      } else if (directBtn && directBtn.dataset.dir) {
         const entry = { up: false, down: false, left: false, right: false, wrap };
         entry[directBtn.dataset.dir] = true;
         activePushPointers.set(e.pointerId, entry);
@@ -4992,6 +5082,39 @@
   document.addEventListener('fullscreenchange', syncFullscreenUi);
   document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
   syncFullscreenUi();
+
+  // ---- Mobile Thumb Layout Mode (Split / 1H Left / 1H Right) ----
+  const HAND_MODES = ['split', 'one-left', 'one-right'];
+  const HAND_LABELS = { split: 'Split', 'one-left': '1H Left', 'one-right': '1H Right' };
+  const btnHandMode = $('btnHandMode');
+  function applyHandMode(mode) {
+    const next = HAND_MODES.includes(mode) ? mode : 'split';
+    document.body.dataset.hand = next;
+    try { localStorage.setItem('tjHandMode', next); } catch (_) {}
+    if (btnHandMode) {
+      btnHandMode.textContent = HAND_LABELS[next];
+      btnHandMode.setAttribute('aria-label', `Thumb layout: ${HAND_LABELS[next]}. Tap to switch.`);
+    }
+    document.querySelectorAll('.hand-btn[data-hand]').forEach(b => {
+      const on = b.dataset.hand === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    resetPushPad();
+    requestAnimationFrame(fitStage);
+  }
+  if (btnHandMode) {
+    btnHandMode.addEventListener('click', () => {
+      const cur = document.body.dataset.hand || 'split';
+      applyHandMode(HAND_MODES[(HAND_MODES.indexOf(cur) + 1) % HAND_MODES.length]);
+    });
+  }
+  document.querySelectorAll('.hand-btn[data-hand]').forEach(b => {
+    b.addEventListener('click', () => applyHandMode(b.dataset.hand));
+  });
+  let savedHand = 'split';
+  try { savedHand = localStorage.getItem('tjHandMode') || 'split'; } catch (_) {}
+  applyHandMode(savedHand);
   $('btnSoundsReset').addEventListener('click', () => {
     const btn = $('btnSoundsReset');
     if (btn.dataset.confirm !== '1') {
